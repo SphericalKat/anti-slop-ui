@@ -4,7 +4,9 @@
   "description": "Design tokens, primitives, and a linter that keep coding agents from shipping generic AI UI.",
   "type": "module",
   "license": "MIT",
-  "workspaces": ["bindings/*"],
+  "workspaces": [
+    "bindings/*"
+  ],
   "bin": {
     "anti-slop": "./src/cli.ts"
   },
@@ -15,7 +17,7 @@
     "init": "bun src/cli.ts init",
     "parity": "bun tests/parity/run.ts",
     "preview": "bun src/preview.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && bun run --cwd bindings/react typecheck && bun run --cwd bindings/vue typecheck && bun run --cwd bindings/svelte typecheck",
     "test": "bun test"
   },
   "devDependencies": {
