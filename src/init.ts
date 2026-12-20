@@ -1,59 +1,125 @@
-// init: copies tokens, primitives, docs, agent rules, and a bundled linter into a project.
+// init: copies kit files, docs, agent rules, and a bundled linter into a project.
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export type InitOptions = { mode: "app" | "landing"; force: boolean };
+export type InitMode = "app" | "landing";
+export type InitStack = "css" | "tailwind" | "react" | "vue" | "svelte";
+export type InitOptions = { mode: InitMode; stack?: InitStack; force: boolean };
 
 const LINT_SCRIPT = "node anti-slop/anti-slop.mjs check .";
 
+type InitItem = { dest: string; from: string; label: string } | { dest: string; content: string };
+
 export async function initProject(targetDir: string, options: InitOptions): Promise<{ log: string[] }> {
-  const kit = fileURLToPath(new URL("../bindings/css/", import.meta.url));
+  const stack = options.stack ?? "css";
   const repoRoot = fileURLToPath(new URL("../", import.meta.url));
-  if (!existsSync(join(kit, "tokens.css"))) {
+  const cssDir = join(repoRoot, "bindings/css");
+  const tailwindDir = join(repoRoot, "bindings/tailwind");
+  if ((stack === "css" || stack === "tailwind") && !existsSync(join(cssDir, "tokens.css"))) {
     throw new Error("init must run from the anti-slop-ui repository (bindings/css/ not found)");
   }
-  const log: string[] = [];
-  const write = (relativePath: string, content: string) => {
-    const path = join(targetDir, relativePath);
-    if (existsSync(path) && !options.force) {
-      log.push(`skipped ${relativePath} (exists; use --force to overwrite)`);
-      return;
+  for (const name of ["DESIGN.md", "AGENTS.ui.md"]) {
+    if (!existsSync(join(repoRoot, name))) {
+      throw new Error(`init must run from the anti-slop-ui repository (${name} not found)`);
     }
-    writeFileSync(path, content);
-    log.push(`wrote   ${relativePath}`);
-  };
+  }
 
-  mkdirSync(join(targetDir, "anti-slop"), { recursive: true });
-  for (const name of ["tokens.css", "primitives.css", `${options.mode}.css`, "select.js"]) {
-    write(`anti-slop/${name}`, readFileSync(join(kit, name), "utf8"));
+  const items: InitItem[] = [];
+  const copy = (dest: string, from: string, label: string) => items.push({ dest, from, label });
+  const write = (dest: string, content: string) => items.push({ dest, content });
+
+  if (stack === "css" || stack === "tailwind") {
+    for (const name of ["tokens.css", "primitives.css", `${options.mode}.css`]) {
+      copy(`anti-slop/${name}`, join(cssDir, name), `bindings/css/${name}`);
+    }
+    if (stack === "css") copy("anti-slop/select.js", join(cssDir, "select.js"), "bindings/css/select.js");
+    const fontsDir = join(cssDir, "fonts");
+    if (!existsSync(fontsDir)) throw new Error("init: missing source directory bindings/css/fonts");
+    for (const name of readdirSync(fontsDir).sort()) {
+      copy(`anti-slop/fonts/${name}`, join(fontsDir, name), `bindings/css/fonts/${name}`);
+    }
+    copy("anti-slop/THIRD_PARTY.md", join(cssDir, "THIRD_PARTY.md"), "bindings/css/THIRD_PARTY.md");
+    if (stack === "tailwind") {
+      copy("anti-slop/theme.css", join(tailwindDir, "theme.css"), "bindings/tailwind/theme.css");
+      write(
+        "anti-slop/tailwind.css",
+        [
+          '@import "tailwindcss";',
+          '@import "./tokens.css";',
+          '@import "./primitives.css";',
+          '@import "./theme.css";',
+          "",
+        ].join("\n"),
+      );
+    }
   }
-  for (const name of ["DESIGN.md", "THIRD_PARTY.md"]) {
-    write(`anti-slop/${name}`, readFileSync(join(repoRoot, name), "utf8"));
+  copy("anti-slop/DESIGN.md", join(repoRoot, "DESIGN.md"), "DESIGN.md");
+  write("anti-slop/anti-slop.mjs", await bundleLinter());
+  write(
+    "AGENTS.ui.md",
+    readFileSync(join(repoRoot, "AGENTS.ui.md"), "utf8").replaceAll("{{MODE}}", options.mode).replaceAll("{{STACK}}", stack),
+  );
+
+  for (const item of items) {
+    if ("from" in item && !existsSync(item.from)) throw new Error(`init: missing source file ${item.label}`);
   }
-  mkdirSync(join(targetDir, "anti-slop/fonts"), { recursive: true });
-  for (const name of readdirSync(join(kit, "fonts")).sort()) {
-    const destination = join(targetDir, "anti-slop/fonts", name);
-    if (existsSync(destination) && !options.force) {
-      log.push(`skipped anti-slop/fonts/${name} (exists; use --force to overwrite)`);
+
+  const log: string[] = [];
+  for (const item of items) {
+    const path = join(targetDir, item.dest);
+    if (existsSync(path) && !options.force) {
+      log.push(`skipped ${item.dest} (exists; use --force to overwrite)`);
       continue;
     }
-    copyFileSync(join(kit, "fonts", name), destination);
-    log.push(`wrote   anti-slop/fonts/${name}`);
+    mkdirSync(dirname(path), { recursive: true });
+    if ("from" in item) copyFileSync(item.from, path);
+    else writeFileSync(path, item.content);
+    log.push(`wrote   ${item.dest}`);
   }
-  write("anti-slop/anti-slop.mjs", await bundleLinter());
-  write("AGENTS.ui.md", readFileSync(join(repoRoot, "AGENTS.ui.md"), "utf8").replaceAll("{{MODE}}", options.mode));
   log.push(wireLintScript(targetDir, options.force));
-
-  log.push(
-    "",
-    "Next steps:",
-    `  1. Link anti-slop/tokens.css, anti-slop/primitives.css, anti-slop/${options.mode}.css, and load anti-slop/select.js after your markup.`,
-    `  2. Set <html data-ui-mode="${options.mode}" data-color-scheme="light" data-accent="teal">.`,
-    "  3. Add this line to your AGENTS.md or CLAUDE.md: Follow AGENTS.ui.md for all UI work.",
-  );
+  log.push("", "Next steps:", ...nextSteps(stack, options.mode, repoRoot));
   return { log };
+}
+
+function nextSteps(stack: InitStack, mode: InitMode, repoRoot: string): string[] {
+  const attributes = `Set <html data-ui-mode="${mode}" data-color-scheme="light" data-accent="teal">.`;
+  const agentRule = "Add this line to your AGENTS.md or CLAUDE.md: Follow AGENTS.ui.md for all UI work.";
+  switch (stack) {
+    case "css":
+      return [
+        `  1. Link anti-slop/tokens.css, anti-slop/primitives.css, and anti-slop/${mode}.css, and load anti-slop/select.js after your markup.`,
+        `  2. ${attributes}`,
+        `  3. ${agentRule}`,
+      ];
+    case "tailwind":
+      return [
+        "  1. Install Tailwind CSS v4: bun add -D tailwindcss@4",
+        '  2. Add @import "./anti-slop/tailwind.css"; to your CSS entry.',
+        `  3. Add @import "./anti-slop/${mode}.css"; to your CSS entry after tailwind.css.`,
+        `  4. ${attributes}`,
+        `  5. ${agentRule}`,
+      ];
+    case "react":
+      return [
+        "  1. Install one of these routes:",
+        `     shadcn registry: npx shadcn@4.24.1 add ${join(repoRoot, "registry/r/anti-slop.json")}`,
+        "     npm packages:    bun add @anti-slop-ui/react @anti-slop-ui/css",
+        '     Then add to your app entry: import "@anti-slop-ui/react/styles.css";',
+        `  2. ${attributes}`,
+        `  3. ${agentRule}`,
+      ];
+    default: {
+      const framework = stack;
+      return [
+        `  1. Install the packages: bun add @anti-slop-ui/${framework} @anti-slop-ui/css`,
+        `  2. Add to your app entry: import "@anti-slop-ui/${framework}/styles.css";`,
+        `  3. ${attributes}`,
+        `  4. ${agentRule}`,
+      ];
+    }
+  }
 }
 
 async function bundleLinter(): Promise<string> {
