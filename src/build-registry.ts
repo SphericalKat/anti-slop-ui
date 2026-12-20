@@ -14,7 +14,7 @@ const REGISTRY = join(ROOT, "registry/registry.json");
 const OUT_DIR = join(ROOT, "registry/r");
 const SHADCN = join(ROOT, "node_modules/shadcn/dist/index.js");
 
-export function embedFonts(css: string): string {
+function embedFonts(css: string): string {
   return css.replace(/url\("fonts\/([^"]+)"\)/g, (_match, name: string) => {
     const font = readFileSync(join(FONTS, name));
     return `url("data:font/woff2;base64,${font.toString("base64")}")`;
