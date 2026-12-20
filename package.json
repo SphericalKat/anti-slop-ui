@@ -11,7 +11,7 @@
     "anti-slop": "./src/cli.ts"
   },
   "scripts": {
-    "build": "bun src/build-tokens.ts",
+    "build": "bun src/build-tokens.ts && bun src/build-registry.ts",
     "check": "bun src/cli.ts check",
     "check:dom": "bun src/cli.ts check:dom",
     "init": "bun src/cli.ts init",
@@ -23,6 +23,7 @@
   "devDependencies": {
     "@types/bun": "^1.5.0",
     "playwright": "^1.66.1",
+    "shadcn": "4.24.1",
     "typescript": "^7.1.2"
   }
 }
