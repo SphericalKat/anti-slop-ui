@@ -435,7 +435,7 @@ It turns each native select into a button trigger and a `role="listbox"` popover
 It keeps the native select value in sync, so forms and `change` events still work.
 It supports the mouse, Arrow keys, Home, End, Enter, Space, Escape, typeahead, and click outside.
 It sets `aria-expanded`, `aria-controls`, `aria-selected`, and `aria-activedescendant` for the active option.
-Do not hand-write the enhanced `select-v2` nodes or the listbox popover. The script owns them.
+Do not hand-write the enhanced `select` nodes or the listbox popover. The script owns them.
 Use `data-component="menu"` for other pickers.
 
 ### Switch

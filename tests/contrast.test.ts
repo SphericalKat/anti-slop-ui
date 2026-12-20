@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { contrastRatio, composite, parseColor, type Rgba } from "../src/contrast.ts";
 
-const css = readFileSync(new URL("../templates/tokens.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const css = readFileSync(new URL("../bindings/css/tokens.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 const accents = ["teal", "green", "plum", "vermilion", "graphite"] as const;
 const surfaces = ["--bg", "--surface", "--surface-subtle", "--well", "--surface-menu"] as const;
 const states = ["info", "success", "warning", "danger"] as const;

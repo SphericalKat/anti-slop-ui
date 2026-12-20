@@ -1,0 +1,17 @@
+{
+  "name": "@anti-slop-ui/css",
+  "version": "0.1.0",
+  "description": "Design tokens and component CSS for anti-slop-ui.",
+  "license": "MIT",
+  "type": "module",
+  "files": ["tokens.css", "primitives.css", "app.css", "landing.css", "select.js", "fonts", "THIRD_PARTY.md"],
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./primitives.css": "./primitives.css",
+    "./app.css": "./app.css",
+    "./landing.css": "./landing.css",
+    "./select.js": "./select.js",
+    "./fonts/*": "./fonts/*",
+    "./package.json": "./package.json"
+  }
+}

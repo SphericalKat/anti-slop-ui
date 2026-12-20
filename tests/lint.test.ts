@@ -33,14 +33,14 @@ describe("static gate on planted slop", () => {
 });
 
 describe("static gate on clean sources", () => {
-  test("examples/ and templates/ have zero findings", () => {
-    const { findings, filesScanned } = lintPaths([`${root}examples`, `${root}templates`]);
+  test("examples/ and bindings/css have zero findings", () => {
+    const { findings, filesScanned } = lintPaths([`${root}examples`, `${root}bindings/css`]);
     expect(findings).toEqual([]);
     expect(filesScanned).toBeGreaterThanOrEqual(6);
   });
 
   test("raw colors are allowed only in a file named tokens.css", () => {
-    const tokens = readFileSync(`${root}templates/tokens.css`, "utf8");
+    const tokens = readFileSync(`${root}bindings/css/tokens.css`, "utf8");
     expect(lintSource("tokens.css", tokens)).toEqual([]);
     expect(lintSource("theme.css", tokens).filter((f) => f.rule === "V2-raw-colors").length).toBeGreaterThan(40);
   });
