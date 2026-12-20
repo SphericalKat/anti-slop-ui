@@ -1,0 +1,23 @@
+{
+  "name": "@anti-slop-ui/svelte",
+  "version": "0.1.0",
+  "description": "Svelte components for anti-slop-ui, built on Bits UI primitives.",
+  "license": "MIT",
+  "type": "module",
+  "files": ["src", "README.md"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": { "typecheck": "svelte-check --tsconfig ./tsconfig.json" },
+  "dependencies": { "@anti-slop-ui/css": "0.1.0", "bits-ui": "2.24.3" },
+  "peerDependencies": { "svelte": ">=5" },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "svelte": "5.62.0",
+    "svelte-check": "4.8.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.4"
+  }
+}
