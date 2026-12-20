@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture</title>
+<style>
+.card:hover { transform: translateY(-4px) scale(1.02); } /* expect:V11-motion-slop */
+.btn:hover { background: var(--surface-hover); }
+</style>
+</head>
+<body>
+<main>
+<div data-aos="fade-up">Invoice list</div> <!-- expect:V11-motion-slop -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script> <!-- expect:V11-motion-slop -->
+<span class="animate-pulse">Syncing</span> <!-- expect:V11-motion-slop -->
+<a class="hover:-translate-y-1" href="/docs">Docs</a> <!-- expect:V11-motion-slop -->
+</main>
+</body>
+</html>

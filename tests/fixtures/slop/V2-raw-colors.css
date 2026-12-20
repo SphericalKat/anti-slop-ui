@@ -1,0 +1,19 @@
+.a {
+  color: #6366f1; /* expect:V2-raw-colors */
+}
+
+.b {
+  background: rgb(99 102 241); /* expect:V2-raw-colors */
+}
+
+.c {
+  border-color: hsl(240 80% 60%); /* expect:V2-raw-colors */
+}
+
+.d {
+  background-color: white; /* expect:V2-raw-colors */
+}
+
+.e {
+  @apply bg-indigo-500 text-slate-900; /* expect:V2-raw-colors */
+}

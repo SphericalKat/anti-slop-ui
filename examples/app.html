@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-ui-mode="app" data-color-scheme="light" data-accent="teal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tally · Statements</title>
+  <link rel="stylesheet" href="../templates/tokens.css">
+  <link rel="stylesheet" href="../templates/primitives.css">
+  <link rel="stylesheet" href="../templates/app.css">
+  <script src="../templates/select.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="org"><span class="tile">K</span>Kestrel Hardware</div>
+      <nav class="nav" aria-label="Primary">
+        <a href="#run" data-route="run" aria-current="page">Statements</a>
+        <a href="#vendors" data-route="vendors">Vendors</a>
+        <a href="#run" data-open="picker">Find a line</a>
+      </nav>
+      <div class="label">Recent</div>
+      <div class="recent">
+        <a class="item" href="#run"><span class="t">April statement <span class="status">Imported</span></span><span class="dot" data-component="status-dot" data-variant="info" aria-hidden="true"></span><span class="m">Operating account</span><span class="w">now</span></a>
+        <a class="item" href="#run"><span class="t">March statement <span class="status">Needs review</span></span><span class="dot" data-component="status-dot" data-variant="warning" aria-hidden="true"></span><span class="m">Operating account</span><span class="w">2d</span></a>
+        <a class="item" href="#run"><span class="t">March card statement</span><span class="m">Amex corporate</span><span class="w">3d</span></a>
+        <a class="item" href="#run"><span class="t">February statement</span><span class="m">Operating account</span><span class="w">1mo</span></a>
+      </div>
+      <nav class="nav foot" aria-label="Account">
+        <a href="#settings" data-route="settings">Settings</a>
+      </nav>
+    </aside>
+
+    <main class="sheet">
+      <section data-view="run">
+        <header class="bar">
+          <span class="muted">Statements</span><span class="sep">/</span><span class="here">March statement</span>
+          <div class="end"><span class="faint num">212 of 218 matched</span><button type="button" data-component="icon-button" data-variant="muted" aria-label="More">···</button></div>
+        </header>
+        <div class="page">
+          <div class="head">
+            <div><h1>March statement</h1><p>218 bank lines checked against 231 open invoices. 4 need review and 2 have no invoice.</p></div>
+            <div class="end"><button type="button" data-component="button" data-variant="secondary">Export</button><button type="button" data-component="button" data-variant="primary">Approve 212</button></div>
+          </div>
+          <div class="toolbar">
+            <div class="seg" role="group" aria-label="Show"><button type="button" aria-pressed="true">Open</button><button type="button" aria-pressed="false">Matched</button><button type="button" aria-pressed="false">All</button></div>
+            <button type="button" class="pick" data-open="picker">Vendor: Any</button>
+          </div>
+
+          <div class="fold">Needs review <span class="faint num">4</span></div>
+          <div class="tw">
+            <table class="tbl">
+              <caption>March statement lines needing review</caption>
+              <thead><tr><th scope="col">Invoice</th><th scope="col">Vendor</th><th scope="col">Date</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody>
+                <tr><td class="num">INV-20475</td><td>Northwind Freight</td><td class="faint num">30 Mar</td><td class="num">$2,940.00</td><td class="muted">Needs review</td><td class="row-actions"><button type="button" data-component="icon-button" data-size="sm" aria-label="Open line">›</button></td></tr>
+                <tr><td class="num">INV-20485</td><td>Juniper Cleaning Services</td><td class="faint num">5 Apr</td><td class="num">$1,450.00</td><td class="muted">3 days late</td><td class="row-actions"><button type="button" data-component="icon-button" data-size="sm" aria-label="Open line">›</button></td></tr>
+                <tr><td class="num">INV-20491</td><td>Harbor Paper Co.</td><td class="faint num">8 Apr</td><td class="num">$318.75</td><td class="muted">Name differs</td><td class="row-actions"><button type="button" data-component="icon-button" data-size="sm" aria-label="Open line">›</button></td></tr>
+                <tr><td class="num">INV-20493</td><td>Alder Street Storage</td><td class="faint num">9 Apr</td><td class="num">$220.00</td><td class="muted">Amount differs</td><td class="row-actions"><button type="button" data-component="icon-button" data-size="sm" aria-label="Open line">›</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="fold">No invoice <span class="faint num">2</span></div>
+          <div class="tw">
+            <table class="tbl">
+              <caption>March statement lines without invoices</caption>
+              <thead><tr><th scope="col">Line</th><th scope="col">Description</th><th scope="col">Date</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody>
+                <tr><td class="num">Line 14</td><td>CEDAR RIDGE UTIL 0331</td><td class="faint num">31 Mar</td><td class="num">$612.48</td><td><span data-component="tag" data-variant="danger">Unmatched</span></td><td class="row-actions"><button type="button" data-component="icon-button" data-size="sm" aria-label="Open line">›</button></td></tr>
+                <tr><td class="num">Line 188</td><td>WIRE OUT 44193</td><td class="faint num">6 Apr</td><td class="num">$2,940.00</td><td><span data-component="tag" data-variant="danger">Unmatched</span></td><td class="row-actions"><button type="button" data-component="icon-button" data-size="sm" aria-label="Open line">›</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="totals"><span>Open lines <b class="num">6</b></span><span>Open amount <b class="num">$8,481.23</b></span></div>
+          <div class="fold">Matched <span class="faint num">212</span></div>
+        </div>
+      </section>
+
+      <section data-view="vendors" hidden>
+        <header class="bar"><span class="here">Vendors</span><div class="end"><button type="button" data-component="button" data-variant="secondary">Add vendor</button></div></header>
+        <div class="page">
+          <h1>Vendors</h1>
+          <label class="search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search vendors"></label>
+          <h2>Paid this month <span class="end faint num">5</span></h2>
+          <div class="group compact">
+            <div class="row"><span class="tile">N</span><div class="what">Northwind Freight <span data-component="tag">Auto-pay</span></div><span class="faint">Net 30</span><span class="num">$11,760.00</span><button type="button" data-component="icon-button" data-size="sm" aria-label="Vendor options">···</button></div>
+            <div class="row"><span class="tile">J</span><div class="what">Juniper Cleaning Services</div><span class="faint">Net 15</span><span class="num">$2,900.00</span><button type="button" data-component="icon-button" data-size="sm" aria-label="Vendor options">···</button></div>
+            <div class="row"><span class="tile">H</span><div class="what">Harbor Paper Co. <span data-component="tag">Name varies</span></div><span class="faint">Net 30</span><span class="num">$1,275.00</span><button type="button" data-component="icon-button" data-size="sm" aria-label="Vendor options">···</button></div>
+            <div class="row"><span class="tile">A</span><div class="what">Alder Street Storage</div><span class="faint">Monthly</span><span class="num">$220.00</span><button type="button" data-component="icon-button" data-size="sm" aria-label="Vendor options">···</button></div>
+            <div class="row"><span class="tile">C</span><div class="what">Cedar Ridge Utilities</div><span class="faint">Monthly</span><span class="num">$612.48</span><button type="button" data-component="icon-button" data-size="sm" aria-label="Vendor options">···</button></div>
+          </div>
+          <h2>Not paid since January <span class="end faint num">2</span></h2>
+          <div class="group compact">
+            <div class="row"><span class="tile">B</span><div class="what">Brightline Signage</div><span class="faint">Last paid 14 Jan</span><button type="button" data-component="button" data-variant="ghost" data-size="sm">Archive</button></div>
+            <div class="row"><span class="tile">O</span><div class="what">Orchard Water Delivery</div><span class="faint">Last paid 2 Jan</span><button type="button" data-component="button" data-variant="ghost" data-size="sm">Archive</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-view="settings" hidden>
+        <div class="settings">
+          <nav class="snav" aria-label="Settings">
+            <a href="#run" class="back">← Back to statements</a>
+            <a href="#settings" aria-current="page">Matching</a>
+            <a href="#settings">Bank accounts</a>
+            <a href="#settings">Appearance</a>
+          </nav>
+          <div>
+            <div class="head"><div><h1>Matching</h1><p>How Tally pairs bank lines with open invoices.</p></div></div>
+            <h2>Rules</h2>
+            <div class="group">
+              <div class="row"><div class="what"><b>Amount tolerance</b><span>Lines within this amount go to review instead of failing.</span></div><select data-component="select" data-appearance="inline" aria-label="Amount tolerance"><option>None</option><option selected>$5.00</option><option>$25.00</option></select></div>
+              <div class="row"><div class="what"><b>Date window</b><span>How far a payment date can be from the invoice due date.</span></div><select data-component="select" data-appearance="inline" aria-label="Date window"><option>Same day</option><option selected>3 days</option><option>7 days</option></select></div>
+              <div class="row"><div class="what"><b>Approve exact matches</b><span>Skip review when amount, date, and vendor name match.</span></div><label data-component="switch"><input type="checkbox" role="switch" data-slot="switch-input" checked><span data-slot="switch-control"><span data-slot="switch-thumb"></span></span></label></div>
+              <div class="row"><div class="what"><b>Learn vendor names</b><span>Remember bank names you confirm.</span></div><label data-component="switch"><input type="checkbox" role="switch" data-slot="switch-input"><span data-slot="switch-control"><span data-slot="switch-thumb"></span></span></label></div>
+            </div>
+            <h2>Appearance</h2>
+            <div class="group">
+              <div class="row"><div class="what"><b>Color scheme</b><span>Use light or dark.</span></div><select data-component="select" data-appearance="inline" id="scheme" aria-label="Color scheme"><option value="light">Light</option><option value="dark">Dark</option></select></div>
+              <div class="row"><div class="what"><b>Accent</b><span>Color for main buttons, switches, and selected items.</span></div><select data-component="select" data-appearance="inline" id="accent" aria-label="Accent"><option value="teal">Teal</option><option value="green">Ledger green</option><option value="plum">Plum</option><option value="vermilion">Vermilion</option><option value="graphite">Graphite</option></select></div>
+            </div>
+            <h2>Bank accounts <span class="end"><button type="button" data-component="button" data-variant="secondary" data-size="sm">Connect</button></span></h2>
+            <div class="group compact">
+              <div class="row"><span class="dot" data-component="status-dot" data-variant="success" aria-hidden="true"></span><div class="what">Operating account <span class="faint">ending 4471</span></div><span class="faint">Synced 2h ago</span><button type="button" data-component="icon-button" data-size="sm" aria-label="Account options">···</button></div>
+              <div class="row"><span class="dot" data-component="status-dot" data-variant="danger" aria-hidden="true"></span><div class="what">Amex corporate <span class="faint">ending 1009</span></div><span data-component="tag" data-variant="danger">Sign-in expired</span><button type="button" data-component="button" data-variant="secondary" data-size="sm">Reconnect</button></div>
+            </div>
+            <h2>Danger zone</h2>
+            <div class="group"><div class="row"><div class="what"><b>Clear learned names</b><span>Forget all 38 bank names Tally learned.</span></div><button type="button" data-component="button" data-variant="danger">Clear names</button></div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="pop" id="picker" data-component="popover" role="dialog" aria-label="Choose vendor" hidden>
+    <label class="search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search vendors"></label>
+    <div class="label">Recent</div>
+    <button type="button" class="opt" aria-selected="true"><span class="tile">N</span>Northwind Freight<span class="end num">4 open</span></button>
+    <button type="button" class="opt"><span class="tile">H</span>Harbor Paper Co.<span class="end num">1 open</span></button>
+    <div class="label">All vendors</div>
+    <button type="button" class="opt"><span class="tile">A</span>Alder Street Storage</button>
+    <button type="button" class="opt"><span class="tile">C</span>Cedar Ridge Utilities</button>
+    <button type="button" class="opt"><span class="tile">J</span>Juniper Cleaning Services</button>
+    <footer><div class="seg" role="group" aria-label="Amount"><button type="button" aria-pressed="true">Any amount</button><button type="button" aria-pressed="false">Over $1k</button><button type="button" aria-pressed="false">Over $10k</button></div></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+.btn:focus:not(:focus-visible) { outline: none; }
+.btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-ui-mode="landing" data-color-scheme="light" data-accent="teal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tally · Bank statement reconciliation</title>
+  <link rel="stylesheet" href="../templates/tokens.css">
+  <link rel="stylesheet" href="../templates/primitives.css">
+  <link rel="stylesheet" href="../templates/landing.css">
+  <script src="../templates/select.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="#overview">Tally</a>
+    <nav aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <button type="button" data-component="button" data-variant="primary" data-size="sm">Open Tally</button>
+    </nav>
+  </header>
+
+  <main>
+    <section data-section="overview" id="overview">
+      <h1>Reconcile bank statements against invoices in your browser.</h1>
+      <p class="lede">Tally compares each bank line with open invoices and shows where the amount, date, or vendor name differs.</p>
+      <div class="intro-actions">
+        <button type="button" data-component="button" data-variant="primary" data-size="lg">Upload a statement</button>
+        <a href="#features" data-component="button" data-variant="secondary" data-size="lg">See how it works</a>
+      </div>
+    </section>
+
+    <section data-section="product" id="product">
+      <h2>One review queue for each statement.</h2>
+      <p class="muted">Tally keeps matched lines, exceptions, and missing invoices in one ledger.</p>
+      <div class="tw intro-sample">
+        <table class="tbl">
+          <caption>March statement · 218 lines</caption>
+          <thead><tr><th scope="col">Invoice</th><th scope="col">Vendor</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr><td>INV-20475</td><td>Northwind Freight</td><td class="num">$2,940.00</td><td><span data-component="tag" data-variant="warning">Needs review</span></td></tr>
+            <tr><td>INV-20485</td><td>Juniper Cleaning Services</td><td class="num">$1,450.00</td><td><span data-component="tag" data-variant="warning">Needs review</span></td></tr>
+            <tr><td>Line 188</td><td>WIRE OUT 44193</td><td class="num">$2,940.00</td><td><span data-component="tag" data-variant="danger">Unmatched</span></td></tr>
+            <tr><td>INV-20487</td><td>Harbor Paper Co.</td><td class="num">$2,204.36</td><td><span data-component="tag" data-variant="success">Matched</span></td></tr>
+          </tbody>
+          <tfoot><tr><td>Open lines</td><td></td><td class="num">6</td><td></td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section data-section="features" id="features">
+      <h2>Built for a small accounts payable team.</h2>
+      <div class="features">
+        <div class="feature"><h3>Import a CSV</h3><p>Read a bank export in the browser and keep the original file on your computer.</p></div>
+        <div class="feature"><h3>Review differences</h3><p>See amount, date, and vendor-name differences beside the line that needs attention.</p></div>
+        <div class="feature"><h3>Keep an audit trail</h3><p>Record approvals and unmatched lines before you export the reconciled ledger.</p></div>
+      </div>
+    </section>
+
+    <section data-section="pricing" id="pricing">
+      <h2>Pricing</h2>
+      <div class="plans">
+        <article class="plan">
+          <h3 class="plan-name">Solo</h3>
+          <p class="plan-price">$0 <span class="plan-cadence">forever</span></p>
+          <p class="plan-summary">For one business and a monthly statement.</p>
+          <ul class="plan-features"><li>One workspace</li><li>250 invoice lines per month</li><li>CSV export</li></ul>
+          <div class="plan-action"><button type="button" data-component="button" data-variant="secondary">Use Solo</button></div>
+        </article>
+        <article class="plan">
+          <h3 class="plan-name">Team</h3>
+          <p class="plan-price">$24 <span class="plan-cadence">per seat/month</span></p>
+          <p class="plan-summary">For a team closing books together.</p>
+          <ul class="plan-features"><li>Shared review queue</li><li>Unlimited statement imports</li><li>Run history and export</li></ul>
+          <div class="plan-action"><button type="button" data-component="button" data-variant="secondary">Choose Team</button></div>
+        </article>
+      </div>
+    </section>
+
+    <section data-section="faq" id="faq">
+      <h2>Common questions</h2>
+      <dl class="faq">
+        <dt>Where do statement files go?</dt>
+        <dd>Tally reads CSV files inside your browser tab. It does not send the file to a server.</dd>
+        <dt>Which formats work?</dt>
+        <dd>Use any CSV export with a date, description, and amount column.</dd>
+        <dt>Can I export the reconciled ledger?</dt>
+        <dd>Yes. Export the matched and reviewed lines as a CSV file.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer>
+    <p>Tally · Bank statement reconciliation for small businesses.</p>
+    <nav aria-label="Footer"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+  </footer>
+</body>
+</html>

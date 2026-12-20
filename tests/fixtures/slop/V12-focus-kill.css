@@ -1,0 +1,15 @@
+.btn:focus { outline: none; } /* expect:V12-focus-kill */
+input { outline: 0; } /* expect:V12-focus-kill */
+
+
+
+
+
+
+
+
+
+
+
+
+

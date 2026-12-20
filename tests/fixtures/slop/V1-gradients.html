@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture</title>
+<style>
+.hero { background: linear-gradient(var(--a), var(--b)); } /* expect:V1-gradients */
+.orb { background-image: radial-gradient(var(--a), var(--b)); } /* expect:V1-gradients */
+.secret { background-image: var( --layer-secret, none ); } /* expect:V1-gradients */
+.title { -webkit-background-clip: text; } /* expect:V1-gradients */
+</style>
+</head>
+<body>
+<main>
+<div class="bg-gradient-to-r">Invoice list</div> <!-- expect:V1-gradients -->
+<span class="bg-clip-text">Invoice list</span> <!-- expect:V1-gradients -->
+<svg aria-hidden="true">
+  <defs>
+    <linearGradient id="g"></linearGradient> <!-- expect:V1-gradients -->
+  </defs>
+  <filter id="noise">
+    <feTurbulence baseFrequency="0.8"></feTurbulence> <!-- expect:V1-gradients -->
+  </filter>
+</svg>
+</main>
+</body>
+</html>

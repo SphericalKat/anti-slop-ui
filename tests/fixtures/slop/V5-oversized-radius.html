@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture</title>
+<style>
+.card { border-radius: 16px; } /* expect:V5-oversized-radius */
+.pill { border-radius: 9999px; } /* expect:V5-oversized-radius */
+.avatar { border-radius: 50%; } /* expect:V5-oversized-radius */
+.panel { border-radius: var(--radius-dialog); } /* expect:V5-oversized-radius */
+.btn { border-radius: 6px; }
+[data-component="dialog"] { border-radius: 12px; }
+</style>
+</head>
+<body>
+<main>
+<div class="rounded-2xl">Invoice list</div> <!-- expect:V5-oversized-radius -->
+<div class="rounded-full">Invoice list</div> <!-- expect:V5-oversized-radius -->
+</main>
+</body>
+</html>

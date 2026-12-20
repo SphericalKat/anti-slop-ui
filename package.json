@@ -1,0 +1,23 @@
+{
+  "name": "anti-slop-ui",
+  "version": "0.1.0",
+  "description": "Design tokens, primitives, and a linter that keep coding agents from shipping generic AI UI.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "anti-slop": "./src/cli.ts"
+  },
+  "scripts": {
+    "check": "bun src/cli.ts check",
+    "check:dom": "bun src/cli.ts check:dom",
+    "init": "bun src/cli.ts init",
+    "preview": "bun src/preview.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture</title>
+<style>
+.glass { backdrop-filter: blur(12px); } /* expect:V3-glass-blur */
+.soft { filter: blur(4px); } /* expect:V3-glass-blur */
+</style>
+</head>
+<body>
+<main>
+<div class="backdrop-blur-md">Invoice list</div> <!-- expect:V3-glass-blur -->
+<div class="blur-lg">Invoice list</div> <!-- expect:V3-glass-blur -->
+</main>
+</body>
+</html>

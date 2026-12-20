@@ -1,0 +1,29 @@
+.glow-card {
+  box-shadow: 0 10px 30px var(--glow); /* expect:V4-shadows-glows */
+}
+
+.glow-text {
+  text-shadow: 0 0 8px var(--glow); /* expect:V4-shadows-glows */
+}
+
+.glow-icon {
+  filter: drop-shadow(0 4px 6px var(--glow)); /* expect:V4-shadows-glows */
+}
+
+.secret {
+  box-shadow: var(--elevation-secret); /* expect:V4-shadows-glows */
+  text-shadow: var(--elevation-input); /* expect:V4-shadows-glows */
+}
+
+.override {
+  --elevation-edge: 0 0 0 0; /* expect:V4-shadows-glows */
+  box-shadow: var(--elevation-edge);
+}
+
+.flat {
+  box-shadow: none;
+}
+
+[data-component="dialog"] {
+  box-shadow: var(--elevation-overlay);
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-ui-mode="app" data-color-scheme="light" data-accent="teal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>anti-slop-ui · Components</title>
+  <link rel="stylesheet" href="../templates/tokens.css">
+  <link rel="stylesheet" href="../templates/primitives.css">
+  <link rel="stylesheet" href="../templates/app.css">
+  <script src="../templates/select.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <main class="page components-page">
+    <div class="head">
+      <div><h1>Components</h1><p>Each primitive uses the same tokens in both color schemes.</p></div>
+      <div class="end"><select data-component="select" data-appearance="inline" id="scheme" aria-label="Color scheme"><option value="light">Light</option><option value="dark">Dark</option></select><select data-component="select" data-appearance="inline" id="accent" aria-label="Accent"><option value="teal">Teal</option><option value="green">Green</option><option value="plum">Plum</option><option value="vermilion">Vermilion</option><option value="graphite">Graphite</option></select></div>
+    </div>
+
+    <h2>Buttons</h2>
+    <div class="group"><div class="row"><button type="button" data-component="button" data-variant="primary" data-size="sm">Primary small</button><button type="button" data-component="button" data-variant="secondary" data-size="md">Secondary normal</button><button type="button" data-component="button" data-variant="ghost" data-size="lg">Ghost large</button><button type="button" data-component="button" data-variant="danger" data-state="pressed">Danger pressed</button><button type="button" data-component="button" data-variant="secondary" disabled>Disabled</button></div></div>
+
+    <h2>Icon buttons</h2>
+    <div class="group"><div class="row"><button type="button" data-component="icon-button" data-size="sm" aria-label="Back">←</button><button type="button" data-component="icon-button" data-variant="secondary" aria-label="More" data-state="hover">···</button><button type="button" data-component="icon-button" data-size="lg" data-variant="muted" aria-label="Open">›</button></div></div>
+
+    <h2>Inputs and fields</h2>
+    <div class="group">
+      <div class="row"><div data-component="field"><label data-slot="label" for="name">Vendor name</label><input data-component="input" id="name" placeholder="Northwind Freight"><p data-slot="hint">Use the name on the invoice.</p></div></div>
+      <div class="row"><div data-component="field" data-state="invalid"><label data-slot="label" for="amount">Amount</label><input data-component="input" id="amount" value="-5.00" aria-invalid="true"><p data-slot="error">Enter zero or a positive amount.</p></div></div>
+      <div class="row"><div data-component="field"><label data-slot="label" for="notes">Notes</label><textarea data-component="textarea" id="notes" rows="2">Reviewed by the accounts team.</textarea></div></div>
+    </div>
+
+    <h2>Selects</h2>
+    <div class="group"><div class="row"><select data-component="select" aria-label="Boxed select"><option>Open</option><option>Matched</option><option>All</option></select><select data-component="select" data-appearance="inline" aria-label="Inline select"><option>Teal</option><option>Green</option></select><select data-component="select" aria-label="Invalid select" aria-invalid="true"><option>Needs review</option></select><select data-component="select" aria-label="Disabled select" disabled><option>Disabled</option></select></div></div>
+
+    <h2>Switches and checkboxes</h2>
+    <div class="group"><div class="row"><label data-component="switch"><input type="checkbox" role="switch" data-slot="switch-input"><span data-slot="switch-control"><span data-slot="switch-thumb"></span></span><span>Off</span></label><label data-component="switch"><input type="checkbox" role="switch" data-slot="switch-input" checked><span data-slot="switch-control"><span data-slot="switch-thumb"></span></span><span>On</span></label><label data-component="checkbox"><input type="checkbox"><span data-slot="checkbox-control"><span data-slot="checkbox-indicator">✓</span></span><span>Unchecked</span></label><label data-component="checkbox" data-checked><input type="checkbox" checked><span data-slot="checkbox-control"><span data-slot="checkbox-indicator">✓</span></span><span>Checked</span></label></div></div>
+
+    <h2>Segments and tabs</h2>
+    <div class="group"><div class="row"><div class="seg" role="group" aria-label="View"><button type="button" aria-pressed="true">Open</button><button type="button" aria-pressed="false">Matched</button><button type="button" aria-pressed="false" data-state="pressed">All</button></div><div data-component="tabs"><div data-slot="list" role="tablist" aria-label="Status"><button type="button" data-slot="tab" role="tab" aria-selected="true">Recent</button><button type="button" data-slot="tab" role="tab" aria-selected="false">Archived</button></div></div></div></div>
+
+    <h2>Tags and status</h2>
+    <div class="group"><div class="row"><span data-component="tag">Neutral</span><span data-component="tag" data-variant="info">Info</span><span data-component="tag" data-variant="success">Success</span><span data-component="tag" data-variant="warning">Warning</span><span data-component="tag" data-variant="danger">Danger</span><span data-component="status-dot" data-variant="info" aria-hidden="true"></span><span>Info</span><span data-component="status-dot" data-variant="success" aria-hidden="true"></span><span>Success</span><span data-component="status-dot" data-variant="warning" aria-hidden="true"></span><span>Warning</span><span data-component="status-dot" data-variant="danger" aria-hidden="true"></span><span>Danger</span></div></div>
+
+    <h2>Group and table</h2>
+    <div class="group compact"><div class="row"><div class="what"><b>Operating account</b><span>Ending 4471</span></div><span class="num">$4,218.50</span></div><div class="row"><div class="what"><b>Amex corporate</b><span>Ending 1009</span></div><span class="num">$2,940.00</span></div></div>
+    <div class="tw components-table"><table class="tbl"><caption>Example invoice lines</caption><thead><tr><th scope="col">Invoice</th><th scope="col">Vendor</th><th scope="col">Amount</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody><tr><td>INV-20475</td><td>Northwind Freight</td><td class="num">$2,940.00</td><td class="row-actions"><button type="button" data-component="icon-button" data-size="sm" aria-label="Open">›</button></td></tr><tr><td>INV-20485</td><td>Juniper Cleaning Services</td><td class="num">$1,450.00</td><td class="row-actions"><button type="button" data-component="icon-button" data-size="sm" aria-label="Open">›</button></td></tr></tbody><tfoot><tr><td>Total</td><td></td><td class="num">$4,390.00</td><td></td></tr></tfoot></table></div>
+
+    <h2>Search and drop</h2>
+    <div class="group"><div class="row"><label class="search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search vendors"></label></div><div class="row"><label class="drop"><input type="file"><span class="drop-title">Drop a statement here</span><span class="drop-hint">CSV files stay in this browser.</span></label></div></div>
+
+    <h2>Dialog and toast</h2>
+    <div class="group"><div class="row"><button type="button" data-component="button" data-variant="secondary" data-action="open-dialog" data-target="sample-dialog">Open dialog</button><div data-component="toast" role="status"><span data-component="status-dot" data-variant="success"></span><span>Statement saved.</span></div></div></div>
+  </main>
+  <dialog data-component="dialog" id="sample-dialog"><div data-slot="header"><h2>Confirm import</h2></div><div data-slot="body"><p>Import the March statement into the review queue.</p></div><div data-slot="footer"><button type="button" data-component="button" data-variant="ghost" data-action="close-dialog">Cancel</button><button type="button" data-component="button" data-variant="primary" data-action="close-dialog">Import statement</button></div></dialog>
+</body>
+</html>

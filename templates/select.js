@@ -1,0 +1,251 @@
+(() => {
+  "use strict";
+
+  let serial = 0;
+  let openSelect = null;
+
+  for (const select of document.querySelectorAll('select[data-component="select"]')) enhance(select);
+
+  function enhance(select) {
+    const trigger = document.createElement("button");
+    const list = document.createElement("div");
+    const listbox = document.createElement("div");
+    const id = `anti-slop-select-${++serial}`;
+    let activeIndex = 0;
+    let typeahead = "";
+    let typeaheadTimer;
+    let generatedLabelledby = "";
+
+    trigger.type = "button";
+    trigger.id = `${id}-trigger`;
+    trigger.dataset.component = "select-v2";
+    trigger.dataset.appearance = select.dataset.appearance ?? "";
+    trigger.setAttribute("role", "combobox");
+    trigger.setAttribute("aria-autocomplete", "none");
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-controls", id);
+    trigger.disabled = select.disabled;
+
+    list.dataset.component = "menu-v2-content";
+    list.dataset.slot = "select-v2-content";
+    list.hidden = true;
+    list.setAttribute("role", "presentation");
+
+    listbox.id = id;
+    listbox.dataset.slot = "select-v2-listbox";
+    listbox.setAttribute("role", "listbox");
+    listbox.tabIndex = -1;
+    list.append(listbox);
+    select.hidden = true;
+    select.after(trigger, list);
+
+    const options = () => [...select.options];
+    const currentIndex = () => Math.max(0, options().findIndex((option) => option.value === select.value));
+
+    function syncSemantics() {
+      trigger.disabled = select.disabled;
+      trigger.toggleAttribute("data-disabled", select.disabled);
+      const invalid = select.getAttribute("aria-invalid") === "true" || !select.validity.valid;
+      trigger.toggleAttribute("data-invalid", invalid);
+      trigger.dataset.appearance = select.dataset.appearance ?? "";
+
+      for (const name of ["aria-label", "aria-describedby", "aria-errormessage", "aria-required"]) {
+        const value = select.getAttribute(name);
+        if (value === null) trigger.removeAttribute(name);
+        else trigger.setAttribute(name, value);
+      }
+      const labelledby = select.getAttribute("aria-labelledby") ?? generatedLabelledby;
+      if (labelledby) trigger.setAttribute("aria-labelledby", labelledby);
+      else trigger.removeAttribute("aria-labelledby");
+      if (select.required && !trigger.hasAttribute("aria-required")) trigger.setAttribute("aria-required", "true");
+      if (!trigger.hasAttribute("aria-label") && !trigger.hasAttribute("aria-labelledby")) {
+        const label = select.labels?.[0]?.textContent?.trim();
+        if (label) trigger.setAttribute("aria-label", label);
+      }
+      if (invalid) trigger.setAttribute("aria-invalid", "true");
+      else trigger.removeAttribute("aria-invalid");
+    }
+
+    const labels = [...(select.labels ?? [])];
+    if (labels.length) {
+      const labelIds = labels.map((label, index) => {
+        if (!label.id) label.id = `${id}-label-${index + 1}`;
+        if (label.htmlFor === select.id) label.htmlFor = trigger.id;
+        return label.id;
+      });
+      if (!select.getAttribute("aria-labelledby")) trigger.setAttribute("aria-labelledby", labelIds.join(" "));
+      if (!select.getAttribute("aria-labelledby")) generatedLabelledby = labelIds.join(" ");
+    }
+
+    function render() {
+      syncSemantics();
+      trigger.innerHTML = `<span data-slot="select-v2-value"><span data-slot="select-v2-value-text"></span></span><span data-slot="select-v2-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="m4 6 4 4 4-4"/></svg></span>`;
+      const value = trigger.querySelector("[data-slot=select-v2-value-text]");
+      if (value) value.textContent = select.selectedOptions[0]?.textContent ?? "";
+      listbox.innerHTML = "";
+      for (const option of options()) {
+        const index = options().indexOf(option);
+        const item = document.createElement("div");
+        item.id = `${id}-option-${index}`;
+        item.dataset.component = "menu-v2-item";
+        item.dataset.selected = String(option.selected);
+        item.dataset.disabled = String(option.disabled);
+        item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", String(option.selected));
+        if (option.disabled) item.setAttribute("aria-disabled", "true");
+        item.textContent = option.textContent ?? "";
+        if (option.selected) item.insertAdjacentHTML("beforeend", '<span data-slot="menu-v2-item-indicator" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m3 8 3 3 7-7"/></svg></span>');
+        item.addEventListener("mousedown", (event) => event.preventDefault());
+        item.addEventListener("click", () => choose(index));
+        listbox.append(item);
+      }
+      if (!list.hidden) setActive(activeIndex);
+    }
+
+    function open() {
+      if (select.disabled) return;
+      openSelect?.();
+      resetTypeahead();
+      render();
+      list.hidden = false;
+      activeIndex = selectableIndex(currentIndex(), 1);
+      trigger.dataset.expanded = "";
+      trigger.setAttribute("aria-expanded", "true");
+      openSelect = close;
+      position();
+      setActive(activeIndex);
+    }
+
+    function close(focus = false) {
+      resetTypeahead();
+      list.hidden = true;
+      delete trigger.dataset.expanded;
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.removeAttribute("aria-activedescendant");
+      if (openSelect === close) openSelect = null;
+      if (focus) trigger.focus();
+    }
+
+    function position() {
+      const rect = trigger.getBoundingClientRect();
+      list.style.position = "fixed";
+      list.style.left = `${Math.max(4, Math.min(rect.left, innerWidth - Math.max(160, rect.width) - 4))}px`;
+      list.style.minWidth = `${rect.width}px`;
+      list.style.maxHeight = "";
+      list.style.top = `${Math.min(innerHeight - 4, rect.bottom + 4)}px`;
+      const height = list.getBoundingClientRect().height;
+      const below = innerHeight - rect.bottom - 4;
+      const above = rect.top - 4;
+      const available = Math.max(0, Math.max(below, above));
+      if (height > below && above > below) list.style.top = `${Math.max(4, rect.top - Math.min(height, above) - 4)}px`;
+      list.style.maxHeight = `${available}px`;
+    }
+
+    function setActive(index) {
+      const item = listbox.children[index];
+      if (!item || item.getAttribute("aria-disabled") === "true") return;
+      activeIndex = index;
+      trigger.setAttribute("aria-activedescendant", item.id);
+      for (const child of listbox.children) child.removeAttribute("data-highlighted");
+      item.setAttribute("data-highlighted", "");
+      item.scrollIntoView({ block: "nearest" });
+    }
+
+    function selectableIndex(index, direction) {
+      const all = options();
+      if (!all.length) return 0;
+      const step = direction || 1;
+      let next = Math.min(Math.max(index, 0), all.length - 1);
+      while (all[next]?.disabled) {
+        next = (next + step + all.length) % all.length;
+        if (next === index) break;
+      }
+      return next;
+    }
+
+    function resetTypeahead() {
+      typeahead = "";
+      clearTimeout(typeaheadTimer);
+    }
+
+    function nextIndex(index, direction) {
+      const all = options();
+      let next = index;
+      do {
+        next = (next + direction + all.length) % all.length;
+      } while (all[next]?.disabled && next !== index);
+      return next;
+    }
+
+    function choose(index) {
+      const option = options()[index];
+      if (!option || option.disabled) return;
+      select.selectedIndex = index;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      render();
+      close(true);
+    }
+
+    trigger.addEventListener("click", (event) => {
+      event.stopPropagation();
+      list.hidden ? open() : close();
+    });
+    trigger.addEventListener("keydown", (event) => {
+      const index = list.hidden ? currentIndex() : activeIndex;
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if (list.hidden) open();
+        setActive(nextIndex(index, event.key === "ArrowDown" ? 1 : -1));
+      } else if (event.key === "Home" || event.key === "End") {
+        event.preventDefault();
+        if (list.hidden) open();
+        const target = event.key === "Home" ? 0 : options().length - 1;
+        setActive(selectableIndex(target, event.key === "Home" ? 1 : -1));
+      } else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        if (list.hidden) open();
+        else choose(activeIndex);
+      } else if (event.key === "Escape") {
+        if (!list.hidden) {
+          event.preventDefault();
+          close(true);
+        }
+      } else if (event.key.length === 1 && /\S/.test(event.key)) {
+        typeahead += event.key.toLowerCase();
+        clearTimeout(typeaheadTimer);
+        typeaheadTimer = setTimeout(() => (typeahead = ""), 500);
+        const match = options().findIndex((option) => !option.disabled && option.textContent?.trim().toLowerCase().startsWith(typeahead));
+        if (match >= 0) choose(match);
+      }
+    });
+    select.addEventListener("change", render);
+    select.addEventListener("invalid", () => {
+      syncSemantics();
+      trigger.focus();
+    }, true);
+    select.form?.addEventListener("reset", () => queueMicrotask(render));
+    const observer = new MutationObserver(() => render());
+    observer.observe(select, { attributes: true, attributeFilter: ["aria-label", "aria-labelledby", "aria-describedby", "aria-errormessage", "aria-required", "aria-invalid", "disabled", "required", "data-appearance"] });
+    trigger.addEventListener("blur", (event) => {
+      if (!list.contains(event.relatedTarget)) close();
+    });
+    document.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest("[data-component='select-v2']")) return;
+      if (!trigger.contains(event.target) && !list.contains(event.target)) close();
+    });
+    document.addEventListener("focusin", (event) => {
+      if (!list.hidden && !trigger.contains(event.target) && !list.contains(event.target)) close();
+    });
+    addEventListener("resize", () => {
+      if (!list.hidden) position();
+    });
+    addEventListener("scroll", () => {
+      if (!list.hidden) position();
+    }, true);
+    visualViewport?.addEventListener("resize", () => {
+      if (!list.hidden) position();
+    });
+    render();
+  }
+})();

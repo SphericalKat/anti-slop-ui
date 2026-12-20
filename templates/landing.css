@@ -1,0 +1,247 @@
+/*
+ * Tally editorial landing mode.
+ * Load tokens.css and primitives.css before this file.
+ */
+
+[data-ui-mode="landing"] body {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+[data-ui-mode="landing"] .masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: 56px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+  border-bottom: 0.5px solid var(--rule);
+}
+
+[data-ui-mode="landing"] .wordmark {
+  color: var(--ink);
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  font-weight: var(--weight-title);
+}
+
+[data-ui-mode="landing"] .masthead nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+[data-ui-mode="landing"] .masthead nav a {
+  color: var(--ink-muted);
+  font-size: var(--text-base);
+}
+
+[data-ui-mode="landing"] main {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+}
+
+[data-ui-mode="landing"] main > section[data-section] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-8) 0;
+  border-top: 0.5px solid var(--rule);
+}
+
+[data-ui-mode="landing"] main > section[data-section]:first-child {
+  border-top: 0;
+}
+
+[data-ui-mode="landing"] h1,
+[data-ui-mode="landing"] h2,
+[data-ui-mode="landing"] h3 {
+  margin: 0;
+  color: var(--ink);
+  font-weight: var(--weight-title);
+}
+
+[data-ui-mode="landing"] h1 {
+  max-width: var(--measure);
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  letter-spacing: 0;
+}
+
+[data-ui-mode="landing"] h2 {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+}
+
+[data-ui-mode="landing"] h3 {
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+}
+
+[data-ui-mode="landing"] p {
+  max-width: var(--measure);
+  margin: 0;
+}
+
+[data-ui-mode="landing"] .lede {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+}
+
+[data-ui-mode="landing"] .intro-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+[data-ui-mode="landing"] .intro-sample {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+[data-ui-mode="landing"] .features {
+  width: min(100%, var(--measure));
+}
+
+[data-ui-mode="landing"] .feature {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: 0.5px solid var(--rule);
+}
+
+[data-ui-mode="landing"] .feature:first-child {
+  border-top: 0;
+}
+
+[data-ui-mode="landing"] .feature p {
+  color: var(--ink-muted);
+}
+
+[data-ui-mode="landing"] .plans {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 800px;
+  border: 0;
+  border-top: 0.5px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-ui-mode="landing"] .plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+}
+
+[data-ui-mode="landing"] .plan + .plan {
+  border-left: 0;
+  border-top: 0.5px solid var(--rule);
+}
+
+[data-ui-mode="landing"] .plan-name {
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  font-weight: var(--weight-title);
+}
+
+[data-ui-mode="landing"] .plan-price {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: var(--weight-title);
+}
+
+[data-ui-mode="landing"] .plan-cadence,
+[data-ui-mode="landing"] .plan-summary,
+[data-ui-mode="landing"] .plan-features {
+  color: var(--ink-muted);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+
+[data-ui-mode="landing"] .plan-features {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-ui-mode="landing"] .plan-action {
+  display: flex;
+  margin-top: auto;
+}
+
+[data-ui-mode="landing"] .faq {
+  width: min(100%, var(--measure));
+}
+
+[data-ui-mode="landing"] .faq dt {
+  padding-top: var(--space-3);
+  border-top: 0.5px solid var(--rule);
+  color: var(--ink);
+  font-weight: var(--weight-label);
+}
+
+[data-ui-mode="landing"] .faq dd {
+  margin: var(--space-1) 0 var(--space-3);
+  color: var(--ink-muted);
+}
+
+[data-ui-mode="landing"] footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5);
+  border-top: 0.5px solid var(--rule);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+[data-ui-mode="landing"] footer p {
+  margin: 0;
+}
+
+[data-ui-mode="landing"] footer nav {
+  display: flex;
+  gap: var(--space-4);
+}
+
+@media (max-width: 720px) {
+  [data-ui-mode="landing"] .masthead {
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
+    padding-block: var(--space-3);
+  }
+
+  [data-ui-mode="landing"] .masthead nav {
+    flex-wrap: wrap;
+  }
+
+  [data-ui-mode="landing"] main > section[data-section] {
+    padding-block: var(--space-6);
+  }
+
+  [data-ui-mode="landing"] .feature {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  [data-ui-mode="landing"] .plans {
+    grid-auto-flow: row;
+  }
+}
