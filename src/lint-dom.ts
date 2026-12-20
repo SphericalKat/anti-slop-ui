@@ -23,7 +23,7 @@ export async function lintDom(target: string, options: DomOptions = {}): Promise
   } catch {
     throw new PlaywrightMissingError();
   }
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     if (options.scheme) await page.emulateMedia({ colorScheme: options.scheme });
