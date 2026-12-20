@@ -32,7 +32,8 @@ Run `bun install`.
 Bun needs the `overrides` entry because `@anti-slop-ui/svelte` depends on `@anti-slop-ui/css@0.1.0`.
 npm links the root `file:` dependency for that edge, so you can drop `overrides` when you use npm.
 
-Add the Svelte plugin in `vite.config.ts`:
+Add the Svelte plugin in `vite.config.ts`.
+A local `file:` install links the package files to your checkout, so also tell Vite to use one copy of Svelte:
 
 ```ts
 import { defineConfig } from "vite";
@@ -40,6 +41,9 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 
 export default defineConfig({
   plugins: [svelte()],
+  resolve: {
+    dedupe: ["svelte"],
+  },
 });
 ```
 
