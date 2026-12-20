@@ -13,6 +13,7 @@
     "check": "bun src/cli.ts check",
     "check:dom": "bun src/cli.ts check:dom",
     "init": "bun src/cli.ts init",
+    "parity": "bun tests/parity/run.ts",
     "preview": "bun src/preview.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test"
