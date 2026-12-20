@@ -113,6 +113,9 @@ const ELEVATION_TOKEN_NAMES = [
   "--elevation-input-hover",
   "--elevation-floating",
   "--elevation-elements",
+  "--elevation-checkbox",
+  "--elevation-checkbox-hover",
+  "--elevation-checkbox-checked-hover",
   "--elevation-primary",
   "--elevation-thumb",
   "--elevation-switch-off",
@@ -129,7 +132,7 @@ const LAYER_TOKEN_NAMES = [
   "--sheen-thumb",
   "--layer-hover",
   "--layer-pressed",
-  "--layer-control",
+  "--layer-neutral",
   "--layer-primary-hover",
   "--layer-primary-pressed",
 ] as const;
@@ -542,7 +545,14 @@ const CHECKS: Check[] = [
     pattern: /(?<![\w-])(transform|translate|scale|rotate)\s*:\s*([^;{}\n]*)/gi,
     accept: (m, doc, index) => {
       const value = (m[2] ?? "").trim();
-      if (!(doc.selectorAt(index) ?? "").includes(":hover") || /^none\b/i.test(value)) return false;
+      const selector = doc.selectorAt(index) ?? "";
+      if (!selector.includes(":hover") || /^none\b/i.test(value)) return false;
+      if (
+        (m[1] ?? "").toLowerCase() === "transform" &&
+        selector.includes('[data-component="switch"]') &&
+        selector.includes('[data-slot="switch-thumb"]') &&
+        /^translateX\(-?\d*\.?\d+px\)$/i.test(value)
+      ) return false;
       return (m[1] ?? "").toLowerCase() !== "transform" || /translate|scale|rotate|skew|matrix/i.test(value);
     },
   },
@@ -616,7 +626,7 @@ function isAllowedTokenGradient(doc: Doc, index: number): boolean {
   const colors = statement.match(/#[0-9a-f]{3,8}\b|var\(--[\w-]+\)|\btransparent\b/gi) ?? [];
   return colors.every(
     (color) =>
-      /^var\(--overlay-[\w-]+\)$/i.test(color) ||
+      /^var\(--(?:control-fill|overlay-[\w-]+)\)$/i.test(color) ||
       /^transparent$/i.test(color) ||
       /^#(?:fff|ffffff|000|000000)(?:[0-9a-f]{2})?$/i.test(color),
   );

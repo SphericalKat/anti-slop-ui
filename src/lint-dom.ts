@@ -85,6 +85,7 @@ type Snapshot = {
   typeWeights: number[];
   modeTypeSizes: number[];
   untrustedElevationTokens: string[];
+  untrustedLayerTokens: string[];
 };
 
 function evaluate(snapshot: Snapshot, mode: "app" | "landing"): DomFinding[] {
@@ -101,6 +102,7 @@ function evaluate(snapshot: Snapshot, mode: "app" | "landing"): DomFinding[] {
   for (const path of snapshot.statCards) findings.push({ where: path, rule: "D7-stat-cards", match: "three oversized number children" });
   for (const avatar of snapshot.avatars) findings.push({ where: avatar.path, rule: "D9-letter-avatars", match: avatar.color });
   for (const token of snapshot.untrustedElevationTokens) findings.push({ where: "stylesheet", rule: "V4-shadows-glows", match: token });
+  for (const token of snapshot.untrustedLayerTokens) findings.push({ where: "stylesheet", rule: "V1-gradients", match: token });
 
   const sizes = new Set((mode === "landing" ? snapshot.typeSizes : snapshot.modeTypeSizes).map((size) => Math.round(size * 100) / 100));
   const weights = new Set(snapshot.typeWeights);
@@ -217,20 +219,26 @@ function collectSnapshot(): Snapshot {
     "--elevation-edge", "--elevation-control", "--elevation-input", "--elevation-input-hover",
     "--elevation-floating", "--elevation-elements", "--elevation-primary", "--elevation-thumb",
     "--elevation-switch-off", "--elevation-switch-on", "--elevation-overlay",
+    "--elevation-checkbox", "--elevation-checkbox-hover", "--elevation-checkbox-checked-hover",
   ];
   const textShadowTokenNames = ["--text-shadow-primary"];
   const layerTokenNames = [
     "--sheen", "--sheen-switch-off", "--sheen-switch-on", "--sheen-thumb",
-    "--layer-hover", "--layer-pressed", "--layer-control", "--layer-primary-hover", "--layer-primary-pressed",
+    "--layer-hover", "--layer-pressed", "--layer-neutral", "--layer-primary-hover", "--layer-primary-pressed",
   ];
   const tokenNames = new Set<string>();
   const untrustedElevationTokens = new Set<string>();
+  const untrustedLayerTokens = new Set<string>();
+  let stylesVerified = true;
   const visitRules = (rules: CSSRuleList, trusted: boolean) => {
     for (const rule of [...rules]) {
       const text = rule.cssText;
       if (!trusted) {
         for (const match of text.matchAll(/--(?:elevation|text-shadow)-[\w-]+\s*:/g)) {
           untrustedElevationTokens.add(match[0].replace(/\s*:\s*$/, ""));
+        }
+        for (const match of text.matchAll(/--(?:sheen|layer)(?:-[\w-]+)?\s*:/g)) {
+          untrustedLayerTokens.add(match[0].replace(/\s*:\s*$/, ""));
         }
       }
       for (const match of text.matchAll(/--(?:elevation|text-shadow|sheen|layer)(?:-[\w-]+)?/g)) {
@@ -250,13 +258,17 @@ function collectSnapshot(): Snapshot {
     try {
       if (sheet.cssRules) visitRules(sheet.cssRules, /\/tokens\.css(?:[?#]|$)/i.test(sheet.href ?? ""));
     } catch {
-      // Cross-origin stylesheets cannot be inspected. Their computed effects still
-      // fail closed below when they are not represented by a local token.
+      // Cross-origin stylesheets cannot be inspected, so no computed effect can
+      // be trusted until every stylesheet source is available.
+      stylesVerified = false;
     }
   }
   const rootInline = document.documentElement.getAttribute("style") ?? "";
   for (const match of rootInline.matchAll(/--(?:elevation|text-shadow)-[\w-]+\s*:/g)) {
     untrustedElevationTokens.add(match[0].replace(/\s*:\s*$/, ""));
+  }
+  for (const match of rootInline.matchAll(/--(?:sheen|layer)(?:-[\w-]+)?\s*:/g)) {
+    untrustedLayerTokens.add(match[0].replace(/\s*:\s*$/, ""));
   }
   for (const name of [...elevationTokenNames, ...textShadowTokenNames, ...layerTokenNames]) tokenNames.add(name);
   const probe = document.createElement("span");
@@ -266,8 +278,10 @@ function collectSnapshot(): Snapshot {
   const textShadowValues = new Set<string>();
   const layerValues = new Set<string>();
   for (const name of tokenNames) {
+    if (!stylesVerified) continue;
     const raw = rootStyle.getPropertyValue(name).trim();
     if (!raw) continue;
+    if (layerTokenNames.includes(name) && untrustedLayerTokens.has(name)) continue;
     probe.style.removeProperty("box-shadow");
     probe.style.removeProperty("text-shadow");
     probe.style.removeProperty("background-image");
@@ -309,6 +323,7 @@ function collectSnapshot(): Snapshot {
     modeTypeSizes: typeSizes.slice(0, 3),
     typeWeights,
     untrustedElevationTokens: [...untrustedElevationTokens],
+    untrustedLayerTokens: [...untrustedLayerTokens],
   };
   const allowedElevations = new Set(snapshot.elevationValues);
   const allowedTextShadows = new Set(snapshot.textShadowValues);

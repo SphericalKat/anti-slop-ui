@@ -4,7 +4,7 @@ import { contrastRatio, composite, parseColor, type Rgba } from "../src/contrast
 
 const css = readFileSync(new URL("../templates/tokens.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 const accents = ["teal", "green", "plum", "vermilion", "graphite"] as const;
-const surfaces = ["--bg", "--surface", "--surface-subtle", "--well"] as const;
+const surfaces = ["--bg", "--surface", "--surface-subtle", "--well", "--surface-menu"] as const;
 const states = ["info", "success", "warning", "danger"] as const;
 
 function declarations(selector: RegExp): Map<string, string> {
@@ -74,6 +74,11 @@ for (const scheme of ["light", "dark"] as const) {
       test.each(surfaces)("muted and faint on %s >= 4.5:1", (surface) => {
         expect(contrastRatio(required(tokens, "--ink-muted"), required(tokens, surface))).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(required(tokens, "--ink-faint"), required(tokens, surface))).toBeGreaterThanOrEqual(4.5);
+      });
+
+      test.each(surfaces)("base and muted icons on %s >= 3:1", (surface) => {
+        expect(contrastRatio(required(tokens, "--icon-base"), required(tokens, surface))).toBeGreaterThanOrEqual(3);
+        expect(contrastRatio(required(tokens, "--icon-muted"), required(tokens, surface))).toBeGreaterThanOrEqual(3);
       });
 
       test.each(["--bg", "--surface"] as const)("ink on composited accent selection over %s >= 7:1", (surface) => {

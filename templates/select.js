@@ -80,7 +80,7 @@
 
     function render() {
       syncSemantics();
-      trigger.innerHTML = `<span data-slot="select-v2-value"><span data-slot="select-v2-value-text"></span></span><span data-slot="select-v2-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="m4 6 4 4 4-4"/></svg></span>`;
+      trigger.innerHTML = `<span data-slot="select-v2-value"><span data-slot="select-v2-value-text"></span></span><span data-slot="select-v2-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M11 9.5L8 6.5L5 9.5" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
       const value = trigger.querySelector("[data-slot=select-v2-value-text]");
       if (value) value.textContent = select.selectedOptions[0]?.textContent ?? "";
       listbox.innerHTML = "";
@@ -89,14 +89,25 @@
         const item = document.createElement("div");
         item.id = `${id}-option-${index}`;
         item.dataset.component = "menu-v2-item";
-        item.dataset.selected = String(option.selected);
-        item.dataset.disabled = String(option.disabled);
+        item.toggleAttribute("data-selected", option.selected);
+        item.toggleAttribute("data-disabled", option.disabled);
         item.setAttribute("role", "option");
         item.setAttribute("aria-selected", String(option.selected));
         if (option.disabled) item.setAttribute("aria-disabled", "true");
-        item.textContent = option.textContent ?? "";
-        if (option.selected) item.insertAdjacentHTML("beforeend", '<span data-slot="menu-v2-item-indicator" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m3 8 3 3 7-7"/></svg></span>');
+        const content = document.createElement("div");
+        content.dataset.slot = "menu-v2-item-content";
+        content.textContent = option.textContent ?? "";
+        item.append(content);
+        const indicator = document.createElement("span");
+        indicator.dataset.slot = "menu-v2-item-indicator";
+        indicator.toggleAttribute("data-checked", option.selected);
+        indicator.setAttribute("aria-hidden", "true");
+        indicator.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m3 8 3 3 7-7"/></svg>';
+        item.append(indicator);
         item.addEventListener("mousedown", (event) => event.preventDefault());
+        item.addEventListener("pointermove", () => {
+          if (!option.disabled) setActive(index);
+        });
         item.addEventListener("click", () => choose(index));
         listbox.append(item);
       }

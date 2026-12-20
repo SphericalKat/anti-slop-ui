@@ -75,7 +75,8 @@ Both color schemes define the same roles, so components never branch on the sche
 | Token | Use it for |
 | --- | --- |
 | `--bg` | The window behind the app shell or landing page. Accent blocks tint it 4% in light and 7% in dark. |
-| `--surface` | The main sheet and flat surfaces: the app sheet, tables, menus, dialogs, toasts, inputs, selects, and the landing page. |
+| `--surface` | The main sheet and flat surfaces: the app sheet, tables, dialogs, toasts, inputs, selects, and the landing page. |
+| `--surface-menu` | Menu and picker surfaces. |
 | `--surface-subtle` | Tinted groups that hold rows. |
 | `--well` | Flat wells such as search fields, the file dropper, and quiet inset areas. |
 | `--tag` | Neutral tags and neutral letter tiles. |
@@ -88,6 +89,9 @@ Both color schemes define the same roles, so components never branch on the sche
 | `--ink` | Primary text, headings, values, active tabs, and neutral icons. |
 | `--ink-muted` | Descriptions, hints, navigation links, table headers, tag text, and muted icons. |
 | `--ink-faint` | The quietest text: placeholders, group labels, chevrons, timestamps, and search icons. It still meets 4.5:1 on every surface. Do not use it for long copy. |
+| `--icon-base` | Neutral icons in menu indicators and pressed muted icon buttons. |
+| `--icon-muted` | Quiet icons such as select chevrons and muted icon buttons. |
+| `--checkbox-icon` | Check and minus icons inside checkbox controls. |
 
 ### Line roles
 
@@ -138,6 +142,9 @@ Do not put a status dot inside a tag.
 | `--elevation-floating` | Menus, popovers, and picker panels. |
 | `--elevation-primary` | The primary button. |
 | `--elevation-elements` | The switch thumb. |
+| `--elevation-checkbox` | The checkbox control edge. |
+| `--elevation-checkbox-hover` | The unchecked checkbox hover state. |
+| `--elevation-checkbox-checked-hover` | The checked checkbox hover state. |
 | `--elevation-switch-off` | The switch track when it is off. |
 | `--elevation-switch-on` | The switch track when it is on. |
 | `--elevation-overlay` | Dialogs and toasts only. |
@@ -157,6 +164,7 @@ There is no `elevation-ok` comment exception.
 | `--sheen` | The top sheen on the primary button. |
 | `--layer-hover` | The hover overlay on raised neutral buttons and secondary icon buttons. |
 | `--layer-pressed` | The pressed overlay on buttons. |
+| `--layer-neutral` | The neutral control fill layer on raised buttons and icon buttons. |
 | `--layer-primary-hover` | The hover overlay on the primary button. |
 | `--layer-primary-pressed` | The pressed overlay on the primary button. |
 | `--sheen-switch-off` | The switch track sheen when it is off. |
@@ -175,6 +183,7 @@ Tailwind gradient utilities stay banned.
 | --- | --- |
 | `--overlay-hover` | A translucent hover layer over a fill, such as ghost buttons, icon buttons, table rows, and navigation links. |
 | `--overlay-pressed` | A translucent pressed layer over a fill. |
+| `--overlay-contrast-hover` | A hover layer over a checked accent fill. |
 | `--overlay-primary-hover` | The raw hover overlay color for primary buttons. `--layer-primary-hover` wraps it as a gradient layer. |
 | `--overlay-primary-pressed` | The raw pressed overlay color for primary buttons. `--layer-primary-pressed` wraps it as a gradient layer. |
 | `--scrim` | The dialog backdrop only. |
@@ -609,7 +618,8 @@ Do not use a colored dot as decoration.
 ```
 
 Use a menu for a list of options and a popover for a panel that holds a search well and menu items.
-A menu or popover uses `--surface`, radius 6px, 2px padding, and `--elevation-floating`.
+A legacy menu or popover uses `--surface`, radius 6px, 2px padding, and `--elevation-floating`.
+Enhanced menu content uses `--surface-menu` with the same radius and elevation.
 Options have a 28px minimum height, radius 4px, and 12px inline padding.
 Hover and the selected option use `--overlay-hover`.
 CSS adds a checkmark to the selected option.

@@ -48,6 +48,7 @@
 
   /* Surfaces. --bg is the window; accents tint it (see accent blocks). */
   --surface: #ffffff;
+  --surface-menu: #fafafa;
   --surface-subtle: #f9f9f8;
   --well: #f1f1f0;
   --tag: #efefed;
@@ -56,11 +57,14 @@
   --switch-thumb: #f2f2f2;
   --switch-thumb-on: #eeeeee;
   --accent-contrast: #ffffffff;
+  --checkbox-icon: #fafafa;
 
   /* Text: three levels, all AA on every surface */
   --ink: #161616;
   --ink-muted: #4d4d4a;
   --ink-faint: #686864;
+  --icon-base: #3a3a3a;
+  --icon-muted: #808080;
 
   /* Lines */
   --rule: #00000012;
@@ -68,6 +72,7 @@
   /* Interaction overlays, stacked over a fill */
   --overlay-hover: #0000000a;
   --overlay-pressed: #00000014;
+  --overlay-contrast-hover: #ffffff1f;
   --overlay-primary-hover: #ffffff1f;
   --overlay-primary-pressed: #ffffff3d;
 
@@ -88,6 +93,9 @@
   --elevation-input-hover: inset 0 0 0 100vmax var(--overlay-hover), var(--elevation-input);
   --elevation-floating: 0px 0px 0px 0px #00000000, 0px 0px 0px 0.5px #0000001f, 0px 4px 8px 0px #00000014, 0px 8px 16px 0px #0000000a;
   --elevation-elements: 0px 0.5px 0.5px 0px #00000066;
+  --elevation-checkbox: inset 0 0 0 0.5px #00000033;
+  --elevation-checkbox-hover: inset 0 0 0 0.5px #00000033, inset 0 0 0 100vmax var(--overlay-hover);
+  --elevation-checkbox-checked-hover: inset 0 0 0 0.5px #00000033, inset 0 0 0 100vmax var(--overlay-contrast-hover);
   --elevation-primary: 0px 0px 0px 0px #00000000, inset 0px -1px 2px 0px #0000000f, inset 0px 1px 2px 0px #ffffff24, 0px 0px 0px 0.5px var(--accent-ring), 0px 1px 1.5px 0px #00000033;
   --elevation-thumb: 0px 0.5px 0.5px 0px #00000066;
   --elevation-switch-off: inset 0px 0px 0px 0.5px #0000001a, inset 0px 0.5px 0.5px 0px #00000014, inset 0px 1px 1px 0px #00000014;
@@ -105,6 +113,7 @@
   color-scheme: dark;
 
   --surface: #161616;
+  --surface-menu: #242424;
   --surface-subtle: #1b1b1b;
   --well: #202020;
   --tag: #262626;
@@ -113,15 +122,19 @@
   --switch-thumb: #f2f2f2;
   --switch-thumb-on: #eeeeee;
   --accent-contrast: #ffffffff;
+  --checkbox-icon: #fafafa;
 
   --ink: #fafafa;
   --ink-muted: #b4b4b0;
   --ink-faint: #8e8e8a;
+  --icon-base: #dbdbdb;
+  --icon-muted: #808080;
 
   --rule: #ffffff12;
 
   --overlay-hover: #ffffff0f;
   --overlay-pressed: #ffffff1a;
+  --overlay-contrast-hover: #0000003d;
   --overlay-primary-hover: #0000003d;
   --overlay-primary-pressed: #00000066;
 
@@ -140,6 +153,9 @@
   --elevation-input-hover: inset 0 0 0 100vmax var(--overlay-hover), var(--elevation-input);
   --elevation-floating: 0px -0.5px 0px 0px #ffffff0f, 0px 0px 0px 0.5px #ffffff29, 0px 4px 8px 0px #0000004d, 0px 8px 16px 0px #0000004d;
   --elevation-elements: 0px 0.5px 0.5px 0px #00000066;
+  --elevation-checkbox: inset 0 0 0 0.5px #ffffff33;
+  --elevation-checkbox-hover: inset 0 0 0 0.5px #ffffff33, inset 0 0 0 100vmax var(--overlay-hover);
+  --elevation-checkbox-checked-hover: inset 0 0 0 0.5px #ffffff33, inset 0 0 0 100vmax var(--overlay-contrast-hover);
   --elevation-primary: 0px -0.5px 0px 0px #ffffff4d, inset 0px 0px 0px 0px #ffffff00, inset 0px 0px 0px 0px #ffffff00, 0px 0px 0px 0.5px #ffffff66, 0px 1px 2px 0px #00000066;
   --elevation-thumb: 0px 0.5px 0.5px 0px #00000066;
   --elevation-switch-off: inset 0px 0px 0px 0.5px #ffffff29, inset 0px 0px 0px 0px #ffffff00, inset 0px -0.5px 0px 0px #ffffff1a;
@@ -257,7 +273,7 @@
   --sheen: linear-gradient(180deg, #ffffff33 0%, #ffffff00 100%);
   --layer-hover: linear-gradient(90deg, var(--overlay-hover) 0%, var(--overlay-hover) 100%);
   --layer-pressed: linear-gradient(90deg, var(--overlay-pressed) 0%, var(--overlay-pressed) 100%);
-  --layer-control: linear-gradient(90deg, var(--control-fill) 0%, var(--control-fill) 100%);
+  --layer-neutral: linear-gradient(90deg, var(--control-fill) 0%, var(--control-fill) 100%);
   --layer-primary-hover: linear-gradient(90deg, var(--overlay-primary-hover) 0%, var(--overlay-primary-hover) 100%);
   --layer-primary-pressed: linear-gradient(90deg, var(--overlay-primary-pressed) 0%, var(--overlay-primary-pressed) 100%);
   --sheen-switch-off: linear-gradient(180deg, #ffffff00 0%, #ffffff33 100%);

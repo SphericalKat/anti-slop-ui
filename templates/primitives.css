@@ -152,7 +152,7 @@ samp {
 }
 
 [data-component="button"]:is(:hover, [data-state="hover"]):not(:disabled, [aria-disabled="true"]):not([data-variant="primary"], [data-variant="ghost"]) {
-  background-image: var(--layer-hover), var(--layer-control);
+  background-image: var(--layer-hover), var(--layer-neutral);
   box-shadow: var(--elevation-control);
 }
 
@@ -165,14 +165,13 @@ samp {
 }
 
 [data-component="button"]:is(:active, [data-state="pressed"]):not(:disabled, [aria-disabled="true"]):not([data-variant="ghost"]) {
-  background-image: var(--layer-pressed), var(--layer-control);
+  background-image: var(--layer-pressed), var(--layer-neutral);
 }
 
 [data-component="button"][data-variant="primary"]:is(:active, [data-state="pressed"]):not(:disabled, [aria-disabled="true"]) {
   background-image: var(--layer-primary-pressed), var(--sheen);
 }
 
-/* OpenCode keeps the ghost hover rule above its pressed rule. */
 [data-component="button"][data-variant="ghost"]:is(:active, [data-state="pressed"]):not(:disabled, [aria-disabled="true"]) {
   background-color: var(--overlay-hover);
 }
@@ -222,9 +221,12 @@ samp {
   box-shadow: var(--elevation-control);
 }
 
-[data-component="icon-button"][data-variant="muted"],
+[data-component="icon-button"][data-variant="muted"] {
+  color: var(--icon-muted);
+}
+
 [data-component="icon-button"][data-variant="ghost"] {
-  color: var(--ink-muted);
+  color: var(--ink);
 }
 
 [data-component="icon-button"]:is(:hover, [data-state="hover"]):not(:disabled) {
@@ -232,11 +234,21 @@ samp {
 }
 
 [data-component="icon-button"][data-variant="secondary"]:is(:hover, [data-state="hover"]):not(:disabled) {
-  background-image: var(--layer-hover), var(--layer-control);
+  background-color: var(--control-fill);
+  background-image: var(--layer-hover), var(--layer-neutral);
+}
+
+[data-component="icon-button"][data-variant="secondary"]:is(:active, [data-state="pressed"]):not(:disabled) {
+  background-color: var(--control-fill);
+  background-image: var(--layer-pressed), var(--layer-neutral);
 }
 
 [data-component="icon-button"]:is(:active, [data-state="pressed"]):not(:disabled) {
   background-color: var(--overlay-pressed);
+}
+
+[data-component="icon-button"][data-variant="muted"]:is(:active, [data-state="pressed"]):not(:disabled) {
+  color: var(--icon-base);
 }
 
 [data-component="icon-button"]:is(:disabled, [aria-disabled="true"], [data-state="disabled"]) {
@@ -245,8 +257,8 @@ samp {
 }
 
 [data-component="icon-button"] svg {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 
 /* OpenCode text-input geometry. Direct inputs stay usable without a wrapper. */
@@ -428,6 +440,7 @@ samp {
   border-radius: var(--radius-sm);
   background: transparent;
   box-shadow: none;
+  outline: none;
 }
 
 [data-component="select-v2"][data-appearance="inline"]:is(:hover, [data-expanded]) {
@@ -476,6 +489,8 @@ samp {
   white-space: nowrap;
   color: var(--ink);
   font-weight: var(--weight-body);
+  line-height: 16px;
+  letter-spacing: var(--tracking-control);
 }
 
 [data-component="select-v2"][data-appearance="inline"] [data-slot="select-v2-value-text"] {
@@ -487,12 +502,21 @@ samp {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   padding: 2px;
   border-radius: var(--radius-sm);
-  color: var(--ink-faint);
+  color: var(--icon-muted);
   pointer-events: none;
+}
+
+[data-slot="select-v2-chevron"] svg {
+  width: 16px;
+  height: 16px;
+}
+
+[data-component="select-v2"][data-invalid] [data-slot="select-v2-value-text"] {
+  color: var(--state-danger-fg);
 }
 
 [data-component="select-v2"][data-appearance="inline"] [data-slot="select-v2-chevron"] {
@@ -501,8 +525,17 @@ samp {
   padding: 0;
 }
 
-[data-component="select-v2"][data-expanded] [data-slot="select-v2-chevron"] svg {
+[data-component="select-v2"][data-appearance="inline"] [data-slot="select-v2-chevron"] svg {
+  width: 16px;
+  height: 16px;
+}
+
+[data-slot="select-v2-chevron"] svg {
   transform: rotate(180deg);
+}
+
+[data-component="select-v2"][data-expanded] [data-slot="select-v2-chevron"] svg {
+  transform: rotate(0deg);
 }
 
 /* Fields. */
@@ -634,7 +667,8 @@ samp {
 [data-component="checkbox"] {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  letter-spacing: var(--tracking-control);
   cursor: pointer;
 }
 
@@ -653,30 +687,50 @@ samp {
   justify-content: center;
   width: 16px;
   height: 16px;
-  padding: 2px;
-  border: 1px solid var(--ink-faint);
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--elevation-checkbox);
   flex: none;
 }
 
 [data-slot="checkbox-indicator"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
   opacity: 0;
-  color: var(--ink);
+  color: var(--checkbox-icon);
+}
+
+[data-slot="checkbox-indicator"] svg {
+  width: 16px;
+  height: 16px;
 }
 
 [data-component="checkbox"]:has(input:checked) [data-slot="checkbox-control"],
 [data-component="checkbox"][data-checked] [data-slot="checkbox-control"] {
-  border-color: var(--accent);
   background-color: var(--accent);
-  color: var(--accent-contrast);
+  background-image: var(--sheen);
+  box-shadow: var(--elevation-checkbox);
+  color: var(--checkbox-icon);
 }
 
 [data-component="checkbox"]:has(input:checked) [data-slot="checkbox-indicator"],
 [data-component="checkbox"][data-checked] [data-slot="checkbox-indicator"] {
   opacity: 1;
-  color: var(--accent-contrast);
+  color: var(--checkbox-icon);
+}
+
+[data-component="checkbox"]:hover:not(:has(input:disabled)) [data-slot="checkbox-control"] {
+  box-shadow: var(--elevation-checkbox-hover);
+}
+
+[data-component="checkbox"]:has(input:checked):hover:not(:has(input:disabled)) [data-slot="checkbox-control"],
+[data-component="checkbox"][data-checked]:hover:not(:has(input:disabled)) [data-slot="checkbox-control"] {
+  box-shadow: var(--elevation-checkbox-checked-hover);
 }
 
 [data-component="checkbox"] input:focus-visible + [data-slot="checkbox-control"] {
@@ -890,8 +944,7 @@ samp {
 /* Menu and picker. */
 [data-component="menu"],
 [data-component="popover"],
-.pop,
-[data-component="menu-v2-content"] {
+.pop {
   min-width: 160px;
   padding: 2px;
   border-radius: var(--radius-md);
@@ -899,7 +952,38 @@ samp {
   box-shadow: var(--elevation-floating);
 }
 
+[data-component="menu-v2-content"] {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 160px;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--surface-menu);
+  box-shadow: var(--elevation-floating);
+}
+
+[data-component="menu-v2-content"][data-slot="select-v2-content"] {
+  max-width: 23rem;
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface-menu);
+}
+
+[data-slot="select-v2-listbox"] > *:not([role="presentation"]) + *:not([role="presentation"]) {
+  margin-top: 2px;
+}
+
 [data-slot="select-v2-listbox"] {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin: 0;
+  padding: 4px;
+  min-width: 0;
+  width: 100%;
   max-height: inherit;
   overflow: auto;
 }
@@ -911,7 +995,7 @@ samp {
   align-items: center;
   gap: 8px;
   min-height: 28px;
-  padding: 0 12px 0 12px;
+  padding: 0 6px 0 12px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -921,6 +1005,51 @@ samp {
   text-align: start;
 }
 
+[data-component="menu-v2-item"] {
+  box-sizing: border-box;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: row;
+  height: 28px;
+  min-height: 28px;
+  cursor: default;
+  user-select: none;
+}
+
+[data-component="menu-v2-item"] [data-slot="menu-v2-item-content"] {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  font-size: var(--text-base);
+  font-weight: var(--weight-body);
+  line-height: 16px;
+  letter-spacing: var(--tracking-control);
+}
+
+[data-slot="menu-v2-item-indicator"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--icon-base);
+}
+
+[data-slot="menu-v2-item-indicator"]:not([data-checked]) svg {
+  visibility: hidden;
+}
+
+[data-component="menu-v2-item"] [data-slot="menu-v2-item-indicator"] {
+  margin-left: auto;
+}
+
+[data-component="menu-v2-item"][data-disabled] {
+  pointer-events: none;
+  opacity: 0.5;
+}
 [data-component="menu-item"]:hover,
 .opt:hover,
 [data-component="menu-item"][aria-selected="true"],
