@@ -167,7 +167,7 @@ const status = ref("open");
 
   <Select :value="status" @value-change="status = $event">
     <SelectTrigger aria-label="Invoice status" />
-    <SelectContent position="popper">
+    <SelectContent>
       <SelectItem value="open">Open</SelectItem>
       <SelectItem value="matched">Matched</SelectItem>
       <SelectItem value="archived">Archived</SelectItem>
@@ -301,8 +301,8 @@ Pass a focusable child such as `<Button>`.
   For example, `id`, `aria-label`, `aria-describedby`, `disabled`, `name`, and `placeholder` work on `Input`, `Textarea`, and `Search`.
 - Uncontrolled components keep local state and render the kit attributes on the server.
   Controlled components take `:value` or `:checked` and listen with `@value-change`, `@open-change`, or `@checked-change`.
-- Pass `position="popper"` to `SelectContent`.
-  The kit trigger renders its own value text, so Reka UI cannot use its item-aligned placement and needs popper placement to anchor the list to the trigger.
+- `SelectContent` anchors the list to the trigger with popper placement by default.
+  Pass `position="item-aligned"` only if you render Reka UI's own value and item text inside the kit slots.
 - `Dialog` has no description component.
   Give `DialogTitle` a short title and keep the body text in `DialogBody`.
 - `Switch` renders a `<button role="switch">` and `Checkbox` renders a `<button role="checkbox">`.

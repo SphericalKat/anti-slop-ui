@@ -11,22 +11,43 @@ const SWITCH = /^switch-(on|off)-(rest|hover)$/;
 const SELECT = /^select-(base|inline)-(rest|hover|focus|invalid|disabled)$/;
 const CHECKBOX = /^checkbox-(checked|unchecked)-(rest|hover|focus|disabled)$/;
 
-let serverPromise: Promise<ViteDevServer> | undefined;
+type FormsModules = Record<"input" | "switch" | "select" | "checkbox", Record<string, Component>>;
 
-function server(): Promise<ViteDevServer> {
-  serverPromise ??= createServer({
+let modulesPromise: Promise<FormsModules> | undefined;
+
+// The dev server keeps handles open, so close it once every SFC is compiled.
+function loadModules(): Promise<FormsModules> {
+  modulesPromise ??= compileModules();
+  return modulesPromise;
+}
+
+async function compileModules(): Promise<FormsModules> {
+  const dev: ViteDevServer = await createServer({
     root: ROOT,
     appType: "custom",
     logLevel: "silent",
     server: { middlewareMode: true, watch: null },
     plugins: [vue()],
   });
-  return serverPromise;
+  try {
+    const [input, sw, select, checkbox] = await Promise.all(
+      ["input", "switch", "select", "checkbox"].map(
+        async (name) => (await dev.ssrLoadModule(`/src/${name}.vue`)) as Record<string, Component>,
+      ),
+    );
+    return {
+      input: input!,
+      switch: sw!,
+      select: select!,
+      checkbox: checkbox!,
+    };
+  } finally {
+    await dev.close();
+  }
 }
 
-async function load(name: string): Promise<Record<string, Component>> {
-  const dev = await server();
-  return (await dev.ssrLoadModule(`/src/${name}.vue`)) as Record<string, Component>;
+async function load(name: keyof FormsModules): Promise<Record<string, Component>> {
+  return (await loadModules())[name];
 }
 
 async function render(

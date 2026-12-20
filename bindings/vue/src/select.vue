@@ -211,6 +211,7 @@ const SelectContent = defineComponent({
           h(
             RekaSelectContent,
             {
+              position: "popper",
               ...attrs,
               "data-component": "menu",
               "data-slot": "select-content",
