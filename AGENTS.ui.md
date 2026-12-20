@@ -55,8 +55,8 @@ The tokens follow those attributes at runtime without a rebuild.
 - For the {{MODE}} page layout, import `@anti-slop-ui/css/{{MODE}}.css` after the binding stylesheet, or write layout CSS with the token variables.
 - Import components from `@anti-slop-ui/svelte`.
 - Compose `MenuTrigger`, `PopoverTrigger`, `DialogTrigger`, and `DialogClose` with your own button through the `child` snippet.
-- Wrap only your toasts in `ToastProvider`.
-  The Svelte toast viewport is a fixed-position overlay, and the Svelte toast starts no timer.
+- `ToastProvider` renders its children in place and adds a fixed `<div data-slot="toast-viewport">` overlay for toasts.
+  The Svelte toast renders where you place it and starts no timer.
 - Use `class` for layout only.
 
 ## Do

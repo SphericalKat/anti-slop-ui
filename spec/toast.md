@@ -96,7 +96,7 @@ The root is a `<div>` with `data-component="toast"`.
 | `children` | React node, Vue slot, Svelte snippet | | The message. |
 
 - `ToastProvider` wraps the library toast provider and viewport.
-  The React bindings render `Toast.Provider` with `Toast.Viewport`, the Vue bindings render `ToastProvider` with `ToastViewport`, and the Svelte bindings render `<div data-slot="toast-viewport">` around the children.
+  The React bindings render `Toast.Provider` with `Toast.Viewport`, the Vue bindings render `ToastProvider` with `ToastViewport`, and the Svelte bindings render the children followed by an empty `<div data-slot="toast-viewport">` overlay.
 - `Toast` renders the library toast root with `data-component="toast"`, the role and live attributes from the library, the status dot, and `<span>{children}</span>`.
 - In Svelte `Toast` renders `<div data-component="toast" role={variant === "danger" || variant === "warning" ? "alert" : "status"}>` while `open` is not `false`.
   It has no auto-dismiss timer.

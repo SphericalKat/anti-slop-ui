@@ -7,6 +7,5 @@
   let { class: className, children, ...rest }: Props = $props();
 </script>
 
-<div {...rest} data-slot="toast-viewport" class={className}>
-  {@render children?.()}
-</div>
+{@render children?.()}
+<div {...rest} data-slot="toast-viewport" class={className}></div>

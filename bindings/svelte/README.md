@@ -315,8 +315,8 @@ Render a focusable element such as `<Button {...props}>` inside the snippet, so 
   Bits UI 2.24.3 has no toast primitive, so `ToastProvider` renders a plain `<div data-slot="toast-viewport">` and `Toast` renders a plain `<div data-component="toast">`.
   `Toast` sets `role="alert"` for `warning` and `danger`, and `role="status"` for the other variants.
   It starts no timer and closes only when you stop rendering it or pass `open={false}`.
-  Wrap only your toasts in `ToastProvider`.
-  The toast viewport is a fixed-position overlay, so wrapping the page in it moves the page into the viewport.
+  `ToastProvider` renders its children in place and adds an empty fixed `<div data-slot="toast-viewport">` overlay at the bottom end of the viewport.
+  `Toast` renders in the flow where you place it, so position it with a layout class or your own fixed wrapper.
 - `Dialog` has no description component.
   Give `DialogTitle` a short title and keep the body text in `DialogBody`.
 - `Switch` renders a `<button role="switch">` and `Checkbox` renders a `<button role="checkbox">`.
