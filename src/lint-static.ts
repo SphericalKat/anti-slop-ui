@@ -254,6 +254,8 @@ function collectFiles(path: string): string[] {
 type Doc = {
   kind: Kind;
   isTokens: boolean;
+  /** Generated Tailwind theme: maps token names to var(--token) inside @theme. */
+  isTheme: boolean;
   /** Source with comments replaced by spaces. Offsets match the original source. */
   code: string;
   rawLine(index: number): string;
@@ -293,6 +295,7 @@ function analyze(file: string, source: string, kind: Kind): Doc {
   return {
     kind,
     isTokens: basename(file) === "tokens.css",
+    isTheme: /(?:^|\/)bindings\/tailwind\/theme\.css$/.test(file.replaceAll("\\", "/")),
     code,
     rawLine: (index) => {
       const i = lineIndex(index);
@@ -448,7 +451,7 @@ const CHECKS: Check[] = [
   {
     rule: "V4-shadows-glows",
     pattern: /--(?:elevation|text-shadow)-[\w-]+\s*:/gi,
-    accept: (_m, doc) => !doc.isTokens,
+    accept: (_m, doc) => !doc.isTokens && !doc.isTheme,
   },
   {
     rule: "V4-shadows-glows",
