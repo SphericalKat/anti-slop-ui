@@ -1,0 +1,15 @@
+{
+  "name": "@anti-slop-ui/tailwind",
+  "version": "0.1.0",
+  "description": "Tailwind CSS v4 theme for anti-slop-ui.",
+  "license": "MIT",
+  "type": "module",
+  "files": ["theme.css", "index.css", "README.md"],
+  "exports": {
+    "./theme.css": "./theme.css",
+    "./index.css": "./index.css",
+    "./package.json": "./package.json"
+  },
+  "dependencies": { "@anti-slop-ui/css": "0.1.0" },
+  "peerDependencies": { "tailwindcss": ">=4" }
+}
