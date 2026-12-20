@@ -1,8 +1,8 @@
 // Rendered DOM gate: checks structure, tokenized effects, copy, type, and contrast.
 
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { contrastRatio, composite, parseColor, type Rgba } from "./contrast.ts";
 import { findCopyIssues, type RuleId } from "./lint-static.ts";
 
@@ -38,7 +38,7 @@ export async function lintDom(target: string, options: DomOptions = {}): Promise
           .map((animation) => animation.finished.catch(() => undefined)),
       ),
     );
-    const snapshot: Snapshot = await page.evaluate(collectSnapshot);
+    const snapshot: Snapshot = await page.evaluate(collectSnapshot, readReferenceTokens());
     const mode = options.mode ?? (snapshot.declaredMode === "landing" ? "landing" : "app");
     return evaluate(snapshot, mode).map((finding) => ({ ...finding, where: `${target} ${finding.where}`.trim() }));
   } finally {
@@ -51,6 +51,15 @@ function toUrl(target: string): string {
   const path = resolve(target);
   if (!existsSync(path)) throw new Error(`no such file: ${target}`);
   return pathToFileURL(path).href;
+}
+
+/** The kit's tokens.css, used to recognize its declarations inside bundled stylesheets. */
+function readReferenceTokens(): string | null {
+  const here = fileURLToPath(new URL(".", import.meta.url));
+  for (const candidate of [join(here, "tokens.css"), join(here, "../bindings/css/tokens.css")]) {
+    if (existsSync(candidate)) return readFileSync(candidate, "utf8");
+  }
+  return null;
 }
 
 type TextSample = {
@@ -161,7 +170,7 @@ function textContrast(text: TextSample): number | null {
   return contrastRatio(composite(content, canvas), composite(background, canvas));
 }
 
-function collectSnapshot(): Snapshot {
+function collectSnapshot(referenceTokens: string | null): Snapshot {
   const SKIP = "script, style, noscript, template, head";
   const visible = (element: Element) =>
     element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && element.getClientRects().length > 0;
@@ -230,15 +239,50 @@ function collectSnapshot(): Snapshot {
   const untrustedElevationTokens = new Set<string>();
   const untrustedLayerTokens = new Set<string>();
   let stylesVerified = true;
+  const probe = document.createElement("span");
+  probe.style.cssText = "position:absolute;left:-10000px;width:1px;height:1px;visibility:hidden";
+  document.body.append(probe);
+  // Bundlers inline tokens.css into the page stylesheet. Canonicalize token
+  // declarations through the browser so minified copies of the kit's tokens
+  // match the reference file, while overrides with other values stay untrusted.
+  const canonicalTokenValue = (name: string, value: string): string => {
+    const trimmed = value.trim();
+    probe.style.removeProperty("box-shadow");
+    probe.style.removeProperty("text-shadow");
+    probe.style.removeProperty("background-image");
+    if (name.startsWith("--elevation-")) {
+      probe.style.boxShadow = trimmed;
+      return getComputedStyle(probe).boxShadow;
+    }
+    if (name.startsWith("--text-shadow-")) {
+      probe.style.textShadow = trimmed;
+      return getComputedStyle(probe).textShadow;
+    }
+    probe.style.backgroundImage = trimmed;
+    return getComputedStyle(probe).backgroundImage;
+  };
+  const tokenDeclaration = /--((?:elevation|text-shadow|sheen|layer)(?:-[\w-]+)?)\s*:\s*([^;}]+)/g;
+  const referenceValues = new Map<string, Set<string>>();
+  for (const match of (referenceTokens ?? "").matchAll(tokenDeclaration)) {
+    const name = `--${match[1]}`;
+    const value = canonicalTokenValue(name, match[2] ?? "");
+    if (!value || value === "none") continue;
+    let values = referenceValues.get(name);
+    if (!values) referenceValues.set(name, (values = new Set()));
+    values.add(value);
+  }
+  const recordUntrustedDeclaration = (name: string, value: string) => {
+    const canonical = canonicalTokenValue(name, value);
+    if (canonical && canonical !== "none" && referenceValues.get(name)?.has(canonical)) return;
+    if (name.startsWith("--elevation-") || name.startsWith("--text-shadow-")) untrustedElevationTokens.add(name);
+    else untrustedLayerTokens.add(name);
+  };
   const visitRules = (rules: CSSRuleList, trusted: boolean) => {
     for (const rule of [...rules]) {
       const text = rule.cssText;
       if (!trusted) {
-        for (const match of text.matchAll(/--(?:elevation|text-shadow)-[\w-]+\s*:/g)) {
-          untrustedElevationTokens.add(match[0].replace(/\s*:\s*$/, ""));
-        }
-        for (const match of text.matchAll(/--(?:sheen|layer)(?:-[\w-]+)?\s*:/g)) {
-          untrustedLayerTokens.add(match[0].replace(/\s*:\s*$/, ""));
+        for (const match of text.matchAll(tokenDeclaration)) {
+          recordUntrustedDeclaration(`--${match[1]}`, match[2] ?? "");
         }
       }
       for (const match of text.matchAll(/--(?:elevation|text-shadow|sheen|layer)(?:-[\w-]+)?/g)) {
@@ -264,16 +308,10 @@ function collectSnapshot(): Snapshot {
     }
   }
   const rootInline = document.documentElement.getAttribute("style") ?? "";
-  for (const match of rootInline.matchAll(/--(?:elevation|text-shadow)-[\w-]+\s*:/g)) {
-    untrustedElevationTokens.add(match[0].replace(/\s*:\s*$/, ""));
-  }
-  for (const match of rootInline.matchAll(/--(?:sheen|layer)(?:-[\w-]+)?\s*:/g)) {
-    untrustedLayerTokens.add(match[0].replace(/\s*:\s*$/, ""));
+  for (const match of rootInline.matchAll(tokenDeclaration)) {
+    recordUntrustedDeclaration(`--${match[1]}`, match[2] ?? "");
   }
   for (const name of [...elevationTokenNames, ...textShadowTokenNames, ...layerTokenNames]) tokenNames.add(name);
-  const probe = document.createElement("span");
-  probe.style.cssText = "position:absolute;left:-10000px;width:1px;height:1px;visibility:hidden";
-  document.body.append(probe);
   const elevationValues = new Set<string>();
   const textShadowValues = new Set<string>();
   const layerValues = new Set<string>();
@@ -325,9 +363,6 @@ function collectSnapshot(): Snapshot {
     untrustedElevationTokens: [...untrustedElevationTokens],
     untrustedLayerTokens: [...untrustedLayerTokens],
   };
-  const allowedElevations = new Set(snapshot.elevationValues);
-  const allowedTextShadows = new Set(snapshot.textShadowValues);
-  const allowedLayers = new Set(snapshot.layerValues);
   const splitLayers = (value: string) => {
     const result: string[] = [];
     let depth = 0;
@@ -343,6 +378,23 @@ function collectSnapshot(): Snapshot {
     result.push(value.slice(start).trim());
     return result;
   };
+  // Tailwind composes shadow utilities with fully transparent placeholder
+  // layers. They draw nothing, so ignore them on both sides of the comparison.
+  const normalizeShadow = (value: string) =>
+    splitLayers(value)
+      .filter((layer) => {
+        const color = /rgba?\([^)]*\)/.exec(layer);
+        if (!color) return true;
+        const alpha = /,\s*([\d.]+)\s*\)$/.exec(color[0]);
+        if (!alpha || Number(alpha[1]) !== 0) return true;
+        const rest = layer.replace(color[0], "").replace(/\binset\b/, "");
+        const numbers = [...rest.matchAll(/-?\d*\.?\d+/g)].map((match) => Number(match[0]));
+        return !(numbers.length === 4 && numbers.every((number) => number === 0));
+      })
+      .join(", ");
+  const allowedElevations = new Set(snapshot.elevationValues.map(normalizeShadow));
+  const allowedTextShadows = new Set(snapshot.textShadowValues.map(normalizeShadow));
+  const allowedLayers = new Set(snapshot.layerValues);
   for (const element of document.body.querySelectorAll("*")) {
     if (element.closest(SKIP) || !visible(element)) continue;
     const style = getComputedStyle(element);
@@ -355,8 +407,8 @@ function collectSnapshot(): Snapshot {
     if (style.backdropFilter && style.backdropFilter !== "none") hit("V3-glass-blur", `backdrop-filter: ${style.backdropFilter}`);
     if (style.filter.includes("blur(")) hit("V3-glass-blur", `filter: ${style.filter}`);
     if (style.filter.includes("drop-shadow(")) hit("V4-shadows-glows", `filter: ${style.filter}`);
-    if (style.boxShadow !== "none" && !allowedElevations.has(style.boxShadow)) hit("V4-shadows-glows", `box-shadow: ${style.boxShadow}`);
-    if (style.textShadow !== "none" && !allowedTextShadows.has(style.textShadow)) hit("V4-shadows-glows", `text-shadow: ${style.textShadow}`);
+    if (style.boxShadow !== "none" && !allowedElevations.has(normalizeShadow(style.boxShadow))) hit("V4-shadows-glows", `box-shadow: ${style.boxShadow}`);
+    if (style.textShadow !== "none" && !allowedTextShadows.has(normalizeShadow(style.textShadow))) hit("V4-shadows-glows", `text-shadow: ${style.textShadow}`);
     const radius = radiusTooLarge(element, style);
     if (radius) hit("V5-oversized-radius", `border-radius: ${radius}`);
 

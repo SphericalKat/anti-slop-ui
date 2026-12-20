@@ -125,6 +125,12 @@ const ELEVATION_TOKEN_NAMES = [
 
 const TEXT_SHADOW_TOKEN_NAMES = ["--text-shadow-primary"] as const;
 
+// Tailwind shadow utilities generated into bindings/tailwind/theme.css map each
+// elevation token to the same name without its prefix. tests/lint.test.ts pins
+// these lists to the generated theme.
+const THEME_SHADOWS = ELEVATION_TOKEN_NAMES.map((name) => name.slice("--elevation-".length));
+const THEME_TEXT_SHADOWS = TEXT_SHADOW_TOKEN_NAMES.map((name) => name.slice("--text-shadow-".length));
+
 const LAYER_TOKEN_NAMES = [
   "--sheen",
   "--sheen-switch-off",
@@ -466,7 +472,14 @@ const CHECKS: Check[] = [
   { rule: "V4-shadows-glows", pattern: /(?<![\w-])filter\s*:\s*[^;{}\n]*drop-shadow\(/gi },
   {
     rule: "V4-shadows-glows",
-    pattern: /(?<![\w-])(?:drop-|text-)?shadow-(?:2xs|xs|sm|md|lg|xl|2xl|inner|[a-z]+-\d{2,3}(?:\/\d+)?|\[[^\]]+\])(?![\w-])/g,
+    pattern: /(?<![\w-])(drop-|text-)?shadow-([\w-]+|\[[^\]]+\])/g,
+    accept: (m) => {
+      const prefix = m[1] ?? "";
+      const name = m[2] ?? "";
+      if (prefix === "drop-") return true;
+      const allowed = prefix === "text-" ? THEME_TEXT_SHADOWS : THEME_SHADOWS;
+      return !allowed.includes(name);
+    },
   },
 
   // V5: radius above 8px (12px allowed on dialogs)
@@ -490,7 +503,7 @@ const CHECKS: Check[] = [
   },
   {
     rule: "V5-oversized-radius",
-    pattern: /(?<![\w-])rounded(?:-(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee))?-(?:xl|2xl|3xl|4xl|full)(?![\w-])/g,
+    pattern: /(?<![\w-])rounded(?:-(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee))?-(?:2xl|3xl|4xl|full)(?![\w-])/g,
   },
   {
     rule: "V5-oversized-radius",
@@ -691,7 +704,7 @@ function checkClassTokens(attr: { value: string; offset: number }, report: Repor
     (t) => t.variants.includes("focus-visible") && /^(?:ring|outline)(?!-none|-0|-hidden)/.test(t.base),
   );
   for (const t of tokens) {
-    if (t.base === "shadow") report("V4-shadows-glows", t.index, t.text);
+    if (t.base === "shadow" || t.base === "drop-shadow") report("V4-shadows-glows", t.index, t.text);
     if (t.base === "blur") report("V3-glass-blur", t.index, t.text);
     if ((t.base === "outline-none" || t.base === "outline-0") && !hasFocusVisibleRing) {
       report("V12-focus-kill", t.index, t.text);
