@@ -1,0 +1,23 @@
+{
+  "name": "@anti-slop-ui/vue",
+  "version": "0.1.0",
+  "description": "Vue components for anti-slop-ui, built on Reka UI primitives.",
+  "license": "MIT",
+  "type": "module",
+  "files": ["src", "README.md"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": { "typecheck": "vue-tsc --noEmit" },
+  "dependencies": { "@anti-slop-ui/css": "0.1.0", "reka-ui": "2.12.0" },
+  "peerDependencies": { "vue": ">=3.5" },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.1.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.4",
+    "vue": "3.5.48",
+    "vue-tsc": "3.4.3"
+  }
+}
