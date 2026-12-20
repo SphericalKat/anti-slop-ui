@@ -113,17 +113,33 @@ describe("init", () => {
       stack: "react",
       commands: [
         `npx shadcn@4.24.1 add ${join(repoRoot, "registry/r/anti-slop.json")}`,
-        "bun add @anti-slop-ui/react @anti-slop-ui/css",
+        `"@anti-slop-ui/css": "file:${join(repoRoot, "bindings/css")}",`,
+        `"@anti-slop-ui/react": "file:${join(repoRoot, "bindings/react")}"`,
+        '"overrides": {',
+        "bun install",
         'import "@anti-slop-ui/react/styles.css";',
+        'resolve.dedupe: ["react", "react-dom"]',
       ],
     },
     {
       stack: "vue",
-      commands: ["bun add @anti-slop-ui/vue @anti-slop-ui/css", 'import "@anti-slop-ui/vue/styles.css";'],
+      commands: [
+        `"@anti-slop-ui/css": "file:${join(repoRoot, "bindings/css")}",`,
+        `"@anti-slop-ui/vue": "file:${join(repoRoot, "bindings/vue")}"`,
+        "bun install",
+        'import "@anti-slop-ui/vue/styles.css";',
+        'resolve.dedupe: ["vue"]',
+      ],
     },
     {
       stack: "svelte",
-      commands: ["bun add @anti-slop-ui/svelte @anti-slop-ui/css", 'import "@anti-slop-ui/svelte/styles.css";'],
+      commands: [
+        `"@anti-slop-ui/css": "file:${join(repoRoot, "bindings/css")}",`,
+        `"@anti-slop-ui/svelte": "file:${join(repoRoot, "bindings/svelte")}"`,
+        "bun install",
+        'import "@anti-slop-ui/svelte/styles.css";',
+        'resolve.dedupe: ["svelte"]',
+      ],
     },
   ];
 
@@ -149,6 +165,9 @@ describe("init", () => {
 
         const text = log.join("\n");
         for (const command of commands) expect(text).toContain(command);
+        expect(text).toContain(`"@anti-slop-ui/css": "file:${join(repoRoot, "bindings/css")}"`);
+        expect(text).not.toContain("bun add @anti-slop-ui");
+        expect(text).not.toContain("npm packages");
         expect(text).toContain('<html data-ui-mode="app" data-color-scheme="light" data-accent="teal">');
       }),
     );

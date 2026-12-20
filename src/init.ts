@@ -101,22 +101,35 @@ function nextSteps(stack: InitStack, mode: InitMode, repoRoot: string): string[]
         `  4. ${attributes}`,
         `  5. ${agentRule}`,
       ];
-    case "react":
-      return [
-        "  1. Install one of these routes:",
-        `     shadcn registry: npx shadcn@4.24.1 add ${join(repoRoot, "registry/r/anti-slop.json")}`,
-        "     npm packages:    bun add @anti-slop-ui/react @anti-slop-ui/css",
-        '     Then add to your app entry: import "@anti-slop-ui/react/styles.css";',
-        `  2. ${attributes}`,
-        `  3. ${agentRule}`,
-      ];
     default: {
       const framework = stack;
+      const cssPath = join(repoRoot, "bindings/css");
+      const frameworkPath = join(repoRoot, `bindings/${framework}`);
+      const dedupe = framework === "react" ? '"react", "react-dom"' : `"${framework}"`;
+      const routes =
+        framework === "react"
+          ? [
+              "  Install one of these routes:",
+              "  a. shadcn registry:",
+              `     npx shadcn@4.24.1 add ${join(repoRoot, "registry/r/anti-slop.json")}`,
+              "  b. Local package path:",
+            ]
+          : ["  Local package path:"];
       return [
-        `  1. Install the packages: bun add @anti-slop-ui/${framework} @anti-slop-ui/css`,
-        `  2. Add to your app entry: import "@anti-slop-ui/${framework}/styles.css";`,
-        `  3. ${attributes}`,
-        `  4. ${agentRule}`,
+        ...routes,
+        "     Add to package.json:",
+        '       "dependencies": {',
+        `         "@anti-slop-ui/css": "file:${cssPath}",`,
+        `         "@anti-slop-ui/${framework}": "file:${frameworkPath}"`,
+        "       },",
+        '       "overrides": {',
+        `         "@anti-slop-ui/css": "file:${cssPath}"`,
+        "       }",
+        "     Run: bun install",
+        `     Add to your app entry: import "@anti-slop-ui/${framework}/styles.css";`,
+        `     For local Vite links, also set resolve.dedupe: [${dedupe}].`,
+        `  ${attributes}`,
+        `  ${agentRule}`,
       ];
     }
   }
