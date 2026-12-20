@@ -2,7 +2,8 @@
 
 This document states the rules for interfaces built with anti-slop-ui.
 Read it before you add a page, a component, or a token.
-Every stylesheet and example uses the roles defined in `tokens.css`.
+The kit defines every token in `tokens/tokens.json` and documents every component in `spec/<component>.md`.
+`src/build-tokens.ts` generates the CSS custom properties and the Tailwind theme from `tokens/tokens.json`.
 The kit adapts control styles and token values from OpenCode. See `THIRD_PARTY.md` for attribution.
 
 ## Principles
@@ -64,11 +65,14 @@ Landing mode reserves accent for the primary button and links. Shared controls k
 
 ## Tokens
 
-Only `tokens.css` may contain raw color values, literal gradient functions, and shadow values.
+`tokens/tokens.json` is the source of truth. It uses the W3C DTCG format and covers the light and dark scheme roles, the five light and five dark accents, the gradient layers, the elevations, and every scale.
+Run `bun run build` to regenerate `bindings/css/tokens.css` and `bindings/tailwind/theme.css` from it.
+Do not edit the generated files by hand.
+Only `bindings/css/tokens.css` may contain raw color values, literal gradient functions, and shadow values.
 Every other file calls `var(--token)`.
-Do not add colors, radii, spacing steps, type sizes, weights, or heights outside `tokens.css`.
+Do not add colors, radii, spacing steps, type sizes, weights, or heights outside `tokens/tokens.json`.
 Both color schemes define the same roles, so components never branch on the scheme.
-`tokens.css` declares the `@font-face` rules for the files in `fonts/`. Keep the `fonts/` folder next to the stylesheet.
+`bindings/css/tokens.css` declares the `@font-face` rules for the files in `bindings/css/fonts/`. Keep the `fonts/` folder next to the stylesheet.
 
 ### Surface roles
 
@@ -81,6 +85,9 @@ Both color schemes define the same roles, so components never branch on the sche
 | `--well` | Flat wells such as search fields, the file dropper, and quiet inset areas. |
 | `--tag` | Neutral tags and neutral letter tiles. |
 | `--control-fill` | The fill of raised neutral buttons and icon buttons. It is white in light and translucent white in dark. |
+| `--switch-track`, `--switch-thumb`, `--switch-thumb-on` | Switch internals. The switch primitive sets these for you. |
+| `--accent-contrast` | Text and icons on a solid accent fill. It is white in both schemes. |
+| `--checkbox-icon` | Check and minus icons inside checkbox controls. |
 
 ### Text roles
 
@@ -91,7 +98,6 @@ Both color schemes define the same roles, so components never branch on the sche
 | `--ink-faint` | The quietest text: placeholders, group labels, chevrons, timestamps, and search icons. It still meets 4.5:1 on every surface. Do not use it for long copy. |
 | `--icon-base` | Neutral icons in menu indicators and pressed muted icon buttons. |
 | `--icon-muted` | Quiet icons such as select chevrons and muted icon buttons. |
-| `--checkbox-icon` | Check and minus icons inside checkbox controls. |
 
 ### Line roles
 
@@ -156,6 +162,7 @@ A plain card, input, or table row does not get a shadow.
 Outside `tokens.css`, write `box-shadow` only as `none` or a comma list of `var(--elevation-*)`.
 Write `text-shadow` only as `none` or `var(--text-shadow-*)`.
 There is no `elevation-ok` comment exception.
+The generated Tailwind theme exposes these roles as `shadow-<name>` utilities, such as `shadow-control` and `shadow-floating`, and as `text-shadow-primary`.
 
 ### Gradient layers
 
@@ -195,11 +202,6 @@ Do not add keyframes.
 Do not animate transforms outside the switch thumb.
 Do not animate sizes or positions in your own styles.
 
-### Switch internals
-
-The switch primitive sets `--switch-track`, `--switch-thumb`, and `--switch-thumb-on` for you.
-Use the switch markup instead of applying these tokens by hand.
-
 ### Layout roles
 
 | Token | Use it for |
@@ -229,6 +231,7 @@ Do not assume an accent is blue, and do not hardcode a hue to match one accent.
 Use a radius token for every rounded corner.
 Never write a literal radius above 10px.
 Use `--radius-dialog` only in a selector that contains `dialog`.
+The scale lives in `tokens/tokens.json` under `scale.radius`.
 
 | Token | Value | Use it for |
 | --- | --- | --- |
@@ -238,9 +241,12 @@ Use `--radius-dialog` only in a selector that contains `dialog`.
 | `--radius-md` | 6px | Default buttons, icon buttons, inputs, selects, segmented controls, tabs, navigation rows, the dropper, and menus. |
 | `--radius-lg` | 8px | Groups, table wrappers, and toasts. |
 | `--radius-xl` | 10px | The app sheet and large picker panels. |
-| `--radius-dialog` | 12px | Native dialogs only. |
+| `--radius-dialog` | 12px | Dialogs only. |
+
+The generated Tailwind theme exposes these as `rounded-0`, `rounded-xs`, `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-xl`, and `rounded-dialog`.
 
 Buttons, inputs, and boxed selects use three control heights.
+The scale lives under `scale.control`.
 
 | Token | Value | Use it for |
 | --- | --- | --- |
@@ -253,6 +259,7 @@ Icon buttons use their own sizes: 20px at `sm`, 24px by default, and 28px at `lg
 Search fields are 32px high and table rows are 36px high.
 
 Spacing follows a 4px grid.
+The scale lives under `scale.space`.
 
 | Token | Value | Use it for |
 | --- | --- | --- |
@@ -272,6 +279,7 @@ It loads IBM Plex Sans Variable from the kit fonts with system fallbacks.
 Use `--font-mono` for code only.
 It loads IBM Plex Mono from the kit fonts with monospace fallbacks.
 `code`, `pre`, `kbd`, and `samp` use `--font-mono` automatically.
+The families live under `scale.type.font`.
 
 | Text token | Leading token | Size / line | Use it for |
 | --- | --- | --- | --- |
@@ -285,15 +293,19 @@ The controls ported from OpenCode keep a 16px single-line leading at 13px inside
 Their font size stays on the scale.
 Do not use another font size in app or landing mode.
 The rendered gate checks every visible text element against the mode scale.
+The generated Tailwind theme exposes these as `text-sm`, `text-base`, `text-md`, `text-lg`, `text-xl`, and the matching `leading-*` utilities.
 
 Weights are closed to three values.
 Do not use `bold`, `bolder`, or any numeric weight outside this set.
+The values live under `scale.type.weight`.
 
 | Token | Value | Use it for |
 | --- | --- | --- |
 | `--weight-body` | 440 | Body copy, table data, inputs, menu options, and row descriptions. |
 | `--weight-label` | 530 | Buttons, field labels, active tabs and segments, table headers, group labels, inline selects, drop titles, and `b` or `strong` emphasis. |
 | `--weight-title` | 600 | Page titles, landing headings, the wordmark, and plan names and prices. |
+
+The generated Tailwind theme exposes these as `font-body`, `font-label`, and `font-title`.
 
 Set numbers, prices, dates, and IDs in tabular lining figures.
 Use the `.num` class, a `<time>` element, or a `<data>` element.
@@ -303,19 +315,22 @@ Monospace is for code. Do not use it to decorate IDs or amounts.
 
 Body text uses normal tracking.
 Controls use `--tracking-control` (-0.04px).
+The generated Tailwind theme exposes it as `tracking-control`.
 Do not add letter spacing to headings, labels, or uppercase text.
 
 ## Components
 
 Components are addressed by data attributes, not utility classes.
 Keep these roles separate so markup stays portable across modes and color schemes.
+Each component has a spec in `spec/` with its anatomy, variants, sizes, states, keyboard behavior, screen reader notes, and framework props.
 
 - `data-component` names the root: `button`, `icon-button`, `input`, `textarea`, `select`, `field`, `switch`, `checkbox`, `segmented`, `tabs`, `group`, `row`, `nav-list`, `search`, `tag`, `status-dot`, `menu`, `menu-item`, `menu-group-label`, `popover`, `dialog`, or `toast`.
-- `data-slot` names a part inside a component: field `label`, `hint`, or `error`; tabs `list` or `tab`; switch `input`, `control`, or `thumb`; checkbox `control` or `indicator`; dialog `header`, `body`, or `footer`.
-- `data-variant` selects a visual variant: button `primary`, `secondary`, `ghost`, or `danger`; icon button `secondary`, `muted`, or `ghost`; tag or status dot `info`, `success`, `warning`, or `danger`.
+- `data-slot` names a part inside a component: field `label`, `hint`, or `error`; tabs `list` or `tab`; switch `control` or `thumb`; checkbox `control` or `indicator`; dialog `overlay`, `header`, `title`, `body`, or `footer`; select `value`, `value-text`, `chevron`, `select-content`, or `select-listbox`; menu item `content` or `indicator`; `menu-group-label`; `toast-viewport`.
+- `data-variant` selects a visual variant: button `primary`, `secondary`, `ghost`, or `danger`; icon button `secondary`, `muted`, or `ghost`; tag or status dot `neutral`, `info`, `success`, `warning`, or `danger`.
 - `data-size` selects a size: `sm`, `md`, or `lg` on buttons, icon buttons, inputs, and textareas; `compact` on groups.
-- `data-appearance` selects the select shape: omit it for a boxed select, or set `inline` for a settings row.
+- `data-appearance` selects the select shape: `base` (default), `small`, `large`, or `inline`.
 - `data-state` marks a runtime condition: `hover`, `pressed`, or `disabled` on buttons and icon buttons; `invalid` on a field; `dragover` on the dropper.
+- Headless bindings also expose the library state attributes: `data-state="open"`, `data-state="checked"`, `data-highlighted`, `data-disabled`, `data-invalid`, `data-checked`, and `data-expanded`. The stylesheet accepts the kit and library forms.
 
 Use native pseudo-classes for live interaction, and use `data-state` when you need to show a state without a pointer, such as in a gallery.
 Use native ARIA attributes for selection and availability.
@@ -329,344 +344,33 @@ Menu options use `aria-selected="true"` for the chosen option.
 The stylesheets also accept short class aliases such as `.group`, `.row`, `.compact`, `.nav`, `.search`, `.tag`, `.dot`, `.seg`, `.pop`, and `.opt`.
 Use the data attributes for your own markup.
 
-### Button
+### Component index
 
-```html
-<button type="button" data-component="button" data-variant="primary">Approve 212</button>
-<button type="button" data-component="button" data-variant="secondary">Export</button>
-<button type="button" data-component="button" data-variant="ghost">Vendor: Any</button>
-<button type="button" data-component="button" data-variant="danger">Clear names</button>
-```
+| Component | Spec | Use it for |
+| --- | --- | --- |
+| Button | [`spec/button.md`](spec/button.md) | Actions such as approve, export, clear, or open. |
+| Icon button | [`spec/icon-button.md`](spec/icon-button.md) | Row actions and compact controls. |
+| Input | [`spec/input.md`](spec/input.md) | Single-line text. |
+| Textarea | [`spec/textarea.md`](spec/textarea.md) | Multi-line text. |
+| Field | [`spec/field.md`](spec/field.md) | A label, a control, a hint, and an error. |
+| Select | [`spec/select.md`](spec/select.md) | One value from a closed list, as a native fallback or an enhanced trigger. |
+| Switch | [`spec/switch.md`](spec/switch.md) | One setting on or off that takes effect at once. |
+| Checkbox | [`spec/checkbox.md`](spec/checkbox.md) | One or more options, or a single confirmation. |
+| Search | [`spec/search.md`](spec/search.md) | Filters and pickers. |
+| Segmented control | [`spec/segmented.md`](spec/segmented.md) | Two or three filters that stay visible. |
+| Tabs | [`spec/tabs.md`](spec/tabs.md) | Sibling views in one place. |
+| Group | [`spec/group.md`](spec/group.md) | A tinted container that holds rows. |
+| Row | [`spec/row.md`](spec/row.md) | One line in a group: title and description on the left, control on the right. |
+| Navigation list | [`spec/nav-list.md`](spec/nav-list.md) | Sidebar and settings links. |
+| Tag | [`spec/tag.md`](spec/tag.md) | A short label for a status, category, or attribute. |
+| Status dot | [`spec/status-dot.md`](spec/status-dot.md) | A 6px dot beside text that states the status. |
+| Menu | [`spec/menu.md`](spec/menu.md) | Dropdown action menus, picker panels, and the list inside a select. |
+| Popover | [`spec/popover.md`](spec/popover.md) | A floating panel anchored to a trigger. |
+| Dialog | [`spec/dialog.md`](spec/dialog.md) | A modal surface for a confirmation, a short form, or a focused task. |
+| Toast | [`spec/toast.md`](spec/toast.md) | A short result message after an action. |
 
-Use the button primitive for every action.
-The variants are `primary`, `secondary`, `ghost`, and `danger`. A button without `data-variant` uses the secondary style.
-Sizes are `sm` at 24px high with 9px inline padding and radius 4px, `md` at 28px high with 11px inline padding and radius 6px, and `lg` at 32px high with 15px inline padding.
-All buttons use 13px text at weight 530, tabular figures, and -0.04px tracking.
-The primary button uses `--accent`, `--sheen`, `--accent-contrast`, `--text-shadow-primary`, and `--elevation-primary`.
-Secondary and danger buttons use `--control-fill` and `--elevation-control`. Danger buttons use `--state-danger-fg` for the label.
-Ghost buttons are transparent and use `--overlay-hover` on hover.
-Disabled buttons use opacity 0.5. Primary buttons use opacity 0.4.
-Add an inline SVG icon at 13px when the label needs one.
-Use `data-state="hover"`, `data-state="pressed"`, or `data-state="disabled"` to display those states without interaction.
-Show at most two primary buttons in one view.
-
-### Icon button
-
-```html
-<button type="button" data-component="icon-button" aria-label="More options">
-  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-    <circle cx="4" cy="8" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="12" cy="8" r="1.1"/>
-  </svg>
-</button>
-```
-
-Use icon buttons for row actions and compact controls.
-Always give an icon button an accessible name with `aria-label`.
-Sizes are 24px by default, 20px at `sm` with radius 4px, and 28px at `lg`.
-The default icon button is transparent with an `--ink` icon.
-`secondary` uses `--control-fill` and `--elevation-control`.
-`ghost` and `muted` use `--ink-muted`.
-Hover uses `--overlay-hover` or `--layer-hover`, and pressed uses `--overlay-pressed`.
-Inline SVG icons render at 15px inside an icon button.
-Do not use an icon button for the main action of a page.
-
-### Input and textarea
-
-```html
-<input data-component="input" type="search" placeholder="Search invoices" aria-label="Search invoices">
-
-<textarea data-component="textarea" rows="4" aria-label="Review note"></textarea>
-```
-
-Use `data-component="input"` on native inputs and `data-component="textarea"` on native textareas.
-Both use `--surface`, `--elevation-input`, radius 6px, and 13px text at `--weight-body`.
-The default height is 28px.
-Add `data-size="sm"` for 24px or `data-size="lg"` for 32px.
-A textarea starts at twice the default height and grows with its rows. It resizes vertically.
-Placeholders use `--ink-faint`.
-Hover uses `--elevation-input-hover`.
-Focus draws an inset 1px ring in `--focus` and removes the resting shadow.
-Set `aria-invalid="true"` to use `--state-danger-fg` for the ring.
-Disabled inputs use opacity 0.5.
-Do not add your own border, radius, or shadow to an input.
-
-### Field
-
-```html
-<div data-component="field" data-state="invalid">
-  <label data-slot="label" for="tolerance">Amount tolerance</label>
-  <input data-component="input" id="tolerance" value="-5" aria-invalid="true" aria-describedby="tolerance-hint tolerance-error">
-  <p data-slot="hint" id="tolerance-hint">Largest difference allowed between a bank line and an invoice amount.</p>
-  <p data-slot="error" id="tolerance-error">Enter zero or a positive amount.</p>
-</div>
-```
-
-Use a field to group a label, a control, a hint, and an error.
-`data-slot="label"` uses `--ink` at weight 530.
-`data-slot="hint"` uses 12/18 `--ink-muted`.
-`data-slot="error"` uses 12/18 `--state-danger-fg`.
-For an invalid field, set `data-state="invalid"` on the field and `aria-invalid="true"` on the control.
-Connect hints and errors with `aria-describedby`.
-Use one hint or error line per field.
-
-### Select and `select.js`
-
-```html
-<div data-component="field">
-  <label data-slot="label" for="scheme">Color scheme</label>
-  <select data-component="select" id="scheme" data-appearance="inline" aria-label="Color scheme">
-    <option value="light">Light</option>
-    <option value="dark">Dark</option>
-  </select>
-</div>
-```
-
-Author a native `<select>` with `data-component="select"` and native `<option>` children.
-The default boxed select is 28px high and uses `--surface`, `--elevation-input`, and radius 6px.
-Add `data-appearance="inline"` for a settings row. The inline select is 24px high and shows its text and a chevron, with a transparent resting fill.
-Set `aria-label` on the select. The script copies it to the button trigger.
-Use `disabled` for a disabled select. Use `aria-invalid="true"` for the danger outline, including when the select sits in an invalid field.
-Without JavaScript the native select works and keeps these styles.
-A boxed select draws an inset 1px focus ring. With the script, an inline select draws a 2px outer focus ring.
-
-`select.js` progressively enhances every `<select data-component="select">`.
-Load it once with `defer` in the page head, or place it before the closing `</body>` tag.
-It turns each native select into a button trigger and a `role="listbox"` popover.
-It keeps the native select value in sync, so forms and `change` events still work.
-It supports the mouse, Arrow keys, Home, End, Enter, Space, Escape, typeahead, and click outside.
-It sets `aria-expanded`, `aria-controls`, `aria-selected`, and `aria-activedescendant` for the active option.
-Do not hand-write the enhanced `select` nodes or the listbox popover. The script owns them.
-Use `data-component="menu"` for other pickers.
-
-### Switch
-
-```html
-<label data-component="switch">
-  <input type="checkbox" role="switch">
-  <span data-slot="switch-control"><span data-slot="switch-thumb"></span></span>
-  <span>Approve exact matches</span>
-</label>
-```
-
-Use a `label` with `data-component="switch"` and a native checkbox with `role="switch"`.
-The input stays in the document and remains focusable. CSS hides it with the clip technique.
-The switch works without JavaScript because CSS reads `:checked`.
-The track is 24 by 16px with radius 4px. The thumb is 12px square with radius 2px and travels 8px.
-On hover the thumb widens to 13px with radius 3px, as in OpenCode.
-The off track uses `--switch-track` and `--sheen-switch-off`. The on track uses `--accent` and `--sheen-switch-on`.
-The thumb uses `--switch-thumb` or `--switch-thumb-on`, `--sheen-thumb`, and `--elevation-elements`.
-Focus draws a 2px outer ring in `--focus` around the control when the input has focus.
-A disabled input lowers the switch opacity to 0.5.
-Do not build a switch from a button. Use the native checkbox.
-
-### Checkbox
-
-```html
-<label data-component="checkbox">
-  <input type="checkbox">
-  <span data-slot="checkbox-control">
-    <span data-slot="checkbox-indicator" aria-hidden="true">✓</span>
-  </span>
-  <span>Match exact amounts</span>
-</label>
-```
-
-Use a native checkbox inside a `label` with `data-component="checkbox"`.
-Place the hidden input first, then `data-slot="checkbox-control"` with `data-slot="checkbox-indicator"` inside it, then the label text.
-The input stays focusable. CSS hides it with the clip technique.
-The control is 16px square with radius 4px.
-The checked state uses `--accent` for the control fill and shows the indicator.
-Focus draws a 2px outer ring in `--focus` around the control.
-A disabled checkbox lowers the opacity to 0.5.
-The checked state works without JavaScript because CSS reads `:checked`.
-
-### Segmented control and tabs
-
-```html
-<div data-component="segmented" role="group" aria-label="Show">
-  <button type="button" aria-pressed="true">Open</button>
-  <button type="button" aria-pressed="false">Matched</button>
-  <button type="button" aria-pressed="false">All</button>
-</div>
-
-<div data-component="tabs">
-  <div data-slot="list" role="tablist" aria-label="Statement views">
-    <button type="button" role="tab" data-slot="tab" aria-selected="true">Needs review</button>
-    <button type="button" role="tab" data-slot="tab" aria-selected="false">Matched</button>
-  </div>
-</div>
-```
-
-Use a segmented control for a filter and tabs for switching views.
-Both share one style: items sit in a row with a 2px gap and 26px minimum height.
-The active item uses `--accent-selected` with `--ink` text and weight 530.
-Inactive items use `--ink-muted`. Hover uses `--overlay-hover` and `--ink`.
-The stylesheet styles selection only.
-Your script updates `aria-pressed` for segmented controls and `aria-selected` for tabs, and shows the matching panel.
-
-### Group and row
-
-```html
-<div data-component="group">
-  <div data-component="row">
-    <div class="what">
-      <b>Approve exact matches</b>
-      <span>Skip review when amount, date, and vendor name all match.</span>
-    </div>
-    <label data-component="switch">
-      <input type="checkbox" role="switch" aria-label="Approve exact matches">
-      <span data-slot="switch-control"><span data-slot="switch-thumb"></span></span>
-    </label>
-  </div>
-  <div data-component="row">
-    <div class="what">
-      <b>Learn vendor names</b>
-      <span>Remember bank names you confirm, such as HARBOR PPR for Harbor Paper Co.</span>
-    </div>
-    <label data-component="switch">
-      <input type="checkbox" role="switch" aria-label="Learn vendor names">
-      <span data-slot="switch-control"><span data-slot="switch-thumb"></span></span>
-    </label>
-  </div>
-</div>
-```
-
-Use a group to hold settings rows or list rows.
-A group uses `--surface-subtle`, radius 8px, `--elevation-edge`, and 16px inline padding.
-A row is a flex line with a 16px gap, 12px block padding, and a 64px minimum height.
-Place the title and description in `.what` on the left and the control on the right.
-`.what b` and `.what strong` render as a block at weight 530. `.what span` uses `--ink-muted`.
-Adjacent rows receive a 0.5px `--rule` divider that stops at the group padding.
-For dense lists, add `data-size="compact"` to the group. Compact rows have a 44px minimum height and 8px block padding.
-The `.group` and `.row` classes are aliases. A `.compact` class on the group also selects compact rows.
-Do not place a separate card around each row.
-
-### Navigation list
-
-```html
-<nav data-component="nav-list" aria-label="Settings">
-  <a href="/statements" aria-current="page">Statements</a>
-  <a href="/vendors">Vendors</a>
-  <a href="/settings">Settings</a>
-</nav>
-```
-
-Use a navigation list for sidebar and settings links.
-Links use `--ink-muted`, a 30px minimum height, radius 6px, 8px inline padding, and a 10px gap for icons.
-Hover uses `--overlay-hover`.
-The current page uses `aria-current="page"` and receives an `--accent-selected` fill with `--ink` text.
-Inline SVG icons render at 15px in the app navigation.
-Do not mark a link with a colored bar.
-
-### Search
-
-```html
-<label class="search">
-  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
-    <circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5"/>
-  </svg>
-  <input type="search" placeholder="Search vendors" aria-label="Search vendors">
-</label>
-```
-
-Use a search well for filters and pickers.
-The `.search` class or `data-component="search"` draws a flat `--well` field at 32px high with radius 6px and an 8px gap.
-The input is transparent with no border, outline, or shadow.
-Use `--ink-faint` for the icon and placeholder, and `--ink` for typed text.
-Give the input an accessible name with `aria-label` or a separate label.
-Do not add a raised shadow to a search well.
-
-### Tag
-
-```html
-<span data-component="tag">Auto-pay</span>
-<span data-component="tag" data-variant="warning">Name varies</span>
-<span data-component="tag" data-variant="danger">Unmatched</span>
-```
-
-Use tags for short labels and statuses.
-The neutral tag is the default. It uses `--tag` with `--ink-muted` text.
-The `info`, `success`, `warning`, and `danger` variants use the matching `--state-*-bg` fill and `--state-*-fg` text.
-Tags use 12/18 text, radius 4px, and 5px inline padding.
-Keep each tag to one short label.
-Do not put a dot inside a tag. The text states the status.
-
-### Status dot
-
-```html
-<span data-component="status-dot" data-variant="success" aria-hidden="true"></span>
-<span>Connected</span>
-```
-
-Use a 6px status dot beside text that states the status.
-Variants `info`, `success`, `warning`, and `danger` set the dot fill from the matching `--state-*-fg`.
-A dot without a variant uses `--ink-faint`.
-Hide the dot from assistive technology with `aria-hidden="true"` because the adjacent text carries the meaning.
-Never use a dot alone.
-Do not use a colored dot as decoration.
-
-### Menu and picker
-
-```html
-<div data-component="menu" role="listbox" aria-label="Vendor">
-  <div data-component="menu-group-label">Recent</div>
-  <button type="button" data-component="menu-item" role="option" aria-selected="true">Northwind Freight</button>
-  <button type="button" data-component="menu-item" role="option" aria-selected="false">Harbor Paper Co.</button>
-  <div data-component="menu-group-label">All vendors</div>
-  <button type="button" data-component="menu-item" role="option" aria-selected="false">Alder Street Storage</button>
-</div>
-```
-
-Use a menu for a list of options and a popover for a panel that holds a search well and menu items.
-A legacy menu or popover uses `--surface`, radius 6px, 2px padding, and `--elevation-floating`.
-Enhanced menu content uses `--surface-menu` with the same radius and elevation.
-Options have a 28px minimum height, radius 4px, and 12px inline padding.
-Hover and the selected option use `--overlay-hover`.
-CSS adds a checkmark to the selected option.
-Group labels use 12/18 `--ink-faint` at weight 530.
-The select script builds its own listbox. Use these primitives for other pickers, such as a vendor filter.
-The app shell also provides `.pop` for a fixed picker panel with a search well and footer.
-
-### Dialog
-
-```html
-<dialog data-component="dialog" aria-labelledby="clear-title">
-  <header data-slot="header">
-    <h2 id="clear-title">Clear learned names?</h2>
-  </header>
-  <div data-slot="body">
-    <p>Forget all 38 bank names Tally learned. Matching gets less accurate until you confirm them again.</p>
-  </div>
-  <footer data-slot="footer">
-    <button type="button" data-component="button">Cancel</button>
-    <button type="button" data-component="button" data-variant="danger">Clear names</button>
-  </footer>
-</dialog>
-```
-
-Use a native `<dialog>` with `data-component="dialog"`.
-Leave it closed in the markup. Call `showModal()` from your script to open it, and `close()` to dismiss it.
-The dialog uses `--surface`, `--radius-dialog` (12px), `--elevation-overlay`, and a `--scrim` backdrop.
-The `header`, `body`, and `footer` slots use 16px by 24px padding.
-The header and footer carry 0.5px `--rule` rules.
-Give the dialog an accessible name with `aria-labelledby` or `aria-label`.
-Do not use the dialog radius on another component.
-
-### Toast
-
-```html
-<div data-component="toast" role="status">
-  <span data-component="status-dot" data-variant="success" aria-hidden="true"></span>
-  <span>Approved 212 matches.</span>
-</div>
-```
-
-Use a toast for a short result message.
-Use `role="status"` so assistive technology announces the message.
-The toast uses `--surface`, radius 8px, `--elevation-overlay`, and 12px by 16px padding.
-Show status with the dot beside text, or with status-colored text.
-Keep the toast surface neutral. Do not fill the whole toast with a status color.
-Do not rely on the dot alone.
+The framework bindings in `bindings/react`, `bindings/vue`, and `bindings/svelte` export these components with the same names and render the same data attributes.
+Read the binding README for the install steps and a runnable example for each group.
 
 ### Table
 
@@ -839,18 +543,18 @@ Do not add colored section backgrounds or decorative illustrations.
 ## Banned patterns
 
 The linter enforces each rule below.
-Run `npm run lint:ui` or `node anti-slop/anti-slop.mjs check .` to check source files.
+Run `npm run lint:ui` or `node anti-slop/anti-slop.mjs check .` in a project to check source files.
 Run `node anti-slop/anti-slop.mjs check:dom <url-or-file>` to check a rendered page in Chromium.
-In this repository, run `bun run check examples/ templates/` and `bun run check:dom <url-or-file>`.
+In this repository, run `bun src/cli.ts check bindings examples spec` and `bun src/cli.ts check:dom <url-or-file>`.
 Every finding prints the file, line, rule ID, and fix.
 
 | Rule | Gate | What it catches and how to fix it |
 | --- | --- | --- |
 | `V1-gradients` | Static, DOM | Linear, radial, and conic gradients, gradient text, Tailwind gradient utilities, and SVG gradient, turbulence, or blur filters. Outside `tokens.css`, use only `var(--sheen*)` or `var(--layer-*)`. Inside `tokens.css`, literal gradients belong only in `--sheen*` and `--layer-*` custom properties with white or black alpha stops, `transparent`, or `var(--overlay-*)`. The rendered gate compares computed gradient layers with the probed token layers. |
-| `V2-raw-colors` | Static | Hex, `rgb()`, `hsl()`, `oklch()`, named colors, and Tailwind palette classes outside `tokens.css`. Call `var(--token)` instead. |
+| `V2-raw-colors` | Static | Hex, `rgb()`, `hsl()`, `oklch()`, named colors, and raw Tailwind palette classes such as `bg-blue-500` outside `tokens.css`. The generated theme clears the default color scale, so raw palette utilities produce no CSS. Call `var(--token)` or use a kit utility such as `bg-surface` or `text-ink-muted`. |
 | `V3-glass-blur` | Static, DOM | `backdrop-filter`, `filter: blur()`, and Tailwind blur utilities. Use a flat surface token. |
-| `V4-shadows-glows` | Static, DOM | `box-shadow`, `text-shadow`, `drop-shadow`, and Tailwind shadow utilities outside the token rules. Outside `tokens.css`, `box-shadow` must be `none` or a comma list of `var(--elevation-*)`, and `text-shadow` must be `none` or `var(--text-shadow-*)`. The rendered gate compares computed shadows with probed token values. Use the components that own their elevation. |
-| `V5-oversized-radius` | Static, DOM | Radii above 10px, `rounded-xl` and larger, `rounded-full`, and percentages. Use radius tokens. Use `--radius-dialog` (12px) only in a selector that contains `dialog`. |
+| `V4-shadows-glows` | Static, DOM | `box-shadow`, `text-shadow`, `drop-shadow`, and Tailwind shadow utilities outside the token rules. Outside `tokens.css`, `box-shadow` must be `none` or a comma list of `var(--elevation-*)`, and `text-shadow` must be `none` or `var(--text-shadow-*)`. Tailwind shadow utilities must name a generated elevation, such as `shadow-control`, `shadow-floating`, or `shadow-overlay`; `shadow-sm`, `shadow-md`, `shadow-lg`, and arbitrary shadows fail. The rendered gate compares computed shadows with probed token values. Use the components that own their elevation. |
+| `V5-oversized-radius` | Static, DOM | Radii above 10px, `rounded-2xl` and larger, `rounded-full`, arbitrary radii above 8px, and percentages. Use radius tokens. `rounded-xl` is the 10px token, and `rounded-dialog` (12px) is allowed only on dialogs. Use `--radius-dialog` only in a selector that contains `dialog`. |
 | `V6-decorative-icons-stock` | Static | Font Awesome, icon CDNs, icon fonts, stock illustrations such as unDraw and Storyset, Unsplash, placeholder image services, and Logoipsum. Inline the SVG icons you need with `currentColor`. |
 | `V7-emoji` | Static, DOM | Emoji characters in copy, labels, and CSS `content`. Remove them and state the meaning in words. |
 | `V8-headline-slop` | Static | Eyebrow or kicker labels, all-caps labels, pills before a heading, uppercase text with letter spacing, and colored words inside a heading. Write a plain heading. |
@@ -881,4 +585,4 @@ There is no comment that turns off a rule for one line.
 
 The control styles and token values adapt OpenCode under the MIT License.
 The bundled IBM Plex Sans Variable and IBM Plex Mono fonts use the SIL Open Font License 1.1.
-See `THIRD_PARTY.md` for the notices and `fonts/OFL.txt` for the font license.
+See `THIRD_PARTY.md` for the notices and `bindings/css/fonts/OFL.txt` for the font license.

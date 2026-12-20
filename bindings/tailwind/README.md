@@ -6,8 +6,7 @@ Every utility compiles to a kit variable such as `var(--surface)`, so utilities 
 
 ## Install
 
-The packages are not on npm yet.
-Install them from a checkout of this repository with `file:` paths.
+Install the packages from a checkout of this repository with `file:` paths.
 Replace `/path/to/anti-slop-ui` with the path to your checkout.
 
 Add these entries to `package.json`:
@@ -134,7 +133,7 @@ Use `ease-out` for the kit easing curve.
 ## Theme switching
 
 Set `data-color-scheme` to `light` or `dark`, and `data-accent` to `teal`, `green`, `plum`, `vermilion`, or `graphite` on `<html>`.
-Utilities read the kit variables at use time, so a class such as `bg-bg`, `bg-surface`, or `bg-accent` follows the new scheme and accent without a rebuild.
+Utilities read the kit variables at use time, so a class such as `bg-bg`, `bg-surface`, or `bg-accent` follows the selected scheme and accent without a rebuild.
 
 ## Limits
 

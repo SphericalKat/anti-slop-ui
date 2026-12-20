@@ -1,28 +1,61 @@
 # anti-slop-ui
 
-anti-slop-ui is a drop-in CSS kit and linter for interfaces built by coding agents.
-It ships tokens, primitives, two visual modes, local IBM Plex fonts, and two lint gates.
+anti-slop-ui is a design system for interfaces built by coding agents.
+It ships design tokens, shared component CSS, a Tailwind CSS v4 theme, React, Vue, and Svelte bindings, one spec per component, and a linter with a static gate and a rendered DOM gate.
+The control styles, geometry, and states follow OpenCode, and a pixel parity harness compares every control against the vendored OpenCode CSS.
 
-## Quickstart
+## Layout
 
-Install Bun.
+| Path | What it holds |
+| --- | --- |
+| `tokens/tokens.json` | The DTCG source of truth for colors, accents, elevation, gradient layers, and scales. |
+| `src/build-tokens.ts` | The generator that writes `bindings/css/tokens.css` and `bindings/tailwind/theme.css`. |
+| `src/build-registry.ts` | The generator that writes `registry/r/anti-slop.json` with the shadcn CLI. |
+| `bindings/css/` | The `@anti-slop-ui/css` package: tokens, primitives, `app.css`, `landing.css`, `select.js`, and the IBM Plex fonts. |
+| `bindings/tailwind/` | The `@anti-slop-ui/tailwind` package: the `index.css` entry and the generated `theme.css`. |
+| `bindings/react/` | The `@anti-slop-ui/react` package: React components on Radix UI primitives. |
+| `bindings/vue/` | The `@anti-slop-ui/vue` package: Vue components on Reka UI primitives. |
+| `bindings/svelte/` | The `@anti-slop-ui/svelte` package: Svelte components on Bits UI primitives. |
+| `registry/` | The shadcn registry source and the built `registry/r/anti-slop.json` item. |
+| `spec/` | One spec per component: anatomy, variants, sizes, states, keyboard, screen reader, and framework bindings. |
+| `tests/parity/` | The pixel parity harness, the vendored OpenCode CSS, and the framework adapters. |
+| `examples/` | Static app and landing pages built with the kit. |
+| `src/` | The token and registry generators, the linter gates, the example preview server, and `init`. |
 
-Run the example server:
+## How the pieces relate
+
+- `tokens/tokens.json` is the only place that defines raw colors, shadows, gradients, and scales.
+  `src/build-tokens.ts` reads it and generates `bindings/css/tokens.css` for CSS consumers and `bindings/tailwind/theme.css` for Tailwind CSS v4.
+  Do not edit the generated files by hand. Run `bun run build`.
+- `bindings/css/primitives.css` styles components through data attributes such as `data-component`, `data-slot`, `data-variant`, `data-size`, `data-appearance`, and `data-state`.
+  `app.css` and `landing.css` add the two page layouts.
+  `select.js` progressively enhances native selects.
+- `bindings/tailwind/theme.css` maps each kit token to a Tailwind utility, so utilities compile to `var(--token)` and follow `data-color-scheme` and `data-accent` at runtime.
+- `bindings/react`, `bindings/vue`, and `bindings/svelte` render the same data attributes and accept only layout `class`/`className`.
+  The shared CSS owns all control styling.
+- `spec/<component>.md` documents each component's DOM, states, accessibility, and framework props.
+  `DESIGN.md` states the rules that apply to every page, and `AGENTS.ui.md` turns those rules into instructions for coding agents.
+- `tests/parity/` renders the kit CSS, each framework binding, and the vendored OpenCode CSS, screenshots each control, and compares pixels.
+  `src/cli.ts` provides the static and rendered lint gates and `init`.
+
+## Quick start
+
+Run `bun install` once in this repository.
+The quick starts install the packages from your checkout with `file:` paths.
+
+### CSS
+
+Copy the kit into a project:
 
 ```sh
-bun install
-bun run preview
+bun src/cli.ts init ./my-project --stack css --mode app
 ```
 
-Open `http://localhost:4173/examples/`.
+`init` copies `tokens.css`, `primitives.css`, `app.css`, `select.js`, the fonts, `DESIGN.md`, and the bundled linter into `my-project/anti-slop/`.
+It writes `my-project/AGENTS.ui.md` and adds the `lint:ui` script to `my-project/package.json`.
+Use `--mode landing` to copy `landing.css` instead of `app.css`.
 
-Create a kit in another project:
-
-```sh
-bun src/cli.ts init ./my-project --mode app
-```
-
-Load the copied files in this order:
+Load the stylesheets in this order and load `select.js` with `defer`:
 
 ```html
 <link rel="stylesheet" href="anti-slop/tokens.css">
@@ -34,100 +67,176 @@ Load the copied files in this order:
 Set the mode, scheme, and accent on `<html>`:
 
 ```html
-<html data-ui-mode="app" data-color-scheme="light" data-accent="teal">
+<html lang="en" data-ui-mode="app" data-color-scheme="light" data-accent="teal">
 ```
 
-Use `data-accent="teal"`, `green`, `plum`, `vermilion`, or `graphite`.
+Use `data-ui-mode="landing"` with `landing.css` for editorial pages.
+Use `data-color-scheme="light"` or `"dark"`.
+Use `data-accent="teal"`, `"green"`, `"plum"`, `"vermilion"`, or `"graphite"`.
 
-## Modes
-
-App mode uses a sidebar, a sheet, a 48px top bar, and dense ledger rows.
-
-Landing mode uses a paper surface, a 56px header, start-aligned sections, and hairline bands.
-
-Both modes use the same tokens and primitives.
-
-## Fonts
-
-The kit bundles IBM Plex Sans Variable for interface text.
-
-It bundles IBM Plex Mono for code only.
-
-`init` copies the fonts to `anti-slop/fonts/`.
-
-## Components
-
-Use `data-component` for buttons, inputs, selects, fields, switches, checkboxes, tabs, dialogs, toasts, tags, status dots, menus, and popovers.
-
-Use `.tw > .tbl` for ledger tables.
-
-Use `.group` and `.row` for settings and list rows.
-
-Use `.num` for amounts, dates, counts, and IDs.
-
-Use native `<select data-component="select">` controls.
-
-Load `select.js` to replace them with the OpenCode-style trigger and listbox.
-
-The native select remains available when JavaScript is disabled.
-
-## Rules
-
-| ID | Gate | What it catches |
-| --- | --- | --- |
-| V1-gradients | Static and DOM | Gradients outside `--sheen*` and `--layer-*` token layers |
-| V2-raw-colors | Static | Raw color values outside `tokens.css` |
-| V3-glass-blur | Static and DOM | Glass, blur, and backdrop effects |
-| V4-shadows-glows | Static and DOM | Shadows outside elevation and text-shadow tokens |
-| V5-oversized-radius | Static and DOM | Radius values above 10px, except 12px dialogs |
-| V6-decorative-icons-stock | Static | Icon fonts, stock art, and placeholder image services |
-| V7-emoji | Static and DOM | Emoji in interface copy |
-| V8-headline-slop | Static | Eyebrows, pills above headings, uppercase tracking, and colored heading text |
-| V11-motion-slop | Static | Decorative motion and hover transforms |
-| V12-focus-kill | Static | Removed focus indicators |
-| C1-hype-copy | Static and DOM | Hype language |
-| C2-stock-frames | Static and DOM | Generic marketing calls to action |
-| C4-exclamations | Static and DOM | Exclamation marks in interface copy |
-| C5-placeholders | Static and DOM | Placeholder names and domains |
-| C6-step-numbers | Static and DOM | Zero-padded step counters |
-| D1-single-h1 | DOM | Pages without exactly one visible `h1` |
-| D2-start-aligned | DOM | Centered copy inside `main` |
-| D3-section-bands | DOM | Landing pages without one to five section bands |
-| D4-primary-ctas | DOM | Views with more than two primary buttons |
-| D5-contrast | DOM | Text below WCAG 2.2 AA contrast |
-| D6-mono-decoration | DOM | Monospace text outside code elements |
-| D7-stat-cards | DOM | Oversized number tiles arranged as stat cards |
-| D8-type-scale | DOM | Off-scale sizes, weights, or letter spacing |
-| D9-letter-avatars | DOM | Chromatic one- or two-letter avatars |
-
-Run the static gate:
+### Tailwind
 
 ```sh
-bun src/cli.ts check examples/ templates/
+bun src/cli.ts init ./my-project --stack tailwind --mode app
 ```
 
-Run the rendered gate:
+`init` copies the tokens, primitives, mode stylesheet, fonts, generated `theme.css`, and a local `anti-slop/tailwind.css` entry into `my-project/anti-slop/`.
+Install Tailwind CSS v4 and its Vite plugin or CLI, then import the entry from your CSS:
+
+```css
+@import "./anti-slop/tailwind.css";
+@import "./anti-slop/app.css";
+```
+
+To use the packages directly instead, install `@anti-slop-ui/tailwind` and `@anti-slop-ui/css` from your checkout and import `@anti-slop-ui/tailwind/index.css`.
+See `bindings/tailwind/README.md` for the Vite and CLI setup, the utility names, and the limits.
+
+### React
+
+Install the React package and the CSS package from your checkout.
+Add these entries to `package.json` and replace `/path/to/anti-slop-ui` with the path to your checkout:
+
+```json
+{
+  "dependencies": {
+    "@anti-slop-ui/css": "file:/path/to/anti-slop-ui/bindings/css",
+    "@anti-slop-ui/react": "file:/path/to/anti-slop-ui/bindings/react"
+  },
+  "overrides": {
+    "@anti-slop-ui/css": "file:/path/to/anti-slop-ui/bindings/css"
+  }
+}
+```
+
+Run `bun install`.
+Bun needs the `overrides` entry because `@anti-slop-ui/react` depends on `@anti-slop-ui/css@0.1.0`.
+Import the stylesheet once in your app entry:
+
+```tsx
+import "@anti-slop-ui/react/styles.css";
+```
+
+The shadcn registry route installs the components as source files instead:
 
 ```sh
-bun src/cli.ts check:dom examples/app.html --mode app --scheme dark --accent vermilion
+npx shadcn@4.24.1 add /path/to/anti-slop-ui/registry/r/anti-slop.json
 ```
 
-## Limits
+The registry route needs the `components.json` aliases described in `bindings/react/README.md`.
+That README also covers page styles, the Vite dedupe setting for local packages, and an example for every component group.
 
-The linter checks source patterns and the rendered page state that you provide.
+### Vue
 
-It does not inspect server responses or application data.
+Add the packages to `package.json` with `file:` paths and run `bun install`:
 
-It does not replace keyboard, screen-reader, or real-device testing.
+```json
+{
+  "dependencies": {
+    "@anti-slop-ui/css": "file:/path/to/anti-slop-ui/bindings/css",
+    "@anti-slop-ui/vue": "file:/path/to/anti-slop-ui/bindings/vue"
+  },
+  "overrides": {
+    "@anti-slop-ui/css": "file:/path/to/anti-slop-ui/bindings/css"
+  }
+}
+```
 
-The DOM gate needs Playwright and Chromium.
+Run `bun install`.
+Bun needs the `overrides` entry because `@anti-slop-ui/vue` depends on `@anti-slop-ui/css@0.1.0`.
+Import the stylesheet and mount your app:
+
+```ts
+import { createApp } from "vue";
+import "@anti-slop-ui/vue/styles.css";
+import "@anti-slop-ui/css/app.css";
+import App from "./App.vue";
+
+createApp(App).mount("#app");
+```
+
+See `bindings/vue/README.md` for the Vite config, page attributes, and an example for every component group.
+
+### Svelte
+
+Add the packages to `package.json` with `file:` paths and run `bun install`:
+
+```json
+{
+  "dependencies": {
+    "@anti-slop-ui/css": "file:/path/to/anti-slop-ui/bindings/css",
+    "@anti-slop-ui/svelte": "file:/path/to/anti-slop-ui/bindings/svelte"
+  },
+  "overrides": {
+    "@anti-slop-ui/css": "file:/path/to/anti-slop-ui/bindings/css"
+  }
+}
+```
+
+Run `bun install`.
+Bun needs the `overrides` entry because `@anti-slop-ui/svelte` depends on `@anti-slop-ui/css@0.1.0`.
+Import the stylesheet and mount your app:
+
+```ts
+import { mount } from "svelte";
+import "@anti-slop-ui/svelte/styles.css";
+import "@anti-slop-ui/css/app.css";
+import App from "./App.svelte";
+
+mount(App, { target: document.getElementById("app")! });
+```
+
+See `bindings/svelte/README.md` for the Vite config, page attributes, the Svelte toast note, and an example for every component group.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `bun run build` | Regenerate `bindings/css/tokens.css`, `bindings/tailwind/theme.css`, and `registry/r/anti-slop.json`. |
+| `bun test` | Run the test suite: tokens, contrast, select, lint, parity scoring, and init. |
+| `bun run typecheck` | Typecheck the repository and the React, Vue, and Svelte bindings. |
+| `bun run parity` | Run pixel parity for CSS and every binding with an adapter. |
+| `bun run parity --binding vue` | Run parity for one binding. |
+| `bun run parity --binding react --group button --group icon-button` | Run parity for selected component groups. |
+| `bun src/cli.ts check [paths...]` | Run the static lint gate. The default path is `.`. |
+| `bun src/cli.ts check:dom <url-or-file> [--mode app\|landing] [--scheme light\|dark] [--accent <name>]` | Run the rendered DOM gate. It needs Playwright and Chromium. |
+| `bun src/cli.ts init <dir> --stack css\|tailwind\|react\|vue\|svelte [--mode app\|landing] [--force]` | Copy kit files, docs, agent rules, and the linter into a project, or print the install setup for a framework stack. |
+| `bun run preview` | Serve `examples/` at `http://localhost:4173/examples/`. |
+
+`bun run check`, `bun run check:dom`, and `bun run init` are aliases for the same CLI commands.
+Run the gates on the kit itself:
+
+```sh
+bun src/cli.ts check bindings examples spec
+bun src/cli.ts check:dom examples/app.html --scheme light
+bun src/cli.ts check:dom examples/app.html --scheme dark
+```
+
+`check` reads markup, stylesheets, and scripts for the source rules.
+`check:dom` loads the page at 1280 by 900 pixels in Chromium and reads computed styles for the DOM rules.
+The static gate catches raw colors, gradients, glass, non-token shadows, oversized radii, emoji, headline slop, motion slop, removed focus rings, and copy rules.
+The DOM gate adds the single `h1`, start alignment, section bands, primary button count, contrast, mono decoration, stat cards, type scale, and letter avatar rules.
+See `DESIGN.md` for the full rule table.
+`init` with `--stack react`, `vue`, or `svelte` copies `DESIGN.md`, `AGENTS.ui.md`, and the bundled linter, and prints the install setup for that stack: the registry command and the local `file:` package setup for React, and the local `file:` package setup for Vue and Svelte.
+`--force` overwrites existing kit files and the `lint:ui` script.
+
+## Parity
+
+The parity harness compares the kit against the vendored OpenCode CSS in `tests/parity/opencode/`.
+It covers 180 cases: 90 cases per scheme in light and dark, across `button`, `input`, `switch`, `select`, `menu`, `icon-button`, and `checkbox`.
+For each case, the harness renders both sides in Chromium at 800 by 300 pixels with device scale factor 2, captures the target box with 6px padding, and waits 260ms before the screenshot.
+A case passes when the mean absolute R, G, B channel difference is at most 0.5 and at most 0.5% of pixels differ by more than 8 in any channel.
+The target box width and height must match within 0.01px, and both screenshots must have the same pixel dimensions.
+The 12px menu group label box is the only allowed visual deviation from OpenCode.
+
+Run every binding with `bun run parity`, or one binding with `--binding css`, `--binding react`, `--binding vue`, or `--binding svelte`.
+Filter by group with `--group`, for example `--group menu`.
+The runner prints one summary line per binding and exits 1 on a failed case, a missing renderer, or an unknown binding.
+See `tests/parity/README.md` for interactions and adapter authoring.
 
 ## Attribution
 
-The control geometry and states port OpenCode UI styles.
-
-OpenCode is distributed under the MIT license.
-
-The bundled IBM Plex fonts are distributed under the SIL Open Font License 1.1.
-
-See `templates/THIRD_PARTY.md` for the notices.
+The control styles, geometry, token values, and menu and checkbox icons adapt OpenCode under the MIT License.
+The bundled IBM Plex fonts use the SIL Open Font License 1.1.
+The React, Vue, and Svelte bindings build on Radix UI, Reka UI, and Bits UI.
+The Tailwind theme targets Tailwind CSS v4.
+See `THIRD_PARTY.md` for the notices and license texts, and `bindings/css/fonts/OFL.txt` for the font license.
