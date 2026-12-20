@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-ui-mode="app" data-color-scheme="light" data-accent="teal">
+<head>
+  <meta charset="utf-8">
+  <title>Tailwind shadow composition</title>
+  <link rel="stylesheet" href="../../../bindings/css/tokens.css">
+  <style>
+    body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-base); font-weight: var(--weight-body); }
+    h1 { margin: 0 0 8px; font-size: var(--text-md); font-weight: var(--weight-title); }
+    p { margin: 0; }
+    .shadow-control { box-shadow: rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, var(--elevation-control); }
+    .shadow-floating { box-shadow: rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, var(--elevation-floating); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>March statement</h1>
+    <p class="shadow-control">218 bank lines checked against 231 open invoices.</p>
+    <p class="shadow-floating">4 lines need review before you approve the run.</p>
+  </main>
+</body>
+</html>
