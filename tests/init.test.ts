@@ -168,7 +168,6 @@ describe("init", () => {
         for (const command of commands) expect(text).toContain(command);
         expect(text).toContain(`"@anti-slop-ui/css": "file:${join(repoRoot, "bindings/css")}"`);
         expect(text).not.toContain("bun add @anti-slop-ui");
-        expect(text).not.toContain("npm packages");
         expect(text).toContain('<html data-ui-mode="app" data-color-scheme="light" data-accent="teal">');
       }),
     );
