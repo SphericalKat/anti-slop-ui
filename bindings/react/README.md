@@ -2,16 +2,24 @@
 
 `@anti-slop-ui/react` holds the anti-slop-ui React components.
 It builds on Radix UI primitives and renders the kit's data attributes, so the shared CSS owns all control styling.
-You can install it as source files through the shadcn registry or as a package.
+You can install it as source files through the shadcn registry or from a local checkout path.
 
-## Install from the registry
+## Install
+
+Both routes target a Vite React TypeScript project.
+
+### Route 1: shadcn registry
+
+Run the shadcn CLI from your project root.
+Replace `/path/to/anti-slop-ui` with the path to your checkout:
+
+```sh
+npx shadcn@4.24.1 add /path/to/anti-slop-ui/registry/r/anti-slop.json
+```
 
 The registry item copies the component source into your project and installs the pinned Radix packages it imports.
-Use a Vite React TypeScript project.
-
-### Prepare the project
-
-The CLI reads `components.json` for the `@ui` target and the `@/components/ui` alias.
+The CLI writes the components to `src/components/ui/` and the styles to `src/components/ui/anti-slop/`.
+It reads `components.json` for the `@ui` target and the `@/components/ui` alias.
 Write `components.json` at the project root:
 
 ```json
@@ -62,17 +70,7 @@ export default defineConfig({
 });
 ```
 
-### Add the item
-
-Run the shadcn CLI from your project root.
-Replace `/path/to/anti-slop-ui` with the path to your checkout, or with the path to the built `anti-slop.json` file:
-
-```sh
-bunx shadcn@4.24.1 add /path/to/anti-slop-ui/registry/r/anti-slop.json
-```
-
-The CLI writes the components to `src/components/ui/` and the styles to `src/components/ui/anti-slop/`.
-It also adds these dependencies to `package.json`:
+The CLI adds these dependencies to `package.json`:
 
 ```json
 {
@@ -104,12 +102,39 @@ Import components from `@/components/ui`:
 import { Button, Tag } from "@/components/ui";
 ```
 
-## Install from npm
+### Route 2: local package path
 
-Install the React package and the CSS package:
+Add the CSS package, the React package, and the override to `package.json`.
+Replace `/abs/path/anti-slop-ui` with the absolute path to your checkout:
 
-```sh
-bun add @anti-slop-ui/react @anti-slop-ui/css
+```json
+{
+  "dependencies": {
+    "@anti-slop-ui/css": "file:/abs/path/anti-slop-ui/bindings/css",
+    "@anti-slop-ui/react": "file:/abs/path/anti-slop-ui/bindings/react"
+  },
+  "overrides": {
+    "@anti-slop-ui/css": "file:/abs/path/anti-slop-ui/bindings/css"
+  }
+}
+```
+
+Run `bun install`.
+Bun needs the `overrides` entry because `@anti-slop-ui/react` depends on `@anti-slop-ui/css@0.1.0`.
+
+A local `file:` install links the package files to your checkout.
+The checkout has its own React copy, so tell Vite to use one copy of React and React DOM in `vite.config.ts`:
+
+```ts
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    dedupe: ["react", "react-dom"],
+  },
+});
 ```
 
 Import the stylesheet once from `src/main.tsx`:
@@ -124,35 +149,8 @@ Import components from `@anti-slop-ui/react`:
 import { Button, Tag } from "@anti-slop-ui/react";
 ```
 
-The packages are not on npm yet.
-To try them from a checkout, add these entries to `package.json` and replace `/path/to/anti-slop-ui` with the path to your checkout:
-
-```json
-{
-  "dependencies": {
-    "@anti-slop-ui/css": "file:/path/to/anti-slop-ui/bindings/css",
-    "@anti-slop-ui/react": "file:/path/to/anti-slop-ui/bindings/react"
-  },
-  "overrides": {
-    "@anti-slop-ui/css": "file:/path/to/anti-slop-ui/bindings/css"
-  }
-}
-```
-
-Run `bun install`.
-Bun needs the `overrides` entry because `@anti-slop-ui/react` depends on `@anti-slop-ui/css@0.1.0`.
-
-A local `file:` install links the package files to your checkout.
-The checkout has its own React copy, so tell Vite to use one copy of React and React DOM in `vite.config.ts`:
-
-```ts
-export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    dedupe: ["react", "react-dom"],
-  },
-});
-```
+The component examples below import from `@/components/ui`.
+For the local package path, import the same names from `@anti-slop-ui/react` instead.
 
 ## Set the page attributes
 
@@ -212,7 +210,7 @@ p {
 }
 ```
 
-For the npm route, import `@anti-slop-ui/react/styles.css` in `src/main.tsx` instead of the `@import` line above.
+For the local package path, import `@anti-slop-ui/react/styles.css` in `src/main.tsx` instead of the `@import` line above.
 
 ## Actions
 
