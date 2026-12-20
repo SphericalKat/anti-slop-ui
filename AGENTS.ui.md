@@ -31,6 +31,7 @@ The tokens follow those attributes at runtime without a rebuild.
   - Registry: `npx shadcn@4.24.1 add <path-to-repo>/registry/r/anti-slop.json`.
     The init output prints the absolute path to the built item.
   - Local package: add `"@anti-slop-ui/react": "file:<path-to-repo>/bindings/react"` and `"@anti-slop-ui/css": "file:<path-to-repo>/bindings/css"` to `dependencies` in `package.json`, add `"overrides": { "@anti-slop-ui/css": "file:<path-to-repo>/bindings/css" }`, and run `bun install`.
+    For a local Vite link, also set `resolve.dedupe: ["react", "react-dom"]` in `vite.config.ts`.
 - Import the stylesheet once in your app entry: `import "@anti-slop-ui/react/styles.css";`.
   On the registry route, import the copied `anti-slop/index.css` from your project CSS instead.
 - Import components from `@anti-slop-ui/react`, or from `@/components/ui` on the registry route.
@@ -43,6 +44,7 @@ The tokens follow those attributes at runtime without a rebuild.
 
 - Install `@anti-slop-ui/vue` and `@anti-slop-ui/css` from your checkout.
   Add `"@anti-slop-ui/vue": "file:<path-to-repo>/bindings/vue"` and `"@anti-slop-ui/css": "file:<path-to-repo>/bindings/css"` to `dependencies` in `package.json`, add `"overrides": { "@anti-slop-ui/css": "file:<path-to-repo>/bindings/css" }`, and run `bun install`.
+  For a local Vite link, also set `resolve.dedupe: ["vue"]` in `vite.config.ts`.
 - Import `@anti-slop-ui/vue/styles.css` once in your app entry.
 - For the {{MODE}} page layout, import `@anti-slop-ui/css/{{MODE}}.css` after the binding stylesheet, or write layout CSS with the token variables.
 - Import components from `@anti-slop-ui/vue`.
@@ -52,6 +54,7 @@ The tokens follow those attributes at runtime without a rebuild.
 
 - Install `@anti-slop-ui/svelte` and `@anti-slop-ui/css` from your checkout.
   Add `"@anti-slop-ui/svelte": "file:<path-to-repo>/bindings/svelte"` and `"@anti-slop-ui/css": "file:<path-to-repo>/bindings/css"` to `dependencies` in `package.json`, add `"overrides": { "@anti-slop-ui/css": "file:<path-to-repo>/bindings/css" }`, and run `bun install`.
+  For a local Vite link, also set `resolve.dedupe: ["svelte"]` in `vite.config.ts`.
 - Import `@anti-slop-ui/svelte/styles.css` once in your app entry.
 - For the {{MODE}} page layout, import `@anti-slop-ui/css/{{MODE}}.css` after the binding stylesheet, or write layout CSS with the token variables.
 - Import components from `@anti-slop-ui/svelte`.

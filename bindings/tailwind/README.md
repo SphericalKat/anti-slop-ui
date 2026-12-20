@@ -30,7 +30,6 @@ Add these entries to `package.json`:
 
 Run `bun install`.
 Bun needs the `overrides` entry because `@anti-slop-ui/tailwind` depends on `@anti-slop-ui/css@0.1.0`.
-npm links the root `file:` dependency for that edge, so you can drop `overrides` when you use npm.
 
 ## Use with Vite
 

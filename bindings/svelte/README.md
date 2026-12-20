@@ -30,7 +30,6 @@ Add these entries to `package.json`:
 
 Run `bun install`.
 Bun needs the `overrides` entry because `@anti-slop-ui/svelte` depends on `@anti-slop-ui/css@0.1.0`.
-npm links the root `file:` dependency for that edge, so you can drop `overrides` when you use npm.
 
 Add the Svelte plugin in `vite.config.ts`.
 A local `file:` install links the package files to your checkout, so also tell Vite to use one copy of Svelte:
@@ -211,19 +210,23 @@ Each item in `items` has the same `value` and `label` as its `SelectItem`.
     DialogHeader,
     DialogTitle,
     DialogTrigger,
+    Group,
     Menu,
     MenuCheckboxItem,
     MenuContent,
     MenuGroupLabel,
     MenuItem,
     MenuTrigger,
+    NavList,
     Popover,
     PopoverContent,
     PopoverTrigger,
+    Row,
     Tabs,
     TabsContent,
     TabsList,
     TabsTrigger,
+    Tag,
     Toast,
     ToastProvider,
   } from "@anti-slop-ui/svelte";
@@ -294,6 +297,23 @@ Each item in `items` has the same `value` and `label` as its `SelectItem`.
 <ToastProvider>
   <Toast variant="success">Approved 212 matches.</Toast>
 </ToastProvider>
+
+<Group size="compact">
+  <Row>
+    <span>Northwind Freight</span>
+    <Tag variant="warning">Needs review</Tag>
+  </Row>
+  <Row>
+    <span>Juniper Cleaning Services</span>
+    <Tag variant="success">Matched</Tag>
+  </Row>
+</Group>
+
+<NavList label="Sections">
+  <a href="#actions" aria-current="page">Actions</a>
+  <a href="#fields">Form fields</a>
+  <a href="#queue">Review queue</a>
+</NavList>
 ```
 
 `MenuTrigger`, `PopoverTrigger`, `DialogTrigger`, and `DialogClose` compose with your own element through the `child` snippet.
@@ -305,6 +325,9 @@ Render a focusable element such as `<Button {...props}>` inside the snippet, so 
 `TabsList` takes `label`, which becomes `aria-label`.
 `TabsTrigger` and `TabsContent` take `value`.
 `Toast` takes `variant` (`"neutral"`, `"info"`, `"success"`, `"warning"`, or `"danger"`), `open`, `defaultOpen`, `onOpenChange`, and `duration`.
+`Group` takes `size` (`"default"` or `"compact"`) and wraps `Row` children.
+`Row` renders one line and takes a layout `class`.
+`NavList` takes `label`, which becomes `aria-label`, and wraps anchor elements.
 
 ## Notes
 

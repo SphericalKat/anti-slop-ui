@@ -119,6 +119,8 @@ Import the stylesheet once in your app entry:
 import "@anti-slop-ui/react/styles.css";
 ```
 
+For a local link, also set `resolve.dedupe: ["react", "react-dom"]` in `vite.config.ts` so Vite uses one copy of React.
+Import `@anti-slop-ui/css/app.css` after the binding stylesheet for the app page layout.
 The shadcn registry route installs the components as source files instead:
 
 ```sh
@@ -157,7 +159,8 @@ import App from "./App.vue";
 createApp(App).mount("#app");
 ```
 
-See `bindings/vue/README.md` for the Vite config, page attributes, and an example for every component group.
+For a local link, also set `resolve.dedupe: ["vue"]` in `vite.config.ts` so Vite uses one copy of Vue.
+See `bindings/vue/README.md` for the full Vite config, page attributes, and an example for every component group.
 
 ### Svelte
 
@@ -188,7 +191,8 @@ import App from "./App.svelte";
 mount(App, { target: document.getElementById("app")! });
 ```
 
-See `bindings/svelte/README.md` for the Vite config, page attributes, the Svelte toast note, and an example for every component group.
+For a local link, also set `resolve.dedupe: ["svelte"]` in `vite.config.ts` so Vite uses one copy of Svelte.
+See `bindings/svelte/README.md` for the full Vite config, page attributes, the Svelte toast note, and an example for every component group.
 
 ## Commands
 
