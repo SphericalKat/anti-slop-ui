@@ -81,12 +81,15 @@ bun src/cli.ts init ./my-project --stack tailwind --mode app
 ```
 
 `init` copies the tokens, primitives, mode stylesheet, fonts, generated `theme.css`, and a local `anti-slop/tailwind.css` entry into `my-project/anti-slop/`.
-Install Tailwind CSS v4 and its Vite plugin or CLI, then import the entry from your CSS:
+Install Tailwind CSS v4 and its Vite plugin or CLI, then import the entry from `src/style.css`:
 
 ```css
-@import "./anti-slop/tailwind.css";
-@import "./anti-slop/app.css";
+/* src/style.css */
+@import "../anti-slop/tailwind.css";
+@import "../anti-slop/app.css";
 ```
+
+For a root-level CSS entry, use `./anti-slop/` instead of `../anti-slop/`.
 
 To use the packages directly instead, install `@anti-slop-ui/tailwind` and `@anti-slop-ui/css` from your checkout and import `@anti-slop-ui/tailwind/index.css`.
 See `bindings/tailwind/README.md` for the Vite and CLI setup, the utility names, and the limits.

@@ -103,7 +103,8 @@ describe("init", () => {
       expect(log).toContain("wrote   anti-slop/tailwind.css");
       expect(log).toContain("wrote   anti-slop/theme.css");
       expect(text).toContain("tailwindcss@4");
-      expect(text).toContain('@import "./anti-slop/tailwind.css";');
+      expect(text).toContain('@import "../anti-slop/tailwind.css";');
+      expect(text).toContain('@import "../anti-slop/app.css";');
       expect(text).toContain('<html data-ui-mode="app" data-color-scheme="light" data-accent="teal">');
     }),
   );

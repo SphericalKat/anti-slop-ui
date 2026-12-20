@@ -96,8 +96,9 @@ function nextSteps(stack: InitStack, mode: InitMode, repoRoot: string): string[]
     case "tailwind":
       return [
         "  1. Install Tailwind CSS v4: bun add -D tailwindcss@4",
-        '  2. Add @import "./anti-slop/tailwind.css"; to your CSS entry.',
-        `  3. Add @import "./anti-slop/${mode}.css"; to your CSS entry after tailwind.css.`,
+        '  2. Add @import "../anti-slop/tailwind.css"; to src/style.css.',
+        `  3. Add @import "../anti-slop/${mode}.css"; to src/style.css after tailwind.css.`,
+        "     For a root-level CSS entry, use ./anti-slop/ instead of ../anti-slop/.",
         `  4. ${attributes}`,
         `  5. ${agentRule}`,
       ];

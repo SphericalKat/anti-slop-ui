@@ -16,7 +16,8 @@ The tokens follow those attributes at runtime without a rebuild.
 ### tailwind
 
 - Install Tailwind CSS v4 and its Vite plugin or CLI.
-- Import `anti-slop/tailwind.css` from your CSS entry, then `anti-slop/{{MODE}}.css` after it.
+- Import `../anti-slop/tailwind.css` from `src/style.css`, then `../anti-slop/{{MODE}}.css` after it.
+  For a root-level CSS entry, use `./anti-slop/` instead of `../anti-slop/`.
   `anti-slop/tailwind.css` already loads Tailwind, the tokens, the primitives, and the generated theme, so do not import those files again.
 - Use theme utilities for layout and text, such as `bg-bg`, `bg-surface`, `text-ink`, `text-ink-muted`, `border-rule`, `rounded-md`, `shadow-control`, `text-sm`, `font-label`, and `tracking-control`.
 - Keep kit primitives for controls.
