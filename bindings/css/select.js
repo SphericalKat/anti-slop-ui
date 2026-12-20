@@ -18,7 +18,7 @@
 
     trigger.type = "button";
     trigger.id = `${id}-trigger`;
-    trigger.dataset.component = "select-v2";
+    trigger.dataset.component = "select";
     trigger.dataset.appearance = select.dataset.appearance ?? "";
     trigger.setAttribute("role", "combobox");
     trigger.setAttribute("aria-autocomplete", "none");
@@ -27,13 +27,13 @@
     trigger.setAttribute("aria-controls", id);
     trigger.disabled = select.disabled;
 
-    list.dataset.component = "menu-v2-content";
-    list.dataset.slot = "select-v2-content";
+    list.dataset.component = "menu";
+    list.dataset.slot = "select-content";
     list.hidden = true;
     list.setAttribute("role", "presentation");
 
     listbox.id = id;
-    listbox.dataset.slot = "select-v2-listbox";
+    listbox.dataset.slot = "select-listbox";
     listbox.setAttribute("role", "listbox");
     listbox.tabIndex = -1;
     list.append(listbox);
@@ -80,29 +80,29 @@
 
     function render() {
       syncSemantics();
-      trigger.innerHTML = `<span data-slot="select-v2-value"><span data-slot="select-v2-value-text"></span></span><span data-slot="select-v2-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M11 9.5L8 6.5L5 9.5" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
-      const value = trigger.querySelector("[data-slot=select-v2-value-text]");
+      trigger.innerHTML = `<span data-slot="select-value"><span data-slot="select-value-text"></span></span><span data-slot="select-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M11 9.5L8 6.5L5 9.5" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+      const value = trigger.querySelector("[data-slot=select-value-text]");
       if (value) value.textContent = select.selectedOptions[0]?.textContent ?? "";
       listbox.innerHTML = "";
       for (const option of options()) {
         const index = options().indexOf(option);
         const item = document.createElement("div");
         item.id = `${id}-option-${index}`;
-        item.dataset.component = "menu-v2-item";
+        item.dataset.component = "menu-item";
         item.toggleAttribute("data-selected", option.selected);
         item.toggleAttribute("data-disabled", option.disabled);
         item.setAttribute("role", "option");
         item.setAttribute("aria-selected", String(option.selected));
         if (option.disabled) item.setAttribute("aria-disabled", "true");
         const content = document.createElement("div");
-        content.dataset.slot = "menu-v2-item-content";
+        content.dataset.slot = "menu-item-content";
         content.textContent = option.textContent ?? "";
         item.append(content);
         const indicator = document.createElement("span");
-        indicator.dataset.slot = "menu-v2-item-indicator";
+        indicator.dataset.slot = "menu-item-indicator";
         indicator.toggleAttribute("data-checked", option.selected);
         indicator.setAttribute("aria-hidden", "true");
-        indicator.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m3 8 3 3 7-7"/></svg>';
+        indicator.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.53564 8.17857L6.39279 11.75L12.4642 4.25"/></svg>';
         item.append(indicator);
         item.addEventListener("mousedown", (event) => event.preventDefault());
         item.addEventListener("pointermove", () => {
@@ -242,7 +242,7 @@
       if (!list.contains(event.relatedTarget)) close();
     });
     document.addEventListener("click", (event) => {
-      if (event.target instanceof Element && event.target.closest("[data-component='select-v2']")) return;
+      if (event.target instanceof Element && event.target.closest("[data-component='select']")) return;
       if (!trigger.contains(event.target) && !list.contains(event.target)) close();
     });
     document.addEventListener("focusin", (event) => {

@@ -13,14 +13,14 @@ describe.skipIf(!chromiumReady)("progressive select enhancement", () => {
     const page = await browser.newPage({ viewport: { width: 480, height: 300 } });
     try {
       await page.goto(pageUrl);
-      const triggers = page.locator('[data-component="select-v2"]');
+      const triggers = page.locator('button[data-component="select"]');
       await triggers.nth(0).click();
       await triggers.nth(1).click();
 
       expect(await triggers.nth(0).getAttribute("aria-expanded")).toBe("false");
       expect(await triggers.nth(1).getAttribute("aria-expanded")).toBe("true");
 
-      const menu = page.locator('[data-component="menu-v2-content"]:not([hidden])');
+      const menu = page.locator('[data-component="menu"][data-slot="select-content"]:not([hidden])');
       const rect = await menu.boundingBox();
       expect(rect && rect.y >= 0 && rect.y + rect.height <= 300).toBe(true);
       expect(await triggers.nth(1).getAttribute("aria-controls")).toBe(await menu.locator('[role="listbox"]').getAttribute("id"));

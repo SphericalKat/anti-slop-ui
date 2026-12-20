@@ -1,10 +1,10 @@
-// preview: serves examples/ (and the templates/ stylesheets they link) on localhost.
+// preview: serves examples/ (and the bindings/css stylesheets they link) on localhost.
 
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const servedDirs = ["examples", "templates"].map((dir) => join(root, dir) + sep);
+const servedDirs = ["examples", "bindings/css"].map((dir) => join(root, dir) + sep);
 
 const server = Bun.serve({
   hostname: "127.0.0.1",
