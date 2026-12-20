@@ -1,7 +1,7 @@
 import type { BindingCaseRenderer, BindingRender } from "../types.ts";
 
 const ICON = `<svg data-slot="icon-svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="m4 8 4-4m-4 4 4 4M4 8h8"/></svg>`;
-const CHECK = `<svg class="checkbox-v2-icon checkbox-v2-icon--check" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1"><path d="M3.53564 8.17857L6.39279 11.75L12.4642 4.25"/></svg>`;
+const CHECK = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M3.53564 8.17857L6.39279 11.75L12.4642 4.25"/></svg>`;
 const MENU_CHECK = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1"><path d="M3.53564 8.17857L6.39279 11.75L12.4642 4.25"/></svg>`;
 
 const SELECT_CHEVRON = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M11 9.5L8 6.5L5 9.5" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
