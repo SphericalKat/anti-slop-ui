@@ -139,10 +139,11 @@
     }
 
     function position() {
-      const rect = trigger.getBoundingClientRect();
       list.style.position = "fixed";
-      list.style.left = `${Math.max(4, Math.min(rect.left, innerWidth - Math.max(160, rect.width) - 4))}px`;
+      const rect = trigger.getBoundingClientRect();
       list.style.minWidth = `${rect.width}px`;
+      list.style.left = "0";
+      list.style.left = `${Math.max(4, Math.min(rect.left, innerWidth - list.getBoundingClientRect().width - 4))}px`;
       list.style.maxHeight = "";
       list.style.top = `${Math.min(innerHeight - 4, rect.bottom + 4)}px`;
       const height = list.getBoundingClientRect().height;
