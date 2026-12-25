@@ -52,6 +52,50 @@ The IBM Plex Sans files come from `@fontsource-variable/ibm-plex-sans` 5.3.1 and
 The IBM Plex Mono file comes from `@fontsource/ibm-plex-mono` 5.3.2 and carries the copyright of IBM Corp. from 2017.
 The full license text and copyright notices are in `bindings/css/fonts/OFL.txt`.
 
+## Kumo
+
+The files in `systems/kumo/` are adapted from Kumo version 2.22.0, commit `e300bc4e`, by Cloudflare, Inc.
+Kumo uses the MIT License, and a copy is in `systems/kumo/LICENSE`.
+The original work is available at <https://github.com/cloudflare/kumo>.
+
+The Cloudflare logo in `systems/kumo/demo.html` is a trademark of Cloudflare, Inc.
+The MIT License does not cover it.
+
+## Inter font
+
+`systems/kumo/fonts/` holds two Inter font files under the SIL Open Font License, Version 1.1.
+They carry the copyright of the Inter Project Authors from 2016.
+The full license text is in `systems/kumo/fonts/OFL.txt`.
+
+## Phosphor Icons
+
+The icons in `systems/kumo/` come from Phosphor Icons, by way of `@phosphor-icons/react`.
+The original work is available at <https://github.com/phosphor-icons/core>.
+
+```
+MIT License
+
+Copyright (c) 2020 Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Radix UI
 
 `@anti-slop-ui/react` depends on these Radix UI packages under the MIT License:

@@ -1,0 +1,1524 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kumo</title>
+    <!-- Copied from https://kumo-ui.com/ (cloudflare/kumo, commit e300bc4e, v2.22.0). Copyright (c) 2026 Cloudflare, Inc. MIT, see LICENSE. -->
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="primitives.css" />
+    <link rel="stylesheet" href="app.css" />
+    <script>
+      {
+        const theme = localStorage.getItem("theme") ?? "system";
+        document.documentElement.dataset.colorScheme = theme === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : theme;
+      }
+    </script>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="phone-bar">
+        <button type="button" aria-label="Open menu" data-component="icon-button" id="drawer-open">
+          <span class="menu-icon"
+            ><svg viewBox="0 0 108 107" fill="none" aria-hidden="true">
+              <defs>
+                <clipPath id="menu-clip-1"><rect x="0" y="25" width="108" height="82"></rect></clipPath>
+              </defs>
+              <path d="M48.8398 2.75977H57.5998V52.9198H48.8398V2.75977Z" fill="currentColor" class="stem" style="--delay: 0.03s"></path>
+              <g clip-path="url(#menu-clip-1)">
+                <path d="M13.7998 57.96H93.2398V65.04H13.7998V57.96Z" fill="currentColor" class="stroke" style="--delay: 0.05s"></path>
+                <path d="M0 73.5601H107.28V80.7601H0V73.5601Z" fill="currentColor" class="stroke" style="--delay: 0.1s"></path>
+                <path
+                  d="M33.0002 75.2402L43.5602 77.1602C41.0802 81.0802 38.3202 85.1202 35.2802 89.2802C32.3202 93.3602 29.5202 96.8802 26.8802 99.8402L19.2002 97.5602C20.8802 95.5602 22.5602 93.2402 24.2402 90.6002C26.0002 87.9602 27.6402 85.3202 29.1602 82.6802C30.6802 79.9602 31.9602 77.4802 33.0002 75.2402Z"
+                  fill="currentColor"
+                  class="stroke"
+                  style="--delay: 0.15s"
+                ></path>
+                <path
+                  d="M6.6001 94.92C13.3201 94.76 21.2001 94.6 30.2401 94.44C39.3601 94.28 49.0401 94.08 59.2801 93.84C69.6001 93.52 79.8801 93.24 90.1201 93L89.7601 100.2C79.8401 100.52 69.8401 100.88 59.7601 101.28C49.6801 101.68 40.1601 102 31.2001 102.24C22.2401 102.48 14.3201 102.72 7.4401 102.96L6.6001 94.92Z"
+                  fill="currentColor"
+                  class="stroke"
+                  style="--delay: 0.2s"
+                ></path>
+                <path d="M9.35986 0H97.7999V7.2H9.35986V0Z" fill="currentColor" class="stroke"></path>
+                <path d="M17.1602 30.2402H42.6002V36.4802H17.1602V30.2402Z" fill="currentColor" class="stroke" style="--delay: 0.05s"></path>
+                <path d="M14.6401 44.04H42.4801V50.28H14.6401V44.04Z" fill="currentColor" class="stroke" style="--delay: 0.1s"></path>
+                <path d="M63.96 44.04H93V50.28H63.96V44.04Z" fill="currentColor" class="stroke" style="--delay: 0.1s"></path>
+                <path d="M63.96 30.2402H89.76V36.4802H63.96V30.2402Z" fill="currentColor" class="stroke" style="--delay: 0.05s"></path>
+                <path
+                  d="M2.75977 15.8398H104.64V41.7598H96.2398V22.9198H10.9198V41.7598H2.75977V15.8398Z"
+                  fill="currentColor"
+                  class="stroke"
+                  style="--delay: 0.02s"
+                ></path>
+                <path d="M104.64 15.8398H2.75977V22.9198H10.9198H96.2398H104.64V15.8398Z" fill="currentColor" class="stroke" style="--delay: 0.02s"></path>
+                <path
+                  d="M66.3599 84.6001L73.9199 80.6401C77.1999 82.6401 80.5999 84.9201 84.1199 87.4801C87.7199 90.0401 91.0799 92.6402 94.1999 95.2802C97.3199 97.8402 99.8799 100.2 101.88 102.36L93.8399 106.68C91.9999 104.52 89.5599 102.12 86.5199 99.4801C83.4799 96.9201 80.1999 94.3201 76.6799 91.6801C73.1599 89.0401 69.7199 86.6801 66.3599 84.6001Z"
+                  fill="currentColor"
+                  class="stroke"
+                  style="--delay: 0.25s"
+                ></path>
+              </g>
+              <rect x="9.64014" y="0.120117" width="88" fill="currentColor" height="7"></rect>
+              <rect x="2.64014" y="16.1201" width="102" fill="currentColor" height="9"></rect>
+              <rect x="13.6401" y="58.1201" width="79" fill="currentColor" height="6"></rect>
+              <rect x="0.640137" y="74.1201" width="106" fill="currentColor" height="6"></rect></svg
+          ></span></button
+        ><span class="wordmark">Kumo</span
+        ><button type="button" aria-label="Select theme, current theme is system" data-component="icon-button" popovertarget="theme-menu">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path
+              d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24h72v16H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V200h72a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40ZM48,56H208a8,8,0,0,1,8,8v80H40V64A8,8,0,0,1,48,56ZM208,184H48a8,8,0,0,1-8-8V160H216v16A8,8,0,0,1,208,184Z"
+            ></path>
+          </svg>
+        </button>
+      </div>
+      <aside class="drawer" aria-label="Menu">
+        <div class="drawer-head">
+          <span class="wordmark">Kumo</span
+          ><button type="button" aria-label="Close menu" data-component="icon-button" id="drawer-close">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+              <path
+                d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div class="sidebar-scroll">
+          <button class="sidebar-search" type="button" data-search>
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+              <path
+                d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"
+              ></path></svg
+            ><span>Search...</span>
+          </button>
+          <ul class="nav">
+            <li><a href="https://kumo-ui.com/" aria-current="page">Home</a></li>
+            <li><a href="https://kumo-ui.com/installation">Installation</a></li>
+            <li><a href="https://kumo-ui.com/components-vs-blocks">Components vs Blocks</a></li>
+            <li><a href="https://kumo-ui.com/contributing">Contributing</a></li>
+            <li><a href="https://kumo-ui.com/colors">Colors</a></li>
+            <li><a href="https://kumo-ui.com/accessibility">Accessibility</a></li>
+            <li><a href="https://kumo-ui.com/figma">Figma Resources</a></li>
+            <li><a href="https://kumo-ui.com/cli">CLI</a></li>
+            <li><a href="https://kumo-ui.com/skill">Design skill</a></li>
+            <li><a href="https://kumo-ui.com/registry">Registry</a></li>
+            <li><a href="https://kumo-ui.com/streaming">Streaming UI</a></li>
+            <li><a href="https://kumo-ui.com/changelog">Changelog</a></li>
+          </ul>
+          <hr />
+          <div class="nav-section">
+            <button type="button" aria-expanded="true">
+              <span>Components</span
+              ><svg width="12" height="12" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path>
+              </svg>
+            </button>
+            <ul class="nav">
+              <li><a href="https://kumo-ui.com/components/autocomplete">Autocomplete</a></li>
+              <li><a href="https://kumo-ui.com/components/badge">Badge</a></li>
+              <li><a href="https://kumo-ui.com/components/banner">Banner</a></li>
+              <li><a href="https://kumo-ui.com/components/breadcrumbs">Breadcrumbs</a></li>
+              <li><a href="https://kumo-ui.com/components/button">Button</a></li>
+              <li><a href="https://kumo-ui.com/components/button-group">Button Group</a></li>
+              <li><a href="https://kumo-ui.com/components/checkbox">Checkbox</a></li>
+              <li><a href="https://kumo-ui.com/components/clipboard-text">Clipboard Text</a></li>
+              <li><a href="https://kumo-ui.com/components/cloudflare-logo">Cloudflare Logo</a></li>
+              <li><a href="https://kumo-ui.com/components/code-highlighted">CodeHighlighted</a></li>
+              <li><a href="https://kumo-ui.com/components/collapsible">Collapsible</a></li>
+              <li><a href="https://kumo-ui.com/components/combobox">Combobox</a></li>
+              <li><a href="https://kumo-ui.com/components/command-palette">Command Palette</a></li>
+              <li><a href="https://kumo-ui.com/components/date-picker">Date Picker</a></li>
+              <li><a href="https://kumo-ui.com/components/dialog">Dialog</a></li>
+              <li><a href="https://kumo-ui.com/components/dropdown">Dropdown</a></li>
+              <li><a href="https://kumo-ui.com/components/empty">Empty</a></li>
+              <li><a href="https://kumo-ui.com/components/field">Field</a></li>
+              <li><a href="https://kumo-ui.com/components/flow">Flow</a></li>
+              <li><a href="https://kumo-ui.com/components/grid">Grid</a></li>
+              <li><a href="https://kumo-ui.com/components/inline-copy-text">Inline Copy Text</a></li>
+              <li><a href="https://kumo-ui.com/components/input">Input</a></li>
+              <li><a href="https://kumo-ui.com/components/input-area">InputArea</a></li>
+              <li><a href="https://kumo-ui.com/components/input-group">InputGroup</a></li>
+              <li><a href="https://kumo-ui.com/components/label">Label</a></li>
+              <li><a href="https://kumo-ui.com/components/layer-card">Layer Card</a></li>
+              <li><a href="https://kumo-ui.com/components/layer-dialog">Layer Dialog</a></li>
+              <li><a href="https://kumo-ui.com/components/link">Link</a></li>
+              <li><a href="https://kumo-ui.com/components/loader">Loader</a></li>
+              <li><a href="https://kumo-ui.com/components/meter">Meter</a></li>
+              <li><a href="https://kumo-ui.com/components/pagination">Pagination</a></li>
+              <li><a href="https://kumo-ui.com/components/popover">Popover</a></li>
+              <li><a href="https://kumo-ui.com/components/radio">Radio</a></li>
+              <li><a href="https://kumo-ui.com/components/select">Select</a></li>
+              <li><a href="https://kumo-ui.com/components/sensitive-input">Sensitive Input</a></li>
+              <li><a href="https://kumo-ui.com/components/sidebar">Sidebar</a></li>
+              <li><a href="https://kumo-ui.com/components/skeleton-line">Skeleton Line</a></li>
+              <li><a href="https://kumo-ui.com/components/slider">Slider</a></li>
+              <li><a href="https://kumo-ui.com/components/switch">Switch</a></li>
+              <li><a href="https://kumo-ui.com/components/table">Table</a></li>
+              <li><a href="https://kumo-ui.com/components/table-of-contents">Table of Contents</a></li>
+              <li><a href="https://kumo-ui.com/components/tag-input">Tag Input</a></li>
+              <li><a href="https://kumo-ui.com/components/tabs">Tabs</a></li>
+              <li><a href="https://kumo-ui.com/components/text">Text</a></li>
+              <li><a href="https://kumo-ui.com/components/toolbar">Toolbar</a></li>
+              <li><a href="https://kumo-ui.com/components/toast">Toast</a></li>
+              <li><a href="https://kumo-ui.com/components/tooltip">Tooltip</a></li>
+            </ul>
+          </div>
+          <div class="nav-section">
+            <button type="button" aria-expanded="true">
+              <span>Charts</span
+              ><svg width="12" height="12" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path>
+              </svg>
+            </button>
+            <ul class="nav">
+              <li><a href="https://kumo-ui.com/charts">Charts</a></li>
+              <li><a href="https://kumo-ui.com/charts/colors">Colors</a></li>
+              <li><a href="https://kumo-ui.com/charts/timeseries">Timeseries</a></li>
+              <li><a href="https://kumo-ui.com/charts/maps">Maps</a></li>
+              <li><a href="https://kumo-ui.com/charts/sankey">Sankey</a></li>
+              <li><a href="https://kumo-ui.com/charts/custom">Custom Chart</a></li>
+            </ul>
+          </div>
+          <div class="nav-section">
+            <button type="button" aria-expanded="true">
+              <span>Blocks</span
+              ><svg width="12" height="12" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path>
+              </svg>
+            </button>
+            <ul class="nav">
+              <li><a href="https://kumo-ui.com/blocks/page-header">Page Header</a></li>
+              <li><a href="https://kumo-ui.com/blocks/resource-list">Resource List</a></li>
+              <li><a href="https://kumo-ui.com/blocks/delete-resource">Delete Resource</a></li>
+              <li><a href="https://kumo-ui.com/blocks/artifacts">Artifacts</a></li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+      <div class="drawer-scrim"></div>
+      <div class="rail">
+        <div class="rail-head">
+          <button type="button" aria-label="Toggle sidebar" data-component="icon-button" id="sidebar-toggle">
+            <span class="menu-icon"
+              ><svg viewBox="0 0 108 107" fill="none" aria-hidden="true">
+                <path d="M48.8398 2.75977H57.5998V52.9198H48.8398V2.75977Z" fill="currentColor" class="stem" style="--delay: 0.03s"></path>
+                <g>
+                  <path d="M13.7998 57.96H93.2398V65.04H13.7998V57.96Z" fill="currentColor" class="stroke" style="--delay: 0.05s"></path>
+                  <path d="M0 73.5601H107.28V80.7601H0V73.5601Z" fill="currentColor" class="stroke" style="--delay: 0.1s"></path>
+                  <path
+                    d="M33.0002 75.2402L43.5602 77.1602C41.0802 81.0802 38.3202 85.1202 35.2802 89.2802C32.3202 93.3602 29.5202 96.8802 26.8802 99.8402L19.2002 97.5602C20.8802 95.5602 22.5602 93.2402 24.2402 90.6002C26.0002 87.9602 27.6402 85.3202 29.1602 82.6802C30.6802 79.9602 31.9602 77.4802 33.0002 75.2402Z"
+                    fill="currentColor"
+                    class="stroke"
+                    style="--delay: 0.15s"
+                  ></path>
+                  <path
+                    d="M6.6001 94.92C13.3201 94.76 21.2001 94.6 30.2401 94.44C39.3601 94.28 49.0401 94.08 59.2801 93.84C69.6001 93.52 79.8801 93.24 90.1201 93L89.7601 100.2C79.8401 100.52 69.8401 100.88 59.7601 101.28C49.6801 101.68 40.1601 102 31.2001 102.24C22.2401 102.48 14.3201 102.72 7.4401 102.96L6.6001 94.92Z"
+                    fill="currentColor"
+                    class="stroke"
+                    style="--delay: 0.2s"
+                  ></path>
+                  <path d="M9.35986 0H97.7999V7.2H9.35986V0Z" fill="currentColor" class="stroke"></path>
+                  <path d="M17.1602 30.2402H42.6002V36.4802H17.1602V30.2402Z" fill="currentColor" class="stroke" style="--delay: 0.05s"></path>
+                  <path d="M14.6401 44.04H42.4801V50.28H14.6401V44.04Z" fill="currentColor" class="stroke" style="--delay: 0.1s"></path>
+                  <path d="M63.96 44.04H93V50.28H63.96V44.04Z" fill="currentColor" class="stroke" style="--delay: 0.1s"></path>
+                  <path d="M63.96 30.2402H89.76V36.4802H63.96V30.2402Z" fill="currentColor" class="stroke" style="--delay: 0.05s"></path>
+                  <path
+                    d="M2.75977 15.8398H104.64V41.7598H96.2398V22.9198H10.9198V41.7598H2.75977V15.8398Z"
+                    fill="currentColor"
+                    class="stroke"
+                    style="--delay: 0.02s"
+                  ></path>
+                  <path d="M104.64 15.8398H2.75977V22.9198H10.9198H96.2398H104.64V15.8398Z" fill="currentColor" class="stroke" style="--delay: 0.02s"></path>
+                  <path
+                    d="M66.3599 84.6001L73.9199 80.6401C77.1999 82.6401 80.5999 84.9201 84.1199 87.4801C87.7199 90.0401 91.0799 92.6402 94.1999 95.2802C97.3199 97.8402 99.8799 100.2 101.88 102.36L93.8399 106.68C91.9999 104.52 89.5599 102.12 86.5199 99.4801C83.4799 96.9201 80.1999 94.3201 76.6799 91.6801C73.1599 89.0401 69.7199 86.6801 66.3599 84.6001Z"
+                    fill="currentColor"
+                    class="stroke"
+                    style="--delay: 0.25s"
+                  ></path>
+                </g>
+                <rect x="9.64014" y="0.120117" width="88" fill="currentColor" height="7"></rect>
+                <rect x="2.64014" y="16.1201" width="102" fill="currentColor" height="9"></rect>
+                <rect x="13.6401" y="58.1201" width="79" fill="currentColor" height="6"></rect>
+                <rect x="0.640137" y="74.1201" width="106" fill="currentColor" height="6"></rect></svg
+            ></span>
+          </button>
+        </div>
+      </div>
+      <div class="rail-title"><h1>Kumo</h1></div>
+      <aside class="sidebar" aria-label="Site">
+        <div class="sidebar-head"></div>
+        <div class="sidebar-scroll">
+          <button class="sidebar-search" type="button" data-search>
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+              <path
+                d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"
+              ></path></svg
+            ><span>Search...</span>
+          </button>
+          <ul class="nav">
+            <li><a href="https://kumo-ui.com/" aria-current="page">Home</a></li>
+            <li><a href="https://kumo-ui.com/installation">Installation</a></li>
+            <li><a href="https://kumo-ui.com/components-vs-blocks">Components vs Blocks</a></li>
+            <li><a href="https://kumo-ui.com/contributing">Contributing</a></li>
+            <li><a href="https://kumo-ui.com/colors">Colors</a></li>
+            <li><a href="https://kumo-ui.com/accessibility">Accessibility</a></li>
+            <li><a href="https://kumo-ui.com/figma">Figma Resources</a></li>
+            <li><a href="https://kumo-ui.com/cli">CLI</a></li>
+            <li><a href="https://kumo-ui.com/skill">Design skill</a></li>
+            <li><a href="https://kumo-ui.com/registry">Registry</a></li>
+            <li><a href="https://kumo-ui.com/streaming">Streaming UI</a></li>
+            <li><a href="https://kumo-ui.com/changelog">Changelog</a></li>
+          </ul>
+          <hr />
+          <div class="nav-section">
+            <button type="button" aria-expanded="true">
+              <span>Components</span
+              ><svg width="12" height="12" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path>
+              </svg>
+            </button>
+            <ul class="nav">
+              <li><a href="https://kumo-ui.com/components/autocomplete">Autocomplete</a></li>
+              <li><a href="https://kumo-ui.com/components/badge">Badge</a></li>
+              <li><a href="https://kumo-ui.com/components/banner">Banner</a></li>
+              <li><a href="https://kumo-ui.com/components/breadcrumbs">Breadcrumbs</a></li>
+              <li><a href="https://kumo-ui.com/components/button">Button</a></li>
+              <li><a href="https://kumo-ui.com/components/button-group">Button Group</a></li>
+              <li><a href="https://kumo-ui.com/components/checkbox">Checkbox</a></li>
+              <li><a href="https://kumo-ui.com/components/clipboard-text">Clipboard Text</a></li>
+              <li><a href="https://kumo-ui.com/components/cloudflare-logo">Cloudflare Logo</a></li>
+              <li><a href="https://kumo-ui.com/components/code-highlighted">CodeHighlighted</a></li>
+              <li><a href="https://kumo-ui.com/components/collapsible">Collapsible</a></li>
+              <li><a href="https://kumo-ui.com/components/combobox">Combobox</a></li>
+              <li><a href="https://kumo-ui.com/components/command-palette">Command Palette</a></li>
+              <li><a href="https://kumo-ui.com/components/date-picker">Date Picker</a></li>
+              <li><a href="https://kumo-ui.com/components/dialog">Dialog</a></li>
+              <li><a href="https://kumo-ui.com/components/dropdown">Dropdown</a></li>
+              <li><a href="https://kumo-ui.com/components/empty">Empty</a></li>
+              <li><a href="https://kumo-ui.com/components/field">Field</a></li>
+              <li><a href="https://kumo-ui.com/components/flow">Flow</a></li>
+              <li><a href="https://kumo-ui.com/components/grid">Grid</a></li>
+              <li><a href="https://kumo-ui.com/components/inline-copy-text">Inline Copy Text</a></li>
+              <li><a href="https://kumo-ui.com/components/input">Input</a></li>
+              <li><a href="https://kumo-ui.com/components/input-area">InputArea</a></li>
+              <li><a href="https://kumo-ui.com/components/input-group">InputGroup</a></li>
+              <li><a href="https://kumo-ui.com/components/label">Label</a></li>
+              <li><a href="https://kumo-ui.com/components/layer-card">Layer Card</a></li>
+              <li><a href="https://kumo-ui.com/components/layer-dialog">Layer Dialog</a></li>
+              <li><a href="https://kumo-ui.com/components/link">Link</a></li>
+              <li><a href="https://kumo-ui.com/components/loader">Loader</a></li>
+              <li><a href="https://kumo-ui.com/components/meter">Meter</a></li>
+              <li><a href="https://kumo-ui.com/components/pagination">Pagination</a></li>
+              <li><a href="https://kumo-ui.com/components/popover">Popover</a></li>
+              <li><a href="https://kumo-ui.com/components/radio">Radio</a></li>
+              <li><a href="https://kumo-ui.com/components/select">Select</a></li>
+              <li><a href="https://kumo-ui.com/components/sensitive-input">Sensitive Input</a></li>
+              <li><a href="https://kumo-ui.com/components/sidebar">Sidebar</a></li>
+              <li><a href="https://kumo-ui.com/components/skeleton-line">Skeleton Line</a></li>
+              <li><a href="https://kumo-ui.com/components/slider">Slider</a></li>
+              <li><a href="https://kumo-ui.com/components/switch">Switch</a></li>
+              <li><a href="https://kumo-ui.com/components/table">Table</a></li>
+              <li><a href="https://kumo-ui.com/components/table-of-contents">Table of Contents</a></li>
+              <li><a href="https://kumo-ui.com/components/tag-input">Tag Input</a></li>
+              <li><a href="https://kumo-ui.com/components/tabs">Tabs</a></li>
+              <li><a href="https://kumo-ui.com/components/text">Text</a></li>
+              <li><a href="https://kumo-ui.com/components/toolbar">Toolbar</a></li>
+              <li><a href="https://kumo-ui.com/components/toast">Toast</a></li>
+              <li><a href="https://kumo-ui.com/components/tooltip">Tooltip</a></li>
+            </ul>
+          </div>
+          <div class="nav-section">
+            <button type="button" aria-expanded="true">
+              <span>Charts</span
+              ><svg width="12" height="12" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path>
+              </svg>
+            </button>
+            <ul class="nav">
+              <li><a href="https://kumo-ui.com/charts">Charts</a></li>
+              <li><a href="https://kumo-ui.com/charts/colors">Colors</a></li>
+              <li><a href="https://kumo-ui.com/charts/timeseries">Timeseries</a></li>
+              <li><a href="https://kumo-ui.com/charts/maps">Maps</a></li>
+              <li><a href="https://kumo-ui.com/charts/sankey">Sankey</a></li>
+              <li><a href="https://kumo-ui.com/charts/custom">Custom Chart</a></li>
+            </ul>
+          </div>
+          <div class="nav-section">
+            <button type="button" aria-expanded="true">
+              <span>Blocks</span
+              ><svg width="12" height="12" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path>
+              </svg>
+            </button>
+            <ul class="nav">
+              <li><a href="https://kumo-ui.com/blocks/page-header">Page Header</a></li>
+              <li><a href="https://kumo-ui.com/blocks/resource-list">Resource List</a></li>
+              <li><a href="https://kumo-ui.com/blocks/delete-resource">Delete Resource</a></li>
+              <li><a href="https://kumo-ui.com/blocks/artifacts">Artifacts</a></li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+      <div id="main-content" class="page">
+        <header class="topbar">
+          <div class="topbar-main">
+            <a href="https://github.com/cloudflare/kumo" target="_blank" rel="noopener noreferrer">@cloudflare/kumo<span class="version">v2.22.0</span></a>
+          </div>
+          <div class="topbar-end">
+            <button type="button" aria-label="Select theme, current theme is system" data-component="icon-button" popovertarget="theme-menu">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                <path
+                  d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24h72v16H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V200h72a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40ZM48,56H208a8,8,0,0,1,8,8v80H40V64A8,8,0,0,1,48,56ZM208,184H48a8,8,0,0,1-8-8V160H216v16A8,8,0,0,1,208,184Z"
+                ></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+        <main>
+          <div class="cells-frame">
+            <ul class="cells">
+              <li>
+                <a href="https://kumo-ui.com/components/button">Button</a>
+                <div class="cell">
+                  <div class="stack">
+                    <button type="button" data-component="button" data-variant="secondary">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                        <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg
+                      >Create Worker</button
+                    ><button type="button" data-component="button" data-variant="primary">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                        <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg
+                      >Create Worker</button
+                    ><button disabled type="button" aria-busy="true" data-component="button" data-variant="secondary">
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg"
+                        stroke="currentColor"
+                        role="status"
+                        aria-label="Loading"
+                      >
+                        <circle cx="12" cy="12" r="9.5" fill="none" stroke-width="2" stroke-linecap="round">
+                          <animateTransform
+                            attributeName="transform"
+                            type="rotate"
+                            from="0 12 12"
+                            to="360 12 12"
+                            dur="2s"
+                            repeatCount="indefinite"
+                          ></animateTransform>
+                          <animate
+                            attributeName="stroke-dasharray"
+                            values="0 150;42 150;42 150"
+                            keyTimes="0;0.5;1"
+                            dur="1.5s"
+                            repeatCount="indefinite"
+                          ></animate>
+                          <animate attributeName="stroke-dashoffset" values="0;-16;-59" keyTimes="0;0.5;1" dur="1.5s" repeatCount="indefinite"></animate>
+                        </circle>
+                        <circle cx="12" cy="12" r="9.5" fill="none" opacity="0.1" stroke-width="2" stroke-linecap="round"></circle></svg
+                      >Create Worker
+                    </button>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/button-group">Button Group</a>
+                <div class="cell">
+                  <div role="group" data-component="button-group" aria-label="Save">
+                    <button type="button" data-component="button" data-variant="primary">Deploy</button
+                    ><button type="button" aria-label="More options" data-component="icon-button" data-variant="primary">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                        <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/input">Input</a>
+                <div class="cell">
+                  <div class="stack">
+                    <input placeholder="Type something..." data-component="input" aria-label="Text" /><input
+                      value="Invalid!"
+                      data-component="input"
+                      aria-invalid="true"
+                      aria-label="Invalid text"
+                    />
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/tag-input">Tag Input</a>
+                <div class="cell">
+                  <div data-component="tag-input" style="width: 280px">
+                    <span data-slot="tag"
+                      ><span>frontend</span
+                      ><button type="button" aria-label="Remove frontend" data-component="icon-button" data-size="xs">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                          <path
+                            d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"
+                          ></path>
+                        </svg></button></span
+                    ><span data-slot="tag"
+                      ><span>priority</span
+                      ><button type="button" aria-label="Remove priority" data-component="icon-button" data-size="xs">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                          <path
+                            d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"
+                          ></path>
+                        </svg></button></span
+                    ><input aria-label="Add tag" autocomplete="off" placeholder="Add a label" value />
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/select">Select</a>
+                <div class="cell">
+                  <div class="stack-2">
+                    <button
+                      type="button"
+                      role="combobox"
+                      aria-label="Select version"
+                      data-component="select"
+                      data-placeholder
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                      style="width: 200px"
+                      id="version"
+                      popovertarget="version-list"
+                    >
+                      <span data-slot="select-value">Select version</span><span aria-hidden="true" data-slot="select-chevron"></span>
+                    </button>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/toolbar">Toolbar</a>
+                <div class="cell">
+                  <div role="toolbar" data-component="toolbar" aria-label="DNS records">
+                    <input aria-label="Search DNS records" placeholder="Search..." data-component="input" /><button
+                      type="button"
+                      aria-label="Search"
+                      data-component="icon-button"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                        <path
+                          d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"
+                        ></path>
+                      </svg></button
+                    ><button type="button" aria-label="Add" data-component="icon-button">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                        <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/autocomplete">Autocomplete</a>
+                <div class="cell">
+                  <input
+                    autocomplete="off"
+                    role="combobox"
+                    placeholder="Search fruits…"
+                    value
+                    data-component="input"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-autocomplete="list"
+                    aria-label="Fruits"
+                    style="width: 100%"
+                    id="fruit"
+                    aria-controls="fruit-list"
+                  />
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/combobox">Combobox</a>
+                <div class="cell">
+                  <div data-component="combobox">
+                    <input
+                      autocomplete="off"
+                      role="combobox"
+                      placeholder="Select an issue..."
+                      value
+                      data-component="input"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                      aria-autocomplete="list"
+                      aria-label="Issue"
+                      id="issue"
+                      aria-controls="issue-list"
+                    /><button type="button" data-slot="clear" aria-label="Clear selection" tabindex="-1" hidden>
+                      <svg aria-hidden="true" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+                        <path
+                          d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"
+                        ></path>
+                      </svg></button
+                    ><button type="button" aria-label="Show options" data-slot="trigger" tabindex="-1">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                        <path
+                          d="M181.66,170.34a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-48-48a8,8,0,0,1,11.32-11.32L128,212.69l42.34-42.35A8,8,0,0,1,181.66,170.34Zm-96-84.68L128,43.31l42.34,42.35a8,8,0,0,0,11.32-11.32l-48-48a8,8,0,0,0-11.32,0l-48,48A8,8,0,0,0,85.66,85.66Z"
+                        ></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/switch">Switch</a>
+                <div class="cell">
+                  <label data-component="switch"
+                    ><input type="checkbox" role="switch" checked aria-label="Switch" /><span data-slot="switch-control"
+                      ><span data-slot="switch-thumb"></span></span
+                  ></label>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/dialog">Dialog</a>
+                <div class="cell"><button type="button" data-component="button" data-variant="secondary" data-dialog="delete-dialog">Delete</button></div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/tooltip">Tooltip</a>
+                <div class="cell">
+                  <div class="inline">
+                    <button type="button" aria-label="Add" data-component="icon-button" data-variant="secondary" data-tooltip="tip-add">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                        <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path>
+                      </svg></button
+                    ><button type="button" aria-label="Change language" data-component="icon-button" data-variant="secondary" data-tooltip="tip-language">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                        <path
+                          d="M247.15,212.42l-56-112a8,8,0,0,0-14.31,0l-21.71,43.43A88,88,0,0,1,108,126.93,103.65,103.65,0,0,0,135.69,64H160a8,8,0,0,0,0-16H104V32a8,8,0,0,0-16,0V48H32a8,8,0,0,0,0,16h87.63A87.76,87.76,0,0,1,96,116.35a87.74,87.74,0,0,1-19-31,8,8,0,1,0-15.08,5.34A103.63,103.63,0,0,0,84,127a87.55,87.55,0,0,1-52,17,8,8,0,0,0,0,16,103.46,103.46,0,0,0,64-22.08,104.18,104.18,0,0,0,51.44,21.31l-26.6,53.19a8,8,0,0,0,14.31,7.16L148.94,192h70.11l13.79,27.58A8,8,0,0,0,240,224a8,8,0,0,0,7.15-11.58ZM156.94,176,184,121.89,211.05,176Z"
+                        ></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/dropdown">Dropdown</a>
+                <div class="cell">
+                  <button type="button" data-component="button" data-variant="secondary" popovertarget="add-menu" aria-haspopup="menu" aria-expanded="false">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                      <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg
+                    >Add
+                  </button>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/collapsible">Collapsible</a>
+                <div class="cell">
+                  <details data-component="collapsible">
+                    <summary>What is Kumo?</summary>
+                    <div data-slot="content"><p>Kumo is Cloudflare's component library.</p></div>
+                  </details>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/checkbox">Checkbox</a>
+                <div class="cell">
+                  <label data-component="checkbox"
+                    ><input type="checkbox" checked /><span data-slot="checkbox-control"><span data-slot="checkbox-indicator"></span></span
+                    ><span>Max bandwidth</span></label
+                  >
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/layer-card">LayerCard</a>
+                <div class="cell">
+                  <div data-component="layer-card" style="width: 200px">
+                    <div data-slot="secondary">Next Steps</div>
+                    <div data-slot="primary">Hello</div>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/layer-dialog">LayerDialog</a>
+                <div class="cell"><button type="button" data-component="button" data-variant="secondary" data-dialog="layer-dialog">Open dialog</button></div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/loader">Loader</a>
+                <div class="cell">
+                  <svg viewBox="0 0 24 24" stroke="currentColor" role="status" aria-label="Loading" data-component="loader">
+                    <circle cx="12" cy="12" r="9.5" fill="none" stroke-width="2" stroke-linecap="round">
+                      <animateTransform
+                        attributeName="transform"
+                        type="rotate"
+                        from="0 12 12"
+                        to="360 12 12"
+                        dur="2s"
+                        repeatCount="indefinite"
+                      ></animateTransform>
+                      <animate attributeName="stroke-dasharray" values="0 150;42 150;42 150" keyTimes="0;0.5;1" dur="1.5s" repeatCount="indefinite"></animate>
+                      <animate attributeName="stroke-dashoffset" values="0;-16;-59" keyTimes="0;0.5;1" dur="1.5s" repeatCount="indefinite"></animate>
+                    </circle>
+                    <circle cx="12" cy="12" r="9.5" fill="none" opacity="0.1" stroke-width="2" stroke-linecap="round"></circle>
+                  </svg>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/skeleton-line">SkeletonLine</a>
+                <div class="cell">
+                  <div class="column" style="width: 100%; max-width: 200px; margin-right: auto">
+                    <div data-component="skeleton" style="--skeleton-width: 78%; --shimmer-duration: 1.65s; --shimmer-delay: 0.16s"></div>
+                    <div data-component="skeleton" style="--skeleton-width: 100%; --shimmer-duration: 1.33s; --shimmer-delay: 0.13s"></div>
+                    <div data-component="skeleton" style="--skeleton-width: 58%; --shimmer-duration: 1.57s; --shimmer-delay: 0.48s"></div>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/code-highlighted">CodeHighlighted</a>
+                <div class="cell">
+                  <div data-component="code">
+                    <pre
+                      tabindex="0"
+                    ><code><span data-token="keyword">const</span><span data-token="function"> sum</span><span data-token="keyword"> =</span> (<span data-token="parameter">a</span><span data-token="keyword">:</span><span data-token="constant"> number</span>, <span data-token="parameter">b</span><span data-token="keyword">:</span><span data-token="constant"> number</span>) <span data-token="keyword">=&gt;</span> {
+<span data-token="keyword">  return</span> a <span data-token="keyword">+</span> b;
+};</code></pre>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/banner">Banner</a>
+                <div class="cell">
+                  <div class="column">
+                    <div data-component="banner">
+                      <div data-slot="content"><p data-slot="description">This is a default banner.</p></div>
+                    </div>
+                    <div data-component="banner" data-variant="warning">
+                      <svg fill="currentColor" viewBox="0 0 256 256" data-slot="icon" aria-hidden="true">
+                        <path
+                          d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z"
+                        ></path>
+                      </svg>
+                      <div data-slot="content"><p data-slot="title">This is an alert banner.</p></div>
+                    </div>
+                    <div data-component="banner" data-variant="danger">
+                      <svg fill="currentColor" viewBox="0 0 256 256" data-slot="icon" aria-hidden="true">
+                        <path
+                          d="M227.31,80.23,175.77,28.69A16.13,16.13,0,0,0,164.45,24H91.55a16.13,16.13,0,0,0-11.32,4.69L28.69,80.23A16.13,16.13,0,0,0,24,91.55v72.9a16.13,16.13,0,0,0,4.69,11.32l51.54,51.54A16.13,16.13,0,0,0,91.55,232h72.9a16.13,16.13,0,0,0,11.32-4.69l51.54-51.54A16.13,16.13,0,0,0,232,164.45V91.55A16.13,16.13,0,0,0,227.31,80.23ZM120,80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm8,104a12,12,0,1,1,12-12A12,12,0,0,1,128,184Z"
+                        ></path>
+                      </svg>
+                      <div data-slot="content"><p data-slot="title">This is an error banner.</p></div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/tabs">Tabs</a>
+                <div class="cell">
+                  <div data-component="tabs">
+                    <div role="tablist" data-slot="list" aria-label="Pages">
+                      <button type="button" role="tab" aria-selected="true" data-slot="tab">Home</button
+                      ><button type="button" role="tab" aria-selected="false" data-slot="tab">About</button
+                      ><button type="button" role="tab" aria-selected="false" data-slot="tab">Contact</button>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/badge">Badge</a>
+                <div class="cell">
+                  <div class="column">
+                    <span data-component="tag" data-variant="blue">Blue</span><span data-component="tag" data-variant="green">Green</span
+                    ><span data-component="tag" data-variant="orange">Orange</span><span data-component="tag" data-variant="gray">Neutral</span
+                    ><span data-component="tag" data-variant="red">Red</span>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/cloudflare-logo">CloudflareLogo</a>
+                <div class="cell">
+                  <svg viewBox="0 0 425.6 143.63" fill="none" role="img" aria-label="Cloudflare logo" class="logo">
+                    <path
+                      d="M360.8,90.69l1-3.6c1.24-4.28.78-8.24-1.3-11.15a11.32,11.32,0,0,0-9-4.43l-73.35-.94a1.49,1.49,0,0,1-1.16-.61,1.51,1.51,0,0,1-.15-1.33,2,2,0,0,1,1.7-1.3l74-.94c8.78-.4,18.29-7.53,21.62-16.22l4.22-11a2.51,2.51,0,0,0,.16-.94,2.35,2.35,0,0,0-.05-.52,48.21,48.21,0,0,0-92.7-5,21.69,21.69,0,0,0-34.58,15.15,22,22,0,0,0,.56,7.59,30.83,30.83,0,0,0-29.93,30.82,31.22,31.22,0,0,0,.32,4.46A1.44,1.44,0,0,0,223.68,92H359.13A1.79,1.79,0,0,0,360.8,90.69Z"
+                      fill="#FF5E1F"
+                    ></path>
+                    <path
+                      d="M385.24,40c-.68,0-1.36,0-2,0a1.55,1.55,0,0,0-.31.07,1.14,1.14,0,0,0-.74.78l-2.89,10c-1.24,4.28-.77,8.24,1.31,11.14a11.3,11.3,0,0,0,9,4.44l15.63.94a1.44,1.44,0,0,1,1.12.6,1.5,1.5,0,0,1,.16,1.34,2,2,0,0,1-1.7,1.3l-16.24.94c-8.82.4-18.33,7.52-21.66,16.21l-1.17,3.07a.87.87,0,0,0,.77,1.18h55.94a1.49,1.49,0,0,0,1.45-1.07A40.15,40.15,0,0,0,385.24,40Z"
+                      fill="#FF9911"
+                    ></path>
+                    <path d="M47.34 108.53 L56.88 108.53 L56.88 134.59 L73.54 134.59 L73.54 142.94 L47.34 142.94 L47.34 108.53" fill="currentColor"></path>
+                    <path
+                      d="M83.42,125.84v-.10c0-9.88,8-17.9,18.58-17.9s18.48,7.92,18.48,17.8v.1c0,9.88-8,17.89-18.58,17.89s-18.48-7.91-18.48-17.79m27.33,0v-.1c0-5-3.59-9.29-8.85-9.29s-8.7,4.23-8.7,9.19v.1c0,5,3.59,9.29,8.8,9.29s8.75-4.23,8.75-9.19"
+                      fill="currentColor"
+                    ></path>
+                    <path
+                      d="M132.15,127.85V108.53h9.69v19.13c0,5,2.51,7.32,6.34,7.32s6.34-2.26,6.34-7.08V108.53h9.69v19.08c0,11.11-6.34,16-16.13,16s-15.93-5-15.93-15.73"
+                      fill="currentColor"
+                    ></path>
+                    <path
+                      d="M178.8,108.53h13.27c12.29,0,19.42,7.08,19.42,17v.1c0,9.93-7.22,17.3-19.61,17.3H178.8Zm13.42,26c5.71,0,9.49-3.15,9.49-8.7v-.1c0-5.51-3.78-8.7-9.49-8.7h-3.88v17.5Z"
+                      fill="currentColor"
+                    ></path>
+                    <path
+                      d="M225.35 108.53 L252.88 108.53 L252.88 116.89 L234.89 116.89 L234.89 122.74 L251.16 122.74 L251.16 130.65 L234.89 130.65 L234.89 142.94 L225.35 142.94 L225.35 108.53"
+                      fill="currentColor"
+                    ></path>
+                    <path
+                      d="M266.15 108.53 L275.69 108.53 L275.69 134.59 L292.35 134.59 L292.35 142.94 L266.15 142.94 L266.15 108.53"
+                      fill="currentColor"
+                    ></path>
+                    <path
+                      d="M317.27,108.29h9.19l14.65,34.65H330.89l-2.51-6.14H315.11l-2.46,6.14h-10Zm8.36,21.09-3.84-9.79-3.88,9.79Z"
+                      fill="currentColor"
+                    ></path>
+                    <path
+                      d="M353.4,108.53h16.27c5.26,0,8.89,1.38,11.21,3.74a10.69,10.69,0,0,1,3,8v.1A10.89,10.89,0,0,1,376.85,131l8.21,12H374l-6.93-10.42h-4.18v10.42H353.4Zm15.83,16.52c3.24,0,5.11-1.57,5.11-4.08v-.1c0-2.7-2-4.08-5.16-4.08h-6.25v8.26Z"
+                      fill="currentColor"
+                    ></path>
+                    <path
+                      d="M397.68 108.53 L425.36 108.53 L425.36 116.64 L407.12 116.64 L407.12 121.85 L423.64 121.85 L423.64 129.38 L407.12 129.38 L407.12 134.83 L425.61 134.83 L425.61 142.94 L397.68 142.94 L397.68 108.53"
+                      fill="currentColor"
+                    ></path>
+                    <path
+                      d="M26.46,129.87A8.44,8.44,0,0,1,18.58,135c-5.21,0-8.8-4.33-8.8-9.29v-.1c0-5,3.49-9.19,8.7-9.19a8.63,8.63,0,0,1,8.18,5.7H36.72c-1.61-8.19-8.81-14.31-18.14-14.31C8,107.84,0,115.86,0,125.74v.09c0,9.89,7.86,17.8,18.48,17.8,9.08,0,16.18-5.88,18.05-13.76Z"
+                      fill="currentColor"
+                    ></path>
+                  </svg>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/toast">Toast</a>
+                <div class="cell"><button type="button" data-component="button" data-variant="secondary" id="toast-open">Give me a toast</button></div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/pagination">Pagination</a>
+                <div class="cell">
+                  <nav data-component="pagination" aria-label="Pagination">
+                    <button disabled type="button" aria-label="First page" data-component="icon-button" data-variant="secondary">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                        <path
+                          d="M205.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L131.31,128ZM51.31,128l74.35-74.34a8,8,0,0,0-11.32-11.32l-80,80a8,8,0,0,0,0,11.32l80,80a8,8,0,0,0,11.32-11.32Z"
+                        ></path>
+                      </svg></button
+                    ><button disabled type="button" aria-label="Previous page" data-component="icon-button" data-variant="secondary">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                        <path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"></path>
+                      </svg></button
+                    ><input aria-label="Page number" autocomplete="off" value="1" /><button
+                      type="button"
+                      aria-label="Next page"
+                      data-component="icon-button"
+                      data-variant="secondary"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                        <path
+                          d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"
+                        ></path>
+                      </svg></button
+                    ><button type="button" aria-label="Last page" data-component="icon-button" data-variant="secondary">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                        <path
+                          d="M141.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L124.69,128,50.34,53.66A8,8,0,0,1,61.66,42.34l80,80A8,8,0,0,1,141.66,133.66Zm80-11.32-80-80a8,8,0,0,0-11.32,11.32L204.69,128l-74.35,74.34a8,8,0,0,0,11.32,11.32l80-80A8,8,0,0,0,221.66,122.34Z"
+                        ></path>
+                      </svg>
+                    </button>
+                  </nav>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/input-area">InputArea</a>
+                <div class="cell"><textarea placeholder="Enter your name" data-component="textarea" aria-label="Name"></textarea></div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/input-group">InputGroup</a>
+                <div class="cell">
+                  <div style="width: 100%; max-width: 288px">
+                    <label data-component="input-group"
+                      ><input maxlength="20" value="kumo" aria-label="Subdomain" /><span data-slot="suffix"><span>.workers.dev</span></span
+                      ><span data-slot="addon" data-align="end"
+                        ><svg width="18" height="18" fill="currentColor" viewBox="0 0 256 256" class="status-success" aria-hidden="true">
+                          <path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"></path>
+                          <path
+                            d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"
+                          ></path></svg></span
+                    ></label>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/meter">Meter</a>
+                <div class="cell">
+                  <div
+                    role="meter"
+                    data-component="meter"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="75"
+                    aria-labelledby="meter-label"
+                    style="--value: 75"
+                  >
+                    <div data-slot="header"><span data-slot="label" id="meter-label">My meter</span><span data-slot="value">100 / 5,000</span></div>
+                    <div data-slot="track"><div data-slot="fill"></div></div>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/slider">Slider</a>
+                <div class="cell">
+                  <div role="group" data-component="slider" aria-label="Range">
+                    <div data-slot="track">
+                      <div data-slot="control">
+                        <div data-slot="range" style="left: 27.1505%; width: 45.6989%"></div>
+                        <div
+                          data-slot="thumb"
+                          role="slider"
+                          tabindex="0"
+                          aria-label="Minimum"
+                          aria-valuemin="0"
+                          aria-valuemax="100"
+                          aria-valuenow="25"
+                          style="left: 27.1505376344086%"
+                        >
+                          <output aria-live="off" aria-hidden="true">25</output>
+                        </div>
+                        <div
+                          data-slot="thumb"
+                          role="slider"
+                          tabindex="0"
+                          aria-label="Maximum"
+                          aria-valuemin="0"
+                          aria-valuemax="100"
+                          aria-valuenow="75"
+                          style="left: 72.84946236559139%"
+                        >
+                          <output aria-live="off" aria-hidden="true">75</output>
+                        </div>
+                      </div>
+                    </div>
+                    <div aria-hidden="true" data-slot="scale"><span>0</span><span>100</span></div>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/date-picker">DatePicker</a>
+                <div class="cell">
+                  <div style="padding: 16px; background-color: var(--kumo-base); scale: 0.85">
+                    <div data-component="date-picker">
+                      <nav aria-label="Month">
+                        <button type="button" aria-label="Go to the Previous Month" data-component="icon-button">
+                          <svg width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                            <path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"></path>
+                          </svg></button
+                        ><button type="button" aria-label="Go to the Next Month" data-component="icon-button">
+                          <svg width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                            <path
+                              d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"
+                            ></path>
+                          </svg>
+                        </button>
+                      </nav>
+                      <div data-slot="caption" aria-live="polite">December 2026</div>
+                      <table role="grid" aria-label="December 2026">
+                        <thead aria-hidden="true">
+                          <tr>
+                            <th aria-label="Sunday" scope="col">Su</th>
+                            <th aria-label="Monday" scope="col">Mo</th>
+                            <th aria-label="Tuesday" scope="col">Tu</th>
+                            <th aria-label="Wednesday" scope="col">We</th>
+                            <th aria-label="Thursday" scope="col">Th</th>
+                            <th aria-label="Friday" scope="col">Fr</th>
+                            <th aria-label="Saturday" scope="col">Sa</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td data-day="2026-11-29" data-outside><button type="button" aria-label="Sunday, November 29th, 2026" tabindex="-1">29</button></td>
+                            <td data-day="2026-11-30" data-outside><button type="button" aria-label="Monday, November 30th, 2026" tabindex="-1">30</button></td>
+                            <td data-day="2026-12-01"><button type="button" aria-label="Tuesday, December 1st, 2026" tabindex="-1">1</button></td>
+                            <td data-day="2026-12-02"><button type="button" aria-label="Wednesday, December 2nd, 2026" tabindex="-1">2</button></td>
+                            <td data-day="2026-12-03"><button type="button" aria-label="Thursday, December 3rd, 2026" tabindex="-1">3</button></td>
+                            <td data-day="2026-12-04"><button type="button" aria-label="Friday, December 4th, 2026" tabindex="-1">4</button></td>
+                            <td data-day="2026-12-05"><button type="button" aria-label="Saturday, December 5th, 2026" tabindex="-1">5</button></td>
+                          </tr>
+                          <tr>
+                            <td data-day="2026-12-06"><button type="button" aria-label="Sunday, December 6th, 2026" tabindex="-1">6</button></td>
+                            <td data-day="2026-12-07"><button type="button" aria-label="Monday, December 7th, 2026" tabindex="-1">7</button></td>
+                            <td data-day="2026-12-08"><button type="button" aria-label="Tuesday, December 8th, 2026" tabindex="-1">8</button></td>
+                            <td data-day="2026-12-09"><button type="button" aria-label="Wednesday, December 9th, 2026" tabindex="-1">9</button></td>
+                            <td data-day="2026-12-10"><button type="button" aria-label="Thursday, December 10th, 2026" tabindex="-1">10</button></td>
+                            <td data-day="2026-12-11"><button type="button" aria-label="Friday, December 11th, 2026" tabindex="-1">11</button></td>
+                            <td data-day="2026-12-12"><button type="button" aria-label="Saturday, December 12th, 2026" tabindex="-1">12</button></td>
+                          </tr>
+                          <tr>
+                            <td data-day="2026-12-13"><button type="button" aria-label="Sunday, December 13th, 2026" tabindex="-1">13</button></td>
+                            <td data-day="2026-12-14"><button type="button" aria-label="Monday, December 14th, 2026" tabindex="-1">14</button></td>
+                            <td data-day="2026-12-15"><button type="button" aria-label="Tuesday, December 15th, 2026" tabindex="-1">15</button></td>
+                            <td data-day="2026-12-16"><button type="button" aria-label="Wednesday, December 16th, 2026" tabindex="-1">16</button></td>
+                            <td data-day="2026-12-17"><button type="button" aria-label="Thursday, December 17th, 2026" tabindex="-1">17</button></td>
+                            <td data-day="2026-12-18"><button type="button" aria-label="Friday, December 18th, 2026" tabindex="-1">18</button></td>
+                            <td data-day="2026-12-19"><button type="button" aria-label="Saturday, December 19th, 2026" tabindex="-1">19</button></td>
+                          </tr>
+                          <tr>
+                            <td data-day="2026-12-20"><button type="button" aria-label="Sunday, December 20th, 2026" tabindex="-1">20</button></td>
+                            <td data-day="2026-12-21"><button type="button" aria-label="Monday, December 21st, 2026" tabindex="-1">21</button></td>
+                            <td data-day="2026-12-22"><button type="button" aria-label="Tuesday, December 22nd, 2026" tabindex="-1">22</button></td>
+                            <td data-day="2026-12-23"><button type="button" aria-label="Wednesday, December 23rd, 2026" tabindex="-1">23</button></td>
+                            <td data-day="2026-12-24"><button type="button" aria-label="Thursday, December 24th, 2026" tabindex="-1">24</button></td>
+                            <td data-day="2026-12-25" data-today>
+                              <button type="button" aria-label="Today, Friday, December 25th, 2026" tabindex="0">25</button>
+                            </td>
+                            <td data-day="2026-12-26"><button type="button" aria-label="Saturday, December 26th, 2026" tabindex="-1">26</button></td>
+                          </tr>
+                          <tr>
+                            <td data-day="2026-12-27"><button type="button" aria-label="Sunday, December 27th, 2026" tabindex="-1">27</button></td>
+                            <td data-day="2026-12-28"><button type="button" aria-label="Monday, December 28th, 2026" tabindex="-1">28</button></td>
+                            <td data-day="2026-12-29"><button type="button" aria-label="Tuesday, December 29th, 2026" tabindex="-1">29</button></td>
+                            <td data-day="2026-12-30"><button type="button" aria-label="Wednesday, December 30th, 2026" tabindex="-1">30</button></td>
+                            <td data-day="2026-12-31"><button type="button" aria-label="Thursday, December 31st, 2026" tabindex="-1">31</button></td>
+                            <td data-day="2027-01-01" data-outside><button type="button" aria-label="Friday, January 1st, 2027" tabindex="-1">1</button></td>
+                            <td data-day="2027-01-02" data-outside><button type="button" aria-label="Saturday, January 2nd, 2027" tabindex="-1">2</button></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/breadcrumbs">Breadcrumbs</a>
+                <div class="cell">
+                  <nav class="trail" aria-label="Breadcrumbs">
+                    <a href="#">Home</a><span aria-hidden="true">/</span><a href="#">Docs</a><span aria-hidden="true">/</span
+                    ><span aria-current="page">Page</span>
+                  </nav>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/clipboard-text">ClipboardText</a>
+                <div class="cell">
+                  <div data-component="clipboard-text">
+                    <span data-slot="text">npx kumo add button</span
+                    ><button type="button" aria-label="Copy to clipboard" data-slot="copy">
+                      <span
+                        ><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                          <path
+                            d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"
+                          ></path></svg></span
+                      ><span
+                        ><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                          <path
+                            d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"
+                          ></path></svg
+                      ></span>
+                    </button>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/command-palette">CommandPalette</a>
+                <div class="cell">
+                  <button type="button" data-component="button" data-variant="secondary" data-dialog="commands">Open Command Palette</button>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/flow">Flow</a>
+                <div class="cell">
+                  <div style="flex-grow: 1; padding: 64px 16px; overflow: hidden; isolation: isolate">
+                    <ul data-component="flow">
+                      <li data-slot="node">Step 1</li>
+                      <li data-slot="node">
+                        <svg data-slot="connector" viewBox="0 0 64 8" aria-hidden="true">
+                          <path d="M0 4H56" stroke="currentColor" stroke-width="2"></path>
+                          <path
+                            transform="translate(56)"
+                            d="M0 1.5Q0 0 1.5 0 3.5 1 5.8 3.2 6.5 4 5.8 4.8 3.5 7 1.5 8 0 8 0 6.5Z"
+                            fill="currentColor"
+                          ></path></svg
+                        >Step 2
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/link">Link</a>
+                <div class="cell">
+                  <div class="column" style="font-size: var(--text-sm); line-height: var(--leading-sm)">
+                    <a href="#" data-component="link">Default link</a><a href="#" data-component="link" data-variant="current">Current color link</a
+                    ><a href="#" data-component="link" data-variant="plain">Plain link</a>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/empty">Empty</a>
+                <div class="cell">
+                  <div class="quiet">
+                    <span data-component="text" data-size="sm" data-weight="medium">No results</span
+                    ><span data-component="text" data-size="xs" data-variant="secondary">Try a different search</span>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/grid">Grid</a>
+                <div class="cell">
+                  <div class="quad">
+                    <div>1</div>
+                    <div>2</div>
+                    <div>3</div>
+                    <div>4</div>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/label">Label</a>
+                <div class="cell">
+                  <div class="column">
+                    <label data-component="label">Default Label</label><label data-component="label">Optional Field<span>(optional)</span></label
+                    ><label data-component="label"
+                      >With Tooltip<button type="button" aria-label="More information" data-component="icon-button" data-size="xs">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="1em"
+                          height="1em"
+                          fill="currentColor"
+                          viewBox="0 0 256 256"
+                          class="size-4"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"
+                          ></path>
+                        </svg></button
+                    ></label>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/popover">Popover</a>
+                <div class="cell">
+                  <button type="button" data-component="button" data-variant="secondary" id="popover-open" popovertarget="popover" aria-expanded="false">
+                    Open Popover
+                  </button>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/radio">Radio</a>
+                <div class="cell">
+                  <fieldset role="radiogroup" data-component="choice-group" aria-labelledby="radio-label">
+                    <div data-slot="label" id="radio-label">Select option</div>
+                    <div data-slot="items">
+                      <label data-component="radio"
+                        ><input type="radio" value="option1" checked name="option" /><span data-slot="radio-control"
+                          ><span data-slot="radio-indicator"></span></span
+                        ><span>Option 1</span></label
+                      ><label data-component="radio"
+                        ><input type="radio" value="option2" name="option" /><span data-slot="radio-control"><span data-slot="radio-indicator"></span></span
+                        ><span>Option 2</span></label
+                      >
+                    </div>
+                  </fieldset>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/sensitive-input">SensitiveInput</a>
+                <div class="cell">
+                  <div>
+                    <div role="button" aria-label="Secret, hidden. Select to show it." data-component="sensitive-input" tabindex="0">
+                      <input readonly autocomplete="off" type="password" value="super-secret-api-key" aria-label="Secret" tabindex="-1" /><span
+                        aria-hidden="true"
+                        data-slot="mask"
+                        ><span><span data-slot="mask-dots">••••••••</span><span data-slot="mask-hint">Click to reveal</span></span></span
+                      ><button type="button" aria-label="Reveal value" data-slot="toggle">
+                        <svg fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                          <path
+                            d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"
+                          ></path></svg
+                        ><svg aria-hidden="true" fill="currentColor" viewBox="0 0 256 256">
+                          <path
+                            d="M53.92,34.62A8,8,0,1,0,42.08,45.38L61.32,66.55C25,88.84,9.38,123.2,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208a127.11,127.11,0,0,0,52.07-10.83l22,24.21a8,8,0,1,0,11.84-10.76Zm47.33,75.84,41.67,45.85a32,32,0,0,1-41.67-45.85ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.16,133.16,0,0,1,25,128c4.69-8.79,19.66-33.39,47.35-49.38l18,19.75a48,48,0,0,0,63.66,70l14.73,16.2A112,112,0,0,1,128,192Zm6-95.43a8,8,0,0,1,3-15.72,48.16,48.16,0,0,1,38.77,42.64,8,8,0,0,1-7.22,8.71,6.39,6.39,0,0,1-.75,0,8,8,0,0,1-8-7.26A32.09,32.09,0,0,0,134,96.57Zm113.28,34.69c-.42.94-10.55,23.37-33.36,43.8a8,8,0,1,1-10.67-11.92A132.77,132.77,0,0,0,231.05,128a133.15,133.15,0,0,0-23.12-30.77C185.67,75.19,158.78,64,128,64a118.37,118.37,0,0,0-19.36,1.57A8,8,0,1,1,106,49.79,134,134,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41A8,8,0,0,1,247.31,131.26Z"
+                          ></path>
+                        </svg></button
+                      ><button type="button" aria-label="Copy to clipboard" data-slot="copy">Copy</button>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/table">Table</a>
+                <div class="cell">
+                  <div data-component="card" style="width: 100%; max-width: 280px">
+                    <table data-component="table" style="font-size: var(--text-sm); line-height: var(--leading-sm)">
+                      <thead data-size="compact">
+                        <tr>
+                          <th scope="col">Name</th>
+                          <th scope="col" style="text-align: center">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Worker 1</td>
+                          <td style="text-align: center">
+                            <span data-component="tag"><span aria-hidden="true" data-component="status-dot" data-variant="success"></span>Active</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Worker 2</td>
+                          <td style="text-align: center">
+                            <span data-component="tag"><span aria-hidden="true" data-component="status-dot"></span>Paused</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Worker 3</td>
+                          <td style="text-align: center">
+                            <span data-component="tag"><span aria-hidden="true" data-component="status-dot" data-variant="success"></span>Active</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/table-of-contents">TableOfContents</a>
+                <div class="cell">
+                  <nav aria-label="Table of contents" data-component="table-of-contents">
+                    <p>On this page</p>
+                    <ul>
+                      <li><a href="#" aria-current="true">Introduction</a></li>
+                      <li><a href="#">Installation</a></li>
+                      <li><a href="#">Usage</a></li>
+                    </ul>
+                  </nav>
+                </div>
+              </li>
+              <li>
+                <a href="https://kumo-ui.com/components/text">Text</a>
+                <div class="cell">
+                  <div class="column" style="gap: 4px">
+                    <p data-component="text" data-size="lg" data-weight="medium">Large Bold Text</p>
+                    <p data-component="text">Regular text content</p>
+                    <p data-component="text" data-size="sm">Small subtle text</p>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </main>
+      </div>
+    </div>
+    <!-- Popups. demo.js places them beside their triggers. -->
+    <div id="theme-menu" popover data-component="menu" role="menu" aria-label="Theme" tabindex="-1">
+      <div data-slot="menu-group-label" aria-hidden="true">Theme</div>
+      <div data-component="menu-item" role="menuitemradio" tabindex="-1" aria-checked="false" data-value="light">
+        <svg aria-hidden="true" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256">
+          <path
+            d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"
+          ></path></svg
+        >Light<span data-slot="menu-item-indicator" aria-hidden="true"></span>
+      </div>
+      <div data-component="menu-item" role="menuitemradio" tabindex="-1" aria-checked="false" data-value="dark">
+        <svg aria-hidden="true" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256">
+          <path
+            d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"
+          ></path></svg
+        >Dark<span data-slot="menu-item-indicator" aria-hidden="true"></span>
+      </div>
+      <div data-component="menu-item" role="menuitemradio" tabindex="-1" aria-checked="false" data-value="system">
+        <svg aria-hidden="true" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256">
+          <path
+            d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24h72v16H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V200h72a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40ZM48,56H208a8,8,0,0,1,8,8v80H40V64A8,8,0,0,1,48,56ZM208,184H48a8,8,0,0,1-8-8V160H216v16A8,8,0,0,1,208,184Z"
+          ></path></svg
+        >System<span data-slot="menu-item-indicator" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div id="add-menu" popover data-component="menu" role="menu" aria-label="Add" tabindex="-1">
+      <div data-component="menu-item" role="menuitem" tabindex="-1">Worker</div>
+      <div data-component="menu-item" role="menuitem" tabindex="-1">Pages</div>
+    </div>
+    <div id="version-list" popover="auto" data-component="menu" data-slot="select-content" tabindex="-1" role="listbox" aria-label="Version">
+      <div data-slot="select-listbox" role="presentation">
+        <div data-component="menu-item" role="option" aria-selected="false">
+          <div data-slot="menu-item-content">All deployed versions</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false">
+          <div data-slot="menu-item-content">Active versions</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false">
+          <div data-slot="menu-item-content">Specific versions</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+    <div id="fruit-list" popover="manual" data-component="menu" data-slot="select-content" data-surface="control">
+      <div data-slot="select-listbox" id="fruit-listbox" role="listbox" aria-label="Fruits">
+        <div data-component="menu-item" role="option" aria-selected="false">
+          <div data-slot="menu-item-content">Apple</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false">
+          <div data-slot="menu-item-content">Banana</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false">
+          <div data-slot="menu-item-content">Cherry</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false">
+          <div data-slot="menu-item-content">Grape</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false">
+          <div data-slot="menu-item-content">Mango</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false">
+          <div data-slot="menu-item-content">Orange</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+    <div id="issue-list" popover="manual" data-component="menu" data-slot="select-content" data-surface="control">
+      <div data-slot="select-listbox" id="issue-listbox" role="listbox" aria-label="Issues">
+        <div data-component="menu-item" role="option" aria-selected="false">
+          <div data-slot="menu-item-content">bug</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false">
+          <div data-slot="menu-item-content">documentation</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false">
+          <div data-slot="menu-item-content">enhancement</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false">
+          <div data-slot="menu-item-content">help wanted</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false">
+          <div data-slot="menu-item-content">good first issue</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+    <div id="popover" popover data-component="popover" role="dialog" aria-labelledby="popover-title" aria-describedby="popover-text" tabindex="-1">
+      <span data-slot="arrow" aria-hidden="true"
+        ><svg aria-hidden="true" width="20" height="10" viewBox="0 0 20 10" fill="none">
+          <path
+            d="M9.66437 2.60207L4.80758 6.97318C4.07308 7.63423 3.11989 8 2.13172 8H0V10H20V8H18.5349C17.5468 8 16.5936 7.63423 15.8591 6.97318L11.0023 2.60207C10.622 2.2598 10.0447 2.25979 9.66437 2.60207Z"
+          ></path>
+          <path
+            d="M8.99542 1.85876C9.75604 1.17425 10.9106 1.17422 11.6713 1.85878L16.5281 6.22989C17.0789 6.72568 17.7938 7.00001 18.5349 7.00001L15.89 7L11.0023 2.60207C10.622 2.2598 10.0447 2.2598 9.66436 2.60207L4.77734 7L2.13171 7.00001C2.87284 7.00001 3.58774 6.72568 4.13861 6.22989L8.99542 1.85876Z"
+          ></path>
+          <path
+            d="M10.3333 3.34539L5.47654 7.71648C4.55842 8.54279 3.36693 9 2.13172 9H0V8H2.13172C3.11989 8 4.07308 7.63423 4.80758 6.97318L9.66437 2.60207C10.0447 2.25979 10.622 2.2598 11.0023 2.60207L15.8591 6.97318C16.5936 7.63423 17.5468 8 18.5349 8H20V9H18.5349C17.2998 9 16.1083 8.54278 15.1901 7.71648L10.3333 3.34539Z"
+          ></path></svg
+      ></span>
+      <h2 id="popover-title" data-slot="title">Popover Title</h2>
+      <p id="popover-text" data-slot="description">This is a popover.</p>
+    </div>
+    <div id="tip-add" popover="manual" data-component="tooltip" role="tooltip" data-keep-open>
+      Add<span data-slot="arrow" aria-hidden="true"
+        ><svg aria-hidden="true" width="20" height="10" viewBox="0 0 20 10" fill="none">
+          <path
+            d="M9.66437 2.60207L4.80758 6.97318C4.07308 7.63423 3.11989 8 2.13172 8H0V10H20V8H18.5349C17.5468 8 16.5936 7.63423 15.8591 6.97318L11.0023 2.60207C10.622 2.2598 10.0447 2.25979 9.66437 2.60207Z"
+          ></path>
+          <path
+            d="M8.99542 1.85876C9.75604 1.17425 10.9106 1.17422 11.6713 1.85878L16.5281 6.22989C17.0789 6.72568 17.7938 7.00001 18.5349 7.00001L15.89 7L11.0023 2.60207C10.622 2.2598 10.0447 2.2598 9.66436 2.60207L4.77734 7L2.13171 7.00001C2.87284 7.00001 3.58774 6.72568 4.13861 6.22989L8.99542 1.85876Z"
+          ></path>
+          <path
+            d="M10.3333 3.34539L5.47654 7.71648C4.55842 8.54279 3.36693 9 2.13172 9H0V8H2.13172C3.11989 8 4.07308 7.63423 4.80758 6.97318L9.66437 2.60207C10.0447 2.25979 10.622 2.2598 11.0023 2.60207L15.8591 6.97318C16.5936 7.63423 17.5468 8 18.5349 8H20V9H18.5349C17.2998 9 16.1083 8.54278 15.1901 7.71648L10.3333 3.34539Z"
+          ></path></svg
+      ></span>
+    </div>
+    <div id="tip-language" popover="manual" data-component="tooltip" role="tooltip">
+      Change language<span data-slot="arrow" aria-hidden="true"
+        ><svg aria-hidden="true" width="20" height="10" viewBox="0 0 20 10" fill="none">
+          <path
+            d="M9.66437 2.60207L4.80758 6.97318C4.07308 7.63423 3.11989 8 2.13172 8H0V10H20V8H18.5349C17.5468 8 16.5936 7.63423 15.8591 6.97318L11.0023 2.60207C10.622 2.2598 10.0447 2.25979 9.66437 2.60207Z"
+          ></path>
+          <path
+            d="M8.99542 1.85876C9.75604 1.17425 10.9106 1.17422 11.6713 1.85878L16.5281 6.22989C17.0789 6.72568 17.7938 7.00001 18.5349 7.00001L15.89 7L11.0023 2.60207C10.622 2.2598 10.0447 2.2598 9.66436 2.60207L4.77734 7L2.13171 7.00001C2.87284 7.00001 3.58774 6.72568 4.13861 6.22989L8.99542 1.85876Z"
+          ></path>
+          <path
+            d="M10.3333 3.34539L5.47654 7.71648C4.55842 8.54279 3.36693 9 2.13172 9H0V8H2.13172C3.11989 8 4.07308 7.63423 4.80758 6.97318L9.66437 2.60207C10.0447 2.25979 10.622 2.2598 11.0023 2.60207L15.8591 6.97318C16.5936 7.63423 17.5468 8 18.5349 8H20V9H18.5349C17.2998 9 16.1083 8.54278 15.1901 7.71648L10.3333 3.34539Z"
+          ></path></svg
+      ></span>
+    </div>
+    <dialog id="delete-dialog" data-component="dialog" aria-labelledby="delete-title" aria-describedby="delete-text">
+      <div data-slot="header">
+        <h2 id="delete-title">Delete Resource?</h2>
+        <button type="button" data-component="icon-button" data-variant="secondary" aria-label="Close" data-close>
+          <svg aria-hidden="true" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256">
+            <path
+              d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"
+            ></path>
+          </svg>
+        </button>
+      </div>
+      <p id="delete-text" data-slot="body">
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+      </p>
+      <div data-slot="footer">
+        <button type="button" data-component="button" data-close>Cancel</button
+        ><button type="button" data-component="button" data-variant="danger" data-close>Delete</button>
+      </div>
+    </dialog>
+    <dialog id="layer-dialog" data-component="dialog" data-variant="layer" aria-labelledby="layer-title" aria-describedby="layer-text">
+      <div data-slot="surface">
+        <div data-slot="header">
+          <div>
+            <h2 id="layer-title" data-slot="title">Keyboard shortcuts</h2>
+            <p id="layer-text" data-slot="description">Search components and jump to a page.</p>
+          </div>
+          <button type="button" data-component="icon-button" data-size="sm" aria-label="Close" data-close>
+            <svg aria-hidden="true" width="15" height="15" fill="currentColor" viewBox="0 0 256 256">
+              <path
+                d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div data-slot="body">
+          <div class="shortcut">
+            <span data-component="text" data-size="sm" data-variant="secondary">Open command palette</span
+            ><span><kbd data-component="kbd">⌘</kbd><kbd data-component="kbd">K</kbd></span>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="commands" data-component="command-palette" aria-label="Type a command or search">
+      <div data-slot="body">
+        <div data-slot="input">
+          <svg aria-hidden="true" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256">
+            <path
+              d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"
+            ></path></svg
+          ><input
+            type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-autocomplete="list"
+            aria-controls="commands-list"
+            aria-label="Type a command or search"
+            placeholder="Type a command or search..."
+            autocomplete="off"
+            spellcheck="false"
+            autofocus
+          />
+        </div>
+        <div data-slot="list" id="commands-list" role="listbox" aria-label="Results">
+          <div data-slot="group" role="group" aria-label="Commands">
+            <div data-slot="group-label" aria-hidden="true">Commands</div>
+            <div role="option">
+              <svg aria-hidden="true" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+                <path
+                  d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"
+                ></path></svg
+              ><span>Create New Project</span>
+            </div>
+            <div role="option">
+              <svg aria-hidden="true" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+                <path
+                  d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"
+                ></path></svg
+              ><span>Open Settings</span>
+            </div>
+            <div role="option">
+              <svg aria-hidden="true" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+                <path
+                  d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"
+                ></path></svg
+              ><span>Search Files</span>
+            </div>
+          </div>
+          <div data-slot="group" role="group" aria-label="Pages">
+            <div data-slot="group-label" aria-hidden="true">Pages</div>
+            <div role="option">
+              <svg aria-hidden="true" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+                <path
+                  d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"
+                ></path></svg
+              ><span>Home</span>
+            </div>
+            <div role="option">
+              <svg aria-hidden="true" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+                <path
+                  d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0v94.37L90.73,98a8,8,0,0,1,10.07-.38l58.81,44.11L218.73,90a8,8,0,1,1,10.54,12l-64,56a8,8,0,0,1-10.07.38L96.39,114.29,40,163.63V200H224A8,8,0,0,1,232,208Z"
+                ></path></svg
+              ><span>Dashboard</span>
+            </div>
+            <div role="option">
+              <svg aria-hidden="true" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+                <path
+                  d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"
+                ></path></svg
+              ><span>Users</span>
+            </div>
+          </div>
+          <div data-slot="empty" role="status" hidden>No results found</div>
+        </div>
+        <div data-slot="footer">
+          <span><kbd>↑↓</kbd><span>Navigate</span></span
+          ><span><kbd>↵</kbd><span>Select</span></span>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="search" data-component="command-palette" aria-label="Search docs">
+      <div data-slot="body">
+        <div data-slot="input">
+          <svg aria-hidden="true" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256">
+            <path
+              d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"
+            ></path></svg
+          ><input
+            type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-autocomplete="list"
+            aria-controls="search-list"
+            aria-label="Search docs"
+            placeholder="Search docs..."
+            autocomplete="off"
+            spellcheck="false"
+            autofocus
+          />
+        </div>
+        <div data-slot="list" id="search-list" role="listbox" aria-label="Results"><div data-slot="empty" role="status" hidden>No results found</div></div>
+        <div data-slot="footer">
+          <span><kbd>↑↓</kbd><span>Navigate</span></span
+          ><span><kbd>↵</kbd><span>Select</span></span>
+        </div>
+      </div>
+    </dialog>
+    <div id="toasts" data-slot="toast-viewport" data-stacked role="region" aria-live="polite" aria-label="Notifications"></div>
+    <template id="toast-template"
+      ><div data-component="toast" data-variant="warning" role="status">
+        <svg data-slot="icon" aria-hidden="true" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" data-toast-icon="true">
+          <path
+            d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z"
+          ></path>
+        </svg>
+        <div data-slot="content">
+          <p data-slot="title">Toast created</p>
+          <p data-slot="description">This is a toast notification.</p>
+        </div>
+        <button type="button" data-component="icon-button" data-size="sm" aria-label="Close" data-close>
+          <svg aria-hidden="true" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256">
+            <path
+              d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"
+            ></path>
+          </svg>
+        </button></div
+    ></template>
+    <template id="tag-template"
+      ><span data-slot="tag"
+        ><span></span
+        ><button type="button" aria-label="Remove" data-component="icon-button" data-size="xs">
+          <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path
+              d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"
+            ></path>
+          </svg></button></span
+    ></template>
+    <script defer src="demo.js"></script>
+  </body>
+</html>

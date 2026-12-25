@@ -1,0 +1,543 @@
+/*
+ * anti-slop-ui app layout, Kumo system
+ *
+ * SPDX-License-Identifier: MIT
+ * Copied from the Kumo site (packages/kumo-docs-astro), commit e300bc4e.
+ * Copyright (c) 2026 Cloudflare, Inc. See LICENSE.
+ * Load systems/kumo/tokens.css and systems/kumo/primitives.css before this file.
+ */
+
+.shell {
+  isolation: isolate;
+}
+
+/* ── Phone header and drawer ──────────────────────────────────────────────── */
+
+.phone-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding-inline: 12px;
+  border-bottom: 1px solid var(--kumo-hairline);
+  background-color: var(--kumo-canvas);
+}
+
+.phone-bar > .wordmark,
+.drawer-head > .wordmark {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 500;
+}
+
+.drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: 288px;
+  border-right: 1px solid var(--kumo-hairline);
+  background-color: var(--kumo-canvas);
+  translate: -100%;
+  visibility: hidden;
+  transition: translate 300ms var(--ease-default), visibility 300ms;
+}
+
+.shell[data-drawer="open"] .drawer {
+  translate: 0;
+  visibility: visible;
+}
+
+.drawer-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding-inline: 12px;
+  border-bottom: 1px solid var(--kumo-hairline);
+}
+
+.drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+}
+
+.shell[data-drawer="open"] .drawer-scrim {
+  display: block;
+}
+
+/* ── Rail and sidebar ─────────────────────────────────────────────────────── */
+
+.rail,
+.sidebar,
+.rail-title,
+.topbar {
+  display: none;
+}
+
+.rail {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 50;
+  width: 48px;
+  border-right: 1px solid var(--kumo-hairline);
+  background-color: var(--kumo-canvas);
+}
+
+.rail-head {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  border-bottom: 1px solid var(--kumo-hairline);
+}
+
+.rail-title {
+  position: fixed;
+  top: 0;
+  left: 48px;
+  z-index: 50;
+  align-items: center;
+  height: 48px;
+  padding-inline: 12px;
+  font-weight: 500;
+  user-select: none;
+  pointer-events: none;
+}
+
+.rail-title h1 {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 48px;
+  z-index: 40;
+  flex-direction: column;
+  width: 256px;
+  border-right: 1px solid var(--kumo-hairline);
+  background-color: var(--kumo-canvas);
+  transition: translate 300ms var(--ease-out);
+}
+
+.shell[data-sidebar="closed"] .sidebar {
+  translate: -100%;
+}
+
+.sidebar-head {
+  flex: none;
+  height: 48px;
+  border-bottom: 1px solid var(--kumo-hairline);
+}
+
+.sidebar-scroll {
+  flex-grow: 1;
+  min-height: 0;
+  padding: 16px 12px;
+  overflow-y: auto;
+  color: var(--kumo-text-subtle);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  overscroll-behavior: contain;
+}
+
+.sidebar-scroll hr {
+  margin-block: 16px;
+  border-bottom: 1px solid var(--kumo-hairline);
+}
+
+.sidebar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  outline: none;
+  background-color: var(--kumo-control);
+  color: var(--kumo-text-subtle);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  box-shadow: 0 0 0 1px var(--kumo-line);
+  transition: all var(--duration-fast) var(--ease-default);
+}
+
+.sidebar-search > svg {
+  flex-shrink: 0;
+}
+
+.sidebar-search:hover {
+  box-shadow: 0 0 0 1px var(--kumo-hairline);
+}
+
+.sidebar-search:focus-visible,
+.nav-section > button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--kumo-brand);
+}
+
+.nav-section {
+  margin-bottom: 16px;
+}
+
+.nav-section > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  outline: none;
+  color: var(--kumo-text-default);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  transition: color var(--duration-fast) var(--ease-default), background-color var(--duration-fast) var(--ease-default);
+  cursor: pointer;
+}
+
+.nav-section > button:hover {
+  background-color: var(--kumo-tint);
+}
+
+.nav-section > button > svg {
+  color: var(--kumo-text-subtle);
+  transition: rotate 200ms var(--ease-default);
+}
+
+.nav-section > button[aria-expanded="false"] > svg {
+  rotate: -90deg;
+}
+
+.nav-section > .nav {
+  max-height: 2000px;
+  margin-top: 4px;
+  overflow: visible hidden;
+  transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-section > button[aria-expanded="false"] + .nav {
+  max-height: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.nav-section > .nav a {
+  padding-left: 16px;
+}
+
+/* The menu icon folds into a hamburger while the pointer is on it. */
+.menu-icon {
+  width: 20px;
+  height: 19.8px;
+  overflow: visible;
+}
+
+.menu-icon > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.menu-icon path {
+  scale: 1 1;
+  translate: 0;
+}
+
+.menu-icon :is(path, rect) {
+  transition: all 800ms var(--ease-default);
+}
+
+.menu-icon path {
+  transition-delay: var(--delay, 0s);
+}
+
+.menu-icon:hover .stem {
+  opacity: 0;
+  scale: 1 0;
+  translate: 0 22px;
+}
+
+.menu-icon:hover .stroke {
+  scale: 1 0.01;
+  translate: 0 var(--shift, 0);
+}
+
+.menu-icon .stroke:nth-of-type(1) { --shift: -33px; }
+.menu-icon .stroke:nth-of-type(3) { --shift: -51px; }
+.menu-icon .stroke:nth-of-type(4) { --shift: -70px; }
+.menu-icon .stroke:nth-of-type(5) { --shift: 25px; }
+.menu-icon .stroke:is(:nth-of-type(6), :nth-of-type(9)) { --shift: -5px; }
+.menu-icon .stroke:is(:nth-of-type(7), :nth-of-type(8)) { --shift: -19px; }
+.menu-icon .stroke:is(:nth-of-type(10), :nth-of-type(11)) { --shift: 9px; }
+.menu-icon .stroke:nth-of-type(12) { --shift: -60px; }
+
+.menu-icon:hover svg > rect {
+  height: 6px;
+}
+
+.menu-icon:hover svg > rect:nth-of-type(1) { translate: 0.36px 24.88px; }
+.menu-icon:hover svg > rect:nth-of-type(2) { translate: 7.36px 30.88px; scale: 0.863 1; }
+.menu-icon:hover svg > rect:nth-of-type(3) { translate: -3.64px -11.12px; scale: 1.114 1; opacity: 0; }
+.menu-icon:hover svg > rect:nth-of-type(4) { translate: 9.36px -5.12px; scale: 0.83 1; }
+
+/* ── Top bar and page ─────────────────────────────────────────────────────── */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 48px;
+  border-bottom: 1px solid var(--kumo-hairline);
+  background-color: var(--kumo-canvas);
+}
+
+.topbar-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  padding-inline: 16px;
+  border-right: 1px solid var(--kumo-hairline);
+}
+
+.topbar-main > a {
+  color: var(--kumo-text-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  letter-spacing: normal;
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+.topbar-main > a:hover {
+  color: var(--kumo-text-default);
+}
+
+.version {
+  margin-left: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: var(--kumo-control);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+.topbar-end {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+}
+
+.page {
+  margin-top: 48px;
+  transition: margin 300ms var(--ease-default);
+}
+
+.page > main {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.cells {
+  display: grid;
+  grid-auto-rows: min-content;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  width: 100%;
+  margin-inline: auto;
+  background-color: var(--kumo-hairline);
+}
+
+.cells > li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  background-color: var(--kumo-canvas);
+}
+
+.cells > li > a {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  color: var(--kumo-text-subtle);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 500;
+}
+
+.cells > li > a:hover {
+  color: var(--kumo-text-default);
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  padding: 32px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+@media (width >= 768px) {
+  .phone-bar {
+    padding-inline: 24px;
+  }
+
+  .cells {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1024px) {
+  .phone-bar,
+  .drawer,
+  .shell[data-drawer="open"] .drawer-scrim {
+    display: none;
+  }
+
+  .rail {
+    display: block;
+  }
+
+  .sidebar,
+  .rail-title,
+  .topbar {
+    display: flex;
+  }
+
+  .page {
+    margin: 0 0 0 304px;
+  }
+
+  .shell[data-sidebar="closed"] .page {
+    margin-left: 48px;
+  }
+
+  .page > main {
+    padding-right: 48px;
+  }
+
+  .cells-frame {
+    border-right: 1px solid var(--kumo-hairline);
+  }
+}
+
+@media (width >= 1280px) {
+  .cells {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1536px) {
+  .cells {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ── Cell layouts on the home page ────────────────────────────────────────── */
+
+.stack {
+  display: grid;
+  gap: 12px;
+}
+
+.stack-2 {
+  display: grid;
+  gap: 8px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inline {
+  display: flex;
+  gap: 8px;
+}
+
+.trail {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.trail > a {
+  color: var(--kumo-text-subtle);
+}
+
+.trail > span[aria-hidden] {
+  color: var(--kumo-text-inactive);
+}
+
+.trail > [aria-current] {
+  font-weight: 500;
+}
+
+.logo {
+  width: 192px;
+  max-width: 100%;
+  color: var(--kumo-text-default);
+}
+
+.quiet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.quad {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 140px;
+}
+
+.quad > div {
+  padding: 12px;
+  border-radius: 4px;
+  background-color: var(--kumo-control);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  text-align: center;
+}
+
+.shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: var(--kumo-elevated);
+}
+
+.shortcut > :last-child {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
