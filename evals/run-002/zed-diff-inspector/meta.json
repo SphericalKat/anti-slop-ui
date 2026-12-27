@@ -1,0 +1,6 @@
+{
+  "title": "PR diff inspector (Zed, run-002)",
+  "system": "zed",
+  "model": "Gemini Neon",
+  "prompt": "Build a small pull-request diff and file inspector screen for saltline-cli using systems/zed."
+}

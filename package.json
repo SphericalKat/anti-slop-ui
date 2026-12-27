@@ -17,6 +17,7 @@
     "init": "bun src/cli.ts init",
     "parity": "bun tests/parity/run.ts",
     "preview": "bun src/preview.ts",
+    "review": "bun src/review.ts",
     "typecheck": "tsc --noEmit && bun run --cwd bindings/react typecheck && bun run --cwd bindings/vue typecheck && bun run --cwd bindings/svelte typecheck",
     "test": "bun test"
   },

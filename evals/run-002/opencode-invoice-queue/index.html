@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en" data-ui-mode="app" data-color-scheme="light" data-accent="teal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tally · March statement</title>
+  <link rel="stylesheet" href="/bindings/css/tokens.css">
+  <link rel="stylesheet" href="/bindings/css/primitives.css">
+  <link rel="stylesheet" href="/bindings/css/app.css">
+  <script src="/bindings/css/select.js" defer></script>
+  <style>
+    [data-ui-mode="app"] .nav a {
+      color: var(--ink-muted);
+    }
+
+    [data-ui-mode="app"] .nav a[aria-current="page"] {
+      color: var(--ink);
+    }
+
+    [data-ui-mode="app"] .item {
+      color: var(--ink);
+    }
+
+    [data-component="menu"][data-slot="select-content"] {
+      z-index: 40;
+    }
+
+    .head > div:first-child {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .head .end {
+      flex: none;
+    }
+
+    [data-component="button"] {
+      white-space: nowrap;
+    }
+
+    .notice-group {
+      margin-bottom: var(--space-4);
+    }
+
+    .notice-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex: none;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-2);
+    }
+
+    .toolbar-search {
+      width: 220px;
+      max-width: 100%;
+    }
+
+    .tbl th,
+    .tbl td {
+      white-space: nowrap;
+    }
+
+    .tbl td.id-cell {
+      font-variant-numeric: tabular-nums lining-nums;
+      text-align: start;
+    }
+
+    .tbl tbody tr[data-review-id] {
+      cursor: pointer;
+    }
+
+    .tbl tbody tr[data-review-id] td {
+      transition: background-color var(--duration-fast) var(--ease-out);
+    }
+
+    .tbl tbody tr[aria-selected="true"] td {
+      background: var(--accent-selected);
+    }
+
+    .tbl tbody tr[aria-selected="true"] td.faint,
+    .tbl tbody tr[aria-selected="true"] td.muted {
+      color: var(--ink);
+    }
+
+    .tbl tbody tr[aria-selected="true"] .row-actions {
+      opacity: 1;
+    }
+
+    .row-trigger {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: var(--weight-label);
+      text-align: start;
+    }
+
+    .detail-panel {
+      margin-top: var(--space-2);
+    }
+
+    .detail-head {
+      align-items: flex-start;
+    }
+
+    .detail-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex: none;
+    }
+
+    .detail-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+      align-items: start;
+      min-height: 0;
+    }
+
+    .compare-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+      margin: 0;
+    }
+
+    .compare-col dt {
+      margin-top: var(--space-2);
+      color: var(--ink-faint);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      font-weight: var(--weight-label);
+    }
+
+    .compare-col dt:first-child {
+      margin-top: 0;
+    }
+
+    .compare-col dd {
+      margin: 0;
+      color: var(--ink);
+      font-size: var(--text-base);
+      line-height: var(--leading-base);
+      font-weight: var(--weight-body);
+    }
+
+    .compare-col dd.muted {
+      color: var(--ink-muted);
+    }
+
+    .empty-row td {
+      color: var(--ink-muted);
+    }
+
+    .rules-section {
+      margin-top: var(--space-6);
+    }
+
+    .rules-section h2 {
+      margin-bottom: var(--space-2);
+    }
+
+    .toast-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        width: calc(100% - var(--space-6));
+      }
+
+      .head {
+        flex-direction: column;
+        gap: var(--space-3);
+      }
+
+      .head .end {
+        margin-left: 0;
+      }
+
+      .notice-row,
+      .detail-head {
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+
+      .notice-row .dot {
+        align-self: flex-start;
+        margin-top: 7px;
+      }
+
+      .notice-actions,
+      .detail-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .toolbar-search {
+        width: 100%;
+      }
+
+      .detail-compare {
+        grid-template-columns: 1fr;
+        gap: var(--space-3);
+      }
+
+      .totals {
+        justify-content: space-between;
+        gap: var(--space-3);
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="org"><span class="tile">K</span>Kestrel Hardware</div>
+      <nav class="nav" data-component="nav-list" aria-label="Workspace">
+        <a href="#statement" aria-current="page" data-nav="statement">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5 6h6M5 9h6M5 12h3.5"/></svg>
+          Statements
+        </a>
+        <a href="#unmatched-section" data-nav="unmatched">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5M8 10.8v.4"/></svg>
+          Unmatched
+        </a>
+        <a href="#matching-rules" data-nav="rules">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2.5 5h11M2.5 11h11"/><circle cx="6" cy="5" r="1.5" fill="var(--bg)"/><circle cx="10.5" cy="11" r="1.5" fill="var(--bg)"/></svg>
+          Matching rules
+        </a>
+      </nav>
+      <div class="label">Recent</div>
+      <div class="recent">
+        <a class="item" href="#statement">
+          <span class="t">March statement <span class="status">Needs review</span></span>
+          <span class="dot" data-component="status-dot" data-variant="warning" aria-hidden="true"></span>
+          <span class="m">Operating <span class="num">4471</span></span>
+          <span class="w num">2d</span>
+        </a>
+        <a class="item" href="#amex-notice">
+          <span class="t">March card <span class="status">Sign-in expired</span></span>
+          <span class="dot" data-component="status-dot" data-variant="danger" aria-hidden="true"></span>
+          <span class="m">Amex corporate <span class="num">1009</span></span>
+          <span class="w num">3d</span>
+        </a>
+        <a class="item" href="#statement">
+          <span class="t">February statement</span>
+          <span class="m">Operating <span class="num">4471</span></span>
+          <span class="w num">1mo</span>
+        </a>
+      </div>
+    </aside>
+
+    <main class="sheet" id="statement">
+      <header class="bar">
+        <span class="muted">Statements</span>
+        <span class="sep">/</span>
+        <span class="here">March statement</span>
+        <div class="end">
+          <span class="faint num" id="bar-matched">212 of 218 matched</span>
+          <button type="button" data-component="icon-button" data-variant="muted" id="scheme-toggle" aria-label="Switch color scheme">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="page">
+        <div class="head">
+          <div>
+            <h1>March statement</h1>
+            <p id="summary-line">Operating account ending <span class="num">4471</span>. <span class="num">218</span> bank lines: <span class="num">212</span> matched, <span class="num">4</span> need review, <span class="num">2</span> unmatched (<span class="num">$8,481.23</span> open).</p>
+          </div>
+          <div class="end">
+            <button type="button" data-component="button" data-variant="secondary" id="export-btn">Export CSV</button>
+            <button type="button" data-component="button" data-variant="primary" id="approve-btn">Approve 212</button>
+          </div>
+        </div>
+
+        <div class="group compact notice-group" id="amex-notice">
+          <div class="row notice-row">
+            <span class="dot" data-component="status-dot" data-variant="danger" aria-hidden="true"></span>
+            <div class="what">
+              <b class="num">Amex corporate ending 1009</b>
+              <span id="amex-notice-text">Sign-in expired. Reconnect to import March card lines.</span>
+            </div>
+            <div class="notice-actions">
+              <span data-component="tag" data-variant="danger" id="amex-tag">Sign-in expired</span>
+              <button type="button" data-component="button" data-variant="secondary" data-size="sm" id="reconnect-btn">Reconnect</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div data-component="segmented" role="group" aria-label="Filter statement lines" id="queue-filter">
+            <button type="button" data-filter="open" aria-pressed="true">Open</button>
+            <button type="button" data-filter="matched" aria-pressed="false">Matched</button>
+            <button type="button" data-filter="all" aria-pressed="false">All</button>
+          </div>
+          <label data-component="search" class="toolbar-search">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.2"/><path d="M10.4 10.4L13.5 13.5"/></svg>
+            <input type="search" id="line-search" placeholder="Filter invoice or vendor" aria-label="Filter invoice or vendor">
+          </label>
+        </div>
+
+        <section id="review-section" aria-labelledby="review-heading">
+          <div class="fold" id="review-heading">Needs review <span class="faint num" id="review-count">4</span></div>
+          <div class="tw">
+            <table class="tbl" id="review-table">
+              <caption class="sr-only">March statement lines needing review</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Invoice</th>
+                  <th scope="col">Vendor</th>
+                  <th scope="col" class="num">Date</th>
+                  <th scope="col" class="num">Amount</th>
+                  <th scope="col">Reason</th>
+                  <th scope="col"><span class="sr-only">Select</span></th>
+                </tr>
+              </thead>
+              <tbody id="review-tbody">
+                <tr data-review-id="INV-20475" aria-selected="true">
+                  <td class="id-cell"><button type="button" class="row-trigger num" data-select-review="INV-20475">INV-20475</button></td>
+                  <td>Northwind Freight</td>
+                  <td class="faint num">30 Mar</td>
+                  <td class="num">$2,940.00</td>
+                  <td class="muted">Duplicate amount</td>
+                  <td class="row-actions">
+                    <button type="button" data-component="icon-button" data-size="sm" data-select-review="INV-20475" aria-label="Inspect INV-20475">
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                    </button>
+                  </td>
+                </tr>
+                <tr data-review-id="INV-20485" aria-selected="false">
+                  <td class="id-cell"><button type="button" class="row-trigger num" data-select-review="INV-20485">INV-20485</button></td>
+                  <td>Juniper Cleaning</td>
+                  <td class="faint num">5 Apr</td>
+                  <td class="num">$1,450.00</td>
+                  <td class="muted">3 days late</td>
+                  <td class="row-actions">
+                    <button type="button" data-component="icon-button" data-size="sm" data-select-review="INV-20485" aria-label="Inspect INV-20485">
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                    </button>
+                  </td>
+                </tr>
+                <tr data-review-id="INV-20491" aria-selected="false">
+                  <td class="id-cell"><button type="button" class="row-trigger num" data-select-review="INV-20491">INV-20491</button></td>
+                  <td>Harbor Paper Co.</td>
+                  <td class="faint num">8 Apr</td>
+                  <td class="num">$318.75</td>
+                  <td class="muted">Name differs</td>
+                  <td class="row-actions">
+                    <button type="button" data-component="icon-button" data-size="sm" data-select-review="INV-20491" aria-label="Inspect INV-20491">
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                    </button>
+                  </td>
+                </tr>
+                <tr data-review-id="INV-20493" aria-selected="false">
+                  <td class="id-cell"><button type="button" class="row-trigger num" data-select-review="INV-20493">INV-20493</button></td>
+                  <td>Alder Street Storage</td>
+                  <td class="faint num">9 Apr</td>
+                  <td class="num">$220.00</td>
+                  <td class="muted">Amount differs</td>
+                  <td class="row-actions">
+                    <button type="button" data-component="icon-button" data-size="sm" data-select-review="INV-20493" aria-label="Inspect INV-20493">
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="group detail-panel" id="detail-panel" aria-live="polite">
+            <div class="row detail-head">
+              <div class="what">
+                <b id="detail-title" class="num">INV-20475 · Northwind Freight</b>
+                <span id="detail-reason">Matches amount and date, but wire line 188 also carries $2,940.00.</span>
+              </div>
+              <div class="detail-actions">
+                <button type="button" data-component="button" data-variant="secondary" id="hold-btn">Leave unmatched</button>
+                <button type="button" data-component="button" data-variant="primary" id="accept-match-btn">Accept match</button>
+              </div>
+            </div>
+            <div class="row detail-compare" id="detail-compare">
+              <dl class="compare-col">
+                <dt>Bank line</dt>
+                <dd id="detail-bank-desc">ACH NORTHWIND FRT 0330</dd>
+                <dt>Posted</dt>
+                <dd class="num muted" id="detail-bank-meta">Line 104 · 30 Mar · $2,940.00</dd>
+              </dl>
+              <dl class="compare-col">
+                <dt>Open invoice</dt>
+                <dd id="detail-inv-desc" class="num">INV-20475 · Northwind Freight</dd>
+                <dt>Due and variance</dt>
+                <dd class="num muted" id="detail-inv-meta">Due 30 Mar · $2,940.00 · $0.00 diff</dd>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <section id="unmatched-section" aria-labelledby="unmatched-heading">
+          <div class="fold" id="unmatched-heading">Unmatched <span class="faint num" id="unmatched-count">2</span></div>
+          <div class="tw">
+            <table class="tbl" id="unmatched-table">
+              <caption class="sr-only">March statement lines without matching invoices</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Line</th>
+                  <th scope="col">Description</th>
+                  <th scope="col" class="num">Date</th>
+                  <th scope="col" class="num">Amount</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="unmatched-tbody">
+                <tr>
+                  <td class="id-cell">Line 14</td>
+                  <td>CEDAR RIDGE UTIL 0331</td>
+                  <td class="faint num">31 Mar</td>
+                  <td class="num">$612.48</td>
+                  <td><span data-component="tag" data-variant="danger">Unmatched</span></td>
+                </tr>
+                <tr>
+                  <td class="id-cell">Line 188</td>
+                  <td>WIRE OUT 44193</td>
+                  <td class="faint num">6 Apr</td>
+                  <td class="num">$2,940.00</td>
+                  <td><span data-component="tag" data-variant="danger">Unmatched</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="matched-section" aria-labelledby="matched-heading" hidden>
+          <div class="fold" id="matched-heading">Matched <span class="faint num" id="matched-section-count">212</span></div>
+          <div class="tw">
+            <table class="tbl" id="matched-table">
+              <caption class="sr-only">March statement matched lines</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Invoice</th>
+                  <th scope="col">Vendor</th>
+                  <th scope="col" class="num">Date</th>
+                  <th scope="col" class="num">Amount</th>
+                  <th scope="col">Match</th>
+                </tr>
+              </thead>
+              <tbody id="matched-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="totals">
+          <span>Open lines <b class="num" id="open-lines-total">6</b></span>
+          <span>Open amount <b class="num" id="open-amount-total">$8,481.23</b></span>
+        </div>
+
+        <section class="rules-section" id="matching-rules" aria-labelledby="matching-rules-heading">
+          <h2 id="matching-rules-heading">Matching rules</h2>
+          <div class="group">
+            <div class="row">
+              <div class="what">
+                <b>Amount tolerance</b>
+                <span>Lines within this amount go to review instead of failing.</span>
+              </div>
+              <select data-component="select" data-appearance="inline" id="rule-tolerance" aria-label="Amount tolerance">
+                <option value="0">None</option>
+                <option value="5" selected>$5.00</option>
+                <option value="25">$25.00</option>
+                <option value="50">$50.00</option>
+              </select>
+            </div>
+            <div class="row">
+              <div class="what">
+                <b>Date window</b>
+                <span>How far a payment date can be from the invoice due date.</span>
+              </div>
+              <select data-component="select" data-appearance="inline" id="rule-window" aria-label="Date window">
+                <option value="0">Same day</option>
+                <option value="3" selected>3 days</option>
+                <option value="7">7 days</option>
+                <option value="14">14 days</option>
+              </select>
+            </div>
+            <div class="row">
+              <div class="what">
+                <b>Approve exact matches</b>
+                <span>Skip review when amount, date, and vendor name match.</span>
+              </div>
+              <label data-component="switch">
+                <input type="checkbox" role="switch" data-slot="switch-input" id="rule-auto-approve" aria-label="Approve exact matches" checked>
+                <span data-slot="switch-control"><span data-slot="switch-thumb"></span></span>
+              </label>
+            </div>
+            <div class="row">
+              <div class="what">
+                <b>Learn vendor names</b>
+                <span>Remember bank payee names you confirm during review.</span>
+              </div>
+              <label data-component="switch">
+                <input type="checkbox" role="switch" data-slot="switch-input" id="rule-learn-names" aria-label="Learn vendor names">
+                <span data-slot="switch-control"><span data-slot="switch-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div data-slot="toast-viewport" aria-live="polite">
+    <div data-component="toast" id="toast" hidden>
+      <span class="toast-body" id="toast-message"></span>
+      <button type="button" data-component="button" data-variant="ghost" data-size="sm" id="toast-undo" hidden>Undo</button>
+      <button type="button" data-component="icon-button" data-size="sm" data-variant="muted" id="toast-close" aria-label="Dismiss notice">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const TOTAL_BANK_LINES = 218;
+      const BASE_MATCHED_COUNT = 212;
+
+      const reviewItems = [
+        {
+          id: "INV-20475",
+          vendor: "Northwind Freight",
+          date: "30 Mar",
+          amount: 2940.0,
+          reason: "Duplicate amount",
+          detailReason: "Matches amount and date, but wire line 188 also carries $2,940.00.",
+          bankLine: "Line 104",
+          bankDesc: "ACH NORTHWIND FRT 0330",
+          dueDate: "30 Mar",
+          invoiceAmount: 2940.0,
+          varianceLabel: "$0.00 diff",
+          daysLate: 0,
+          diffCents: 0,
+        },
+        {
+          id: "INV-20485",
+          vendor: "Juniper Cleaning",
+          date: "5 Apr",
+          amount: 1450.0,
+          reason: "3 days late",
+          detailReason: "Posted 3 days after due date, within the current date window.",
+          bankLine: "Line 142",
+          bankDesc: "JUNIPER CLEAN SVC 0405",
+          dueDate: "2 Apr",
+          invoiceAmount: 1450.0,
+          varianceLabel: "3 days after due",
+          daysLate: 3,
+          diffCents: 0,
+        },
+        {
+          id: "INV-20491",
+          vendor: "Harbor Paper Co.",
+          date: "8 Apr",
+          amount: 318.75,
+          reason: "Name differs",
+          detailReason: "Bank payee name differs from vendor record; exact amount and date.",
+          bankLine: "Line 176",
+          bankDesc: "HBR PAPER SUPPLY ACH",
+          dueDate: "8 Apr",
+          invoiceAmount: 318.75,
+          varianceLabel: "$0.00 diff",
+          daysLate: 0,
+          diffCents: 0,
+        },
+        {
+          id: "INV-20493",
+          vendor: "Alder Street Storage",
+          date: "9 Apr",
+          amount: 220.0,
+          reason: "Amount differs",
+          detailReason: "Bank line is $3.50 under invoice total, within the $5.00 amount tolerance.",
+          bankLine: "Line 195",
+          bankDesc: "ALDER ST STORAGE 0409",
+          dueDate: "9 Apr",
+          invoiceAmount: 223.5,
+          varianceLabel: "-$3.50 diff",
+          daysLate: 0,
+          diffCents: 350,
+        },
+      ];
+
+      const unmatchedItems = [
+        { line: "Line 14", description: "CEDAR RIDGE UTIL 0331", date: "31 Mar", amount: 612.48 },
+        { line: "Line 188", description: "WIRE OUT 44193", date: "6 Apr", amount: 2940.0 },
+      ];
+
+      const sampleMatchedItems = [
+        { id: "INV-20468", vendor: "Northwind Freight", date: "28 Mar", amount: 4410.0, method: "Exact match" },
+        { id: "INV-20471", vendor: "Harbor Paper Co.", date: "29 Mar", amount: 956.25, method: "Exact match" },
+        { id: "INV-20474", vendor: "Juniper Cleaning", date: "29 Mar", amount: 1450.0, method: "Exact match" },
+      ];
+
+      const state = {
+        review: [...reviewItems],
+        unmatched: [...unmatchedItems],
+        accepted: [],
+        selectedId: reviewItems[0].id,
+        filter: "open",
+        query: "",
+        approvedBatch: false,
+        lastAction: null,
+      };
+
+      const el = {
+        barMatched: document.getElementById("bar-matched"),
+        summaryLine: document.getElementById("summary-line"),
+        approveBtn: document.getElementById("approve-btn"),
+        exportBtn: document.getElementById("export-btn"),
+        reconnectBtn: document.getElementById("reconnect-btn"),
+        amexTag: document.getElementById("amex-tag"),
+        amexNoticeText: document.getElementById("amex-notice-text"),
+        queueFilter: document.getElementById("queue-filter"),
+        lineSearch: document.getElementById("line-search"),
+        reviewSection: document.getElementById("review-section"),
+        reviewCount: document.getElementById("review-count"),
+        reviewTbody: document.getElementById("review-tbody"),
+        detailPanel: document.getElementById("detail-panel"),
+        detailTitle: document.getElementById("detail-title"),
+        detailReason: document.getElementById("detail-reason"),
+        detailCompare: document.getElementById("detail-compare"),
+        detailBankDesc: document.getElementById("detail-bank-desc"),
+        detailBankMeta: document.getElementById("detail-bank-meta"),
+        detailInvDesc: document.getElementById("detail-inv-desc"),
+        detailInvMeta: document.getElementById("detail-inv-meta"),
+        acceptMatchBtn: document.getElementById("accept-match-btn"),
+        holdBtn: document.getElementById("hold-btn"),
+        unmatchedSection: document.getElementById("unmatched-section"),
+        unmatchedCount: document.getElementById("unmatched-count"),
+        unmatchedTbody: document.getElementById("unmatched-tbody"),
+        matchedSection: document.getElementById("matched-section"),
+        matchedSectionCount: document.getElementById("matched-section-count"),
+        matchedTbody: document.getElementById("matched-tbody"),
+        openLinesTotal: document.getElementById("open-lines-total"),
+        openAmountTotal: document.getElementById("open-amount-total"),
+        ruleTolerance: document.getElementById("rule-tolerance"),
+        ruleWindow: document.getElementById("rule-window"),
+        ruleAutoApprove: document.getElementById("rule-auto-approve"),
+        ruleLearnNames: document.getElementById("rule-learn-names"),
+        schemeToggle: document.getElementById("scheme-toggle"),
+        toast: document.getElementById("toast"),
+        toastMessage: document.getElementById("toast-message"),
+        toastUndo: document.getElementById("toast-undo"),
+        toastClose: document.getElementById("toast-close"),
+      };
+
+      const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+      function formatMoney(value) {
+        return usd.format(value);
+      }
+
+      function matchesQuery(text) {
+        const q = state.query.trim().toLowerCase();
+        if (!q) return true;
+        return text.toLowerCase().includes(q);
+      }
+
+      function currentMatchedCount() {
+        return BASE_MATCHED_COUNT + state.accepted.length;
+      }
+
+      function currentOpenAmount() {
+        const reviewSum = state.review.reduce((sum, item) => sum + item.amount, 0);
+        const unmatchedSum = state.unmatched.reduce((sum, item) => sum + item.amount, 0);
+        return Math.round((reviewSum + unmatchedSum) * 100) / 100;
+      }
+
+      function reasonForItem(item) {
+        const tolerance = Number(el.ruleTolerance.value);
+        const windowDays = Number(el.ruleWindow.value);
+        if (item.id === "INV-20493") {
+          const diffDollars = item.diffCents / 100;
+          if (tolerance >= diffDollars) {
+            return `Bank line is ${formatMoney(diffDollars)} under invoice total, within the ${formatMoney(tolerance)} amount tolerance.`;
+          }
+          return `Bank line is ${formatMoney(diffDollars)} under invoice total, outside the current amount tolerance.`;
+        }
+        if (item.id === "INV-20485") {
+          if (windowDays >= item.daysLate) {
+            return `Posted ${item.daysLate} days after due date, within the ${windowDays}-day date window.`;
+          }
+          return `Posted ${item.daysLate} days after due date, outside the current date window.`;
+        }
+        if (item.id === "INV-20491" && el.ruleLearnNames.checked) {
+          return "Bank payee name differs from vendor record. Confirming saves HBR PAPER SUPPLY ACH for Harbor Paper Co.";
+        }
+        return item.detailReason;
+      }
+
+      function renderSummary() {
+        const matched = currentMatchedCount();
+        const reviewCount = state.review.length;
+        const unmatchedCount = state.unmatched.length;
+        const openLines = reviewCount + unmatchedCount;
+        const openAmount = formatMoney(currentOpenAmount());
+
+        el.barMatched.textContent = `${matched} of ${TOTAL_BANK_LINES} matched`;
+        el.summaryLine.innerHTML =
+          `Operating account ending <span class="num">4471</span>. ` +
+          `<span class="num">${TOTAL_BANK_LINES}</span> bank lines: ` +
+          `<span class="num">${matched}</span> matched, ` +
+          `<span class="num">${reviewCount}</span> need review, ` +
+          `<span class="num">${unmatchedCount}</span> unmatched (<span class="num">${openAmount}</span> open).`;
+
+        el.approveBtn.textContent = state.approvedBatch ? `Approved ${matched}` : `Approve ${matched}`;
+        el.approveBtn.disabled = state.approvedBatch;
+        el.reviewCount.textContent = String(reviewCount);
+        el.unmatchedCount.textContent = String(unmatchedCount);
+        el.matchedSectionCount.textContent = String(matched);
+        el.openLinesTotal.textContent = String(openLines);
+        el.openAmountTotal.textContent = openAmount;
+      }
+
+      function renderReviewTable() {
+        const visible = state.review.filter((item) =>
+          matchesQuery(`${item.id} ${item.vendor} ${item.reason} ${item.bankDesc}`),
+        );
+
+        if (visible.length && !visible.some((item) => item.id === state.selectedId)) {
+          state.selectedId = visible[0].id;
+        } else if (!visible.length) {
+          state.selectedId = null;
+        }
+
+        el.reviewTbody.innerHTML = "";
+        if (!visible.length) {
+          const tr = document.createElement("tr");
+          tr.className = "empty-row";
+          tr.innerHTML = `<td colspan="6">${state.review.length ? "No review lines match the filter." : "All review lines have been resolved."}</td>`;
+          el.reviewTbody.append(tr);
+          renderDetail(null);
+          return;
+        }
+
+        for (const item of visible) {
+          const selected = item.id === state.selectedId;
+          const tr = document.createElement("tr");
+          tr.dataset.reviewId = item.id;
+          tr.setAttribute("aria-selected", String(selected));
+          tr.innerHTML =
+            `<td class="id-cell"><button type="button" class="row-trigger num" data-select-review="${item.id}">${item.id}</button></td>` +
+            `<td>${item.vendor}</td>` +
+            `<td class="faint num">${item.date}</td>` +
+            `<td class="num">${formatMoney(item.amount)}</td>` +
+            `<td class="muted">${item.reason}</td>` +
+            `<td class="row-actions">` +
+              `<button type="button" data-component="icon-button" data-size="sm" data-select-review="${item.id}" aria-label="Inspect ${item.id}">` +
+                `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>` +
+              `</button>` +
+            `</td>`;
+          el.reviewTbody.append(tr);
+        }
+
+        const current = visible.find((item) => item.id === state.selectedId) ?? visible[0];
+        renderDetail(current);
+      }
+
+      function renderDetail(item) {
+        if (!item) {
+          el.detailTitle.textContent = "Review queue clear";
+          el.detailReason.textContent = state.review.length
+            ? "Clear the search filter to inspect the remaining review lines."
+            : `${state.unmatched.length} unmatched bank lines remain open.`;
+          el.detailCompare.hidden = true;
+          el.acceptMatchBtn.hidden = true;
+          el.holdBtn.hidden = true;
+          return;
+        }
+
+        el.detailTitle.textContent = `${item.id} · ${item.vendor}`;
+        el.detailReason.textContent = reasonForItem(item);
+        el.detailBankDesc.textContent = item.bankDesc;
+        el.detailBankMeta.textContent = `${item.bankLine} · ${item.date} · ${formatMoney(item.amount)}`;
+        el.detailInvDesc.textContent = `${item.id} · ${item.vendor}`;
+        el.detailInvMeta.textContent = `Due ${item.dueDate} · ${formatMoney(item.invoiceAmount)} · ${item.varianceLabel}`;
+        el.detailCompare.hidden = false;
+        el.acceptMatchBtn.hidden = false;
+        el.holdBtn.hidden = false;
+      }
+
+      function renderUnmatchedTable() {
+        const visible = state.unmatched.filter((item) =>
+          matchesQuery(`${item.line} ${item.description} ${item.date}`),
+        );
+        el.unmatchedTbody.innerHTML = "";
+        if (!visible.length) {
+          const tr = document.createElement("tr");
+          tr.className = "empty-row";
+          tr.innerHTML = `<td colspan="5">No unmatched lines match the filter.</td>`;
+          el.unmatchedTbody.append(tr);
+          return;
+        }
+        for (const item of visible) {
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            `<td class="id-cell">${item.line}</td>` +
+            `<td>${item.description}</td>` +
+            `<td class="faint num">${item.date}</td>` +
+            `<td class="num">${formatMoney(item.amount)}</td>` +
+            `<td><span data-component="tag" data-variant="danger">Unmatched</span></td>`;
+          el.unmatchedTbody.append(tr);
+        }
+      }
+
+      function renderMatchedTable() {
+        const combined = [
+          ...state.accepted.map((item) => ({
+            id: item.id,
+            vendor: item.vendor,
+            date: item.date,
+            amount: item.amount,
+            method: "Accepted in review",
+          })),
+          ...sampleMatchedItems,
+        ].filter((item) => matchesQuery(`${item.id} ${item.vendor} ${item.method}`));
+
+        el.matchedTbody.innerHTML = "";
+        for (const item of combined) {
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            `<td class="id-cell">${item.id}</td>` +
+            `<td>${item.vendor}</td>` +
+            `<td class="faint num">${item.date}</td>` +
+            `<td class="num">${formatMoney(item.amount)}</td>` +
+            `<td class="muted">${item.method}</td>`;
+          el.matchedTbody.append(tr);
+        }
+
+        if (!state.query.trim()) {
+          const remaining = BASE_MATCHED_COUNT - sampleMatchedItems.length;
+          const tr = document.createElement("tr");
+          tr.className = "empty-row";
+          tr.innerHTML = `<td colspan="5" class="num">${remaining} earlier exact matches on Operating 4471.</td>`;
+          el.matchedTbody.append(tr);
+        }
+      }
+
+      function renderSections() {
+        const showOpen = state.filter === "open" || state.filter === "all";
+        const showMatched = state.filter === "matched" || state.filter === "all";
+        el.reviewSection.hidden = !showOpen;
+        el.unmatchedSection.hidden = !showOpen;
+        el.matchedSection.hidden = !showMatched;
+      }
+
+      function renderAll() {
+        renderSummary();
+        renderSections();
+        renderReviewTable();
+        renderUnmatchedTable();
+        renderMatchedTable();
+      }
+
+      function showToast(message, canUndo = false) {
+        el.toastMessage.textContent = message;
+        el.toastUndo.hidden = !canUndo;
+        el.toast.hidden = false;
+      }
+
+      el.reviewTbody.addEventListener("click", (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const row = target?.closest("tr[data-review-id]");
+        if (!row) return;
+        state.selectedId = row.dataset.reviewId ?? null;
+        renderReviewTable();
+      });
+
+      el.acceptMatchBtn.addEventListener("click", () => {
+        const index = state.review.findIndex((item) => item.id === state.selectedId);
+        if (index < 0) return;
+        const [accepted] = state.review.splice(index, 1);
+        state.accepted.unshift(accepted);
+        state.approvedBatch = false;
+        state.lastAction = { type: "accept", item: accepted, index };
+        state.selectedId = state.review[index]?.id ?? state.review[0]?.id ?? null;
+        renderAll();
+        const learnedNote = accepted.id === "INV-20491" && el.ruleLearnNames.checked
+          ? " Learned bank name for Harbor Paper Co."
+          : "";
+        showToast(`Accepted ${accepted.id} (${accepted.vendor}, ${formatMoney(accepted.amount)}).${learnedNote}`, true);
+      });
+
+      el.holdBtn.addEventListener("click", () => {
+        const index = state.review.findIndex((item) => item.id === state.selectedId);
+        if (index < 0) return;
+        const [item] = state.review.splice(index, 1);
+        const unmatchedRow = {
+          line: item.bankLine,
+          description: item.bankDesc,
+          date: item.date,
+          amount: item.amount,
+        };
+        state.unmatched.unshift(unmatchedRow);
+        state.lastAction = { type: "unmatch", item, index, unmatchedRow };
+        state.selectedId = state.review[index]?.id ?? state.review[0]?.id ?? null;
+        renderAll();
+        showToast(`Moved ${item.bankLine} (${item.vendor}) to unmatched.`, true);
+      });
+
+      el.toastUndo.addEventListener("click", () => {
+        if (!state.lastAction) return;
+        const action = state.lastAction;
+        if (action.type === "accept") {
+          state.accepted = state.accepted.filter((item) => item.id !== action.item.id);
+          state.review.splice(action.index, 0, action.item);
+          state.selectedId = action.item.id;
+        } else if (action.type === "unmatch") {
+          state.unmatched = state.unmatched.filter((row) => row !== action.unmatchedRow);
+          state.review.splice(action.index, 0, action.item);
+          state.selectedId = action.item.id;
+        }
+        state.lastAction = null;
+        el.toast.hidden = true;
+        renderAll();
+      });
+
+      el.toastClose.addEventListener("click", () => {
+        el.toast.hidden = true;
+      });
+
+      el.queueFilter.addEventListener("click", (event) => {
+        const btn = event.target instanceof Element ? event.target.closest("button[data-filter]") : null;
+        if (!btn) return;
+        state.filter = btn.dataset.filter ?? "open";
+        for (const candidate of el.queueFilter.querySelectorAll("button[data-filter]")) {
+          candidate.setAttribute("aria-pressed", String(candidate === btn));
+        }
+        renderAll();
+      });
+
+      el.lineSearch.addEventListener("input", () => {
+        state.query = el.lineSearch.value;
+        renderAll();
+      });
+
+      el.approveBtn.addEventListener("click", () => {
+        state.approvedBatch = true;
+        renderSummary();
+        showToast(`Approved ${currentMatchedCount()} matched lines for Operating 4471.`, false);
+      });
+
+      el.exportBtn.addEventListener("click", () => {
+        showToast("Prepared March statement CSV for Operating 4471.", false);
+      });
+
+      el.reconnectBtn.addEventListener("click", () => {
+        el.amexTag.setAttribute("data-variant", "warning");
+        el.amexTag.textContent = "Sign-in pending";
+        el.amexNoticeText.textContent = "Finish sign-in with Amex corporate ending 1009 to resume card imports.";
+        el.reconnectBtn.textContent = "Resume sign-in";
+        showToast("Opened sign-in flow for Amex corporate ending 1009.", false);
+      });
+
+      for (const control of [el.ruleTolerance, el.ruleWindow, el.ruleAutoApprove, el.ruleLearnNames]) {
+        control.addEventListener("change", () => {
+          const current = state.review.find((item) => item.id === state.selectedId) ?? null;
+          renderDetail(current);
+          showToast("Updated matching rules for Kestrel Hardware.", false);
+        });
+      }
+
+      el.schemeToggle.addEventListener("click", () => {
+        const root = document.documentElement;
+        const next = root.getAttribute("data-color-scheme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-color-scheme", next);
+      });
+
+      document.querySelectorAll("[data-nav]").forEach((link) => {
+        link.addEventListener("click", () => {
+          document.querySelectorAll("[data-nav]").forEach((item) => {
+            if (item === link) item.setAttribute("aria-current", "page");
+            else item.removeAttribute("aria-current");
+          });
+        });
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

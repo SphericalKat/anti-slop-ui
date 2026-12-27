@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en" data-ui-mode="landing" data-color-scheme="light" data-accent="teal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saltline 2.4 · Encrypted nightly server backups</title>
+  <link rel="stylesheet" href="/bindings/css/tokens.css">
+  <link rel="stylesheet" href="/bindings/css/primitives.css">
+  <link rel="stylesheet" href="/bindings/css/landing.css">
+  <script src="/bindings/css/select.js" defer></script>
+  <style>
+    .masthead-meta {
+      color: var(--ink-faint);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      font-weight: var(--weight-body);
+      margin-left: var(--space-2);
+    }
+
+    .install-panel {
+      width: 100%;
+      margin-top: var(--space-3);
+    }
+
+    .install-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .command-block {
+      width: 100%;
+      padding: var(--space-3) 0;
+      border-top: 0.5px solid var(--rule);
+    }
+
+    .command-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-2);
+    }
+
+    .command-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      color: var(--ink-muted);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    .code-well {
+      margin: 0;
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      background: var(--well);
+      color: var(--ink);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      overflow-x: auto;
+    }
+
+    .code-well code {
+      display: block;
+      white-space: pre;
+    }
+
+    .terminal-wrap {
+      width: 100%;
+      border-radius: var(--radius-lg);
+      background: var(--surface-subtle);
+      box-shadow: var(--elevation-edge);
+      overflow: hidden;
+    }
+
+    .terminal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      padding: var(--space-2) var(--space-4);
+      border-bottom: 0.5px solid var(--rule);
+    }
+
+    .terminal-info {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      color: var(--ink-muted);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    .terminal-body {
+      margin: 0;
+      padding: var(--space-4);
+      color: var(--ink);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      overflow-x: auto;
+    }
+
+    .terminal-body code {
+      display: block;
+      white-space: pre;
+    }
+
+    .output-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .spec-table-wrap {
+      width: 100%;
+    }
+
+    .spec-table-wrap .tbl td {
+      padding-block: var(--space-2);
+    }
+
+    [data-ui-mode="landing"] .plans {
+      gap: var(--space-6);
+    }
+
+    [data-ui-mode="landing"] .plan + .plan {
+      border-top: 0;
+    }
+
+    .plan-features li + li {
+      margin-top: var(--space-1);
+    }
+
+    .dialog-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .dialog-title-row h2 {
+      font-size: var(--text-md);
+      line-height: var(--leading-md);
+    }
+
+    .dialog-note {
+      color: var(--ink-muted);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    .dialog-status {
+      color: var(--state-success-fg);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      font-weight: var(--weight-label);
+    }
+
+    [data-ui-mode="landing"] .checksum-line {
+      max-width: none;
+      margin-top: var(--space-2);
+      color: var(--ink-faint);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      word-break: break-all;
+    }
+
+    .checksum-line code {
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 720px) {
+      [data-ui-mode="landing"] .plans {
+        gap: 0;
+      }
+
+      [data-ui-mode="landing"] .plan + .plan {
+        border-top: 0.5px solid var(--rule);
+      }
+
+      [data-component="row"] {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      button[data-component="select"] {
+        width: 100%;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div>
+      <a class="wordmark" href="#overview">Saltline</a>
+      <span class="masthead-meta num">v2.4.0</span>
+    </div>
+    <nav aria-label="Primary">
+      <a href="#output">Output</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#spec">Spec</a>
+      <a href="#pricing">Pricing</a>
+      <button type="button" data-component="button" data-variant="primary" data-size="sm" data-scroll-to="install">Download v2.4</button>
+    </nav>
+  </header>
+
+  <main>
+    <section data-section="overview" id="overview">
+      <h1>Encrypted nightly server backups from one binary.</h1>
+      <p class="lede">Saltline 2.4 snapshots directories on a cron schedule and writes authenticated, deduplicated archives to local disk, SFTP, or S3-compatible storage.</p>
+      <div class="intro-actions">
+        <a href="#install" data-component="button" data-variant="primary" data-size="lg">Download Saltline 2.4</a>
+        <button type="button" data-component="button" data-variant="secondary" data-size="lg" data-open-dialog="manual-dialog">Read the manual</button>
+      </div>
+
+      <div class="install-panel" id="install">
+        <div data-component="group">
+          <div data-component="row">
+            <div class="what">
+              <strong>Static release binary</strong>
+              <span>Choose a platform to copy the install command and verify the release digest.</span>
+            </div>
+            <div class="install-controls">
+              <select data-component="select" id="platform-select" aria-label="Target operating system and architecture">
+                <option value="linux-amd64" selected>Linux x86_64 (static)</option>
+                <option value="linux-arm64">Linux arm64 (static)</option>
+                <option value="darwin-arm64">macOS arm64 (Apple Silicon)</option>
+                <option value="freebsd-amd64">FreeBSD amd64</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="command-block">
+            <div class="command-bar">
+              <div class="command-meta">
+                <span id="pkg-name">saltline-2.4.0-linux-amd64.tar.gz</span>
+                <span class="num" id="pkg-size">6.8 MB</span>
+                <span class="num">MIT license</span>
+              </div>
+              <button type="button" data-component="button" data-variant="secondary" data-size="sm" id="copy-install">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                  <rect x="5" y="5" width="8" height="8" rx="1.5"/>
+                  <path d="M3 10.5V3.5A1.5 1.5 0 0 1 4.5 2h7"/>
+                </svg>
+                <span id="copy-install-label">Copy command</span>
+              </button>
+            </div>
+            <pre class="code-well"><code id="install-command">curl -fsSL https://dl.saltline.sh/v2.4.0/linux-amd64.tar.gz | tar -xz -C /usr/local/bin saltline</code></pre>
+            <p class="checksum-line">SHA-256: <code id="pkg-sha">9b4e7c10d2a845f3e6b1c8a9d04f2a71e5c3b8a1d4f6e9021c7b3a5f8d2e4c19</code></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section data-section="output" id="output">
+      <div class="output-toolbar">
+        <div>
+          <h2>Backup and verify output</h2>
+          <p class="muted">Cron runs log scanned files, uploaded chunks, and exit status.</p>
+        </div>
+        <div data-component="segmented" role="group" aria-label="Sample destination target" id="target-segmented">
+          <button type="button" data-target="s3" aria-pressed="true">S3-compatible</button>
+          <button type="button" data-target="sftp" aria-pressed="false">SFTP</button>
+          <button type="button" data-target="local" aria-pressed="false">Local disk</button>
+        </div>
+      </div>
+
+      <div class="terminal-wrap intro-sample">
+        <div class="terminal-head">
+          <div class="terminal-info">
+            <span id="sample-host">db-01.northbay-ops.net</span>
+            <span class="num" id="sample-cron">cron 0 2 * * * UTC</span>
+            <span data-component="tag" data-variant="success">Verified · exit 0</span>
+          </div>
+          <button type="button" data-component="button" data-variant="ghost" data-size="sm" id="copy-output">
+            <span id="copy-output-label">Copy log</span>
+          </button>
+        </div>
+        <pre class="terminal-body"><code id="sample-output">$ saltline backup --repo s3://hel1.northbay-storage.net/prod-db --source /var/lib/postgresql/dumps --source /etc/nginx
+saltline 2.4.0  repo=s3://hel1.northbay-storage.net/prod-db  cipher=xchacha20-poly1305
+scan      4,812 files  18.42 GiB  parent=snap_20261226_020001
+chunk     384 new / 41,209 reused (99.1% deduplicated)  164.8 MiB uploaded
+prune     kept 7 daily, 4 weekly, 6 monthly  removed 1 expired snapshot
+manifest  snap_20261227_020002  signed=ed25519:7f4a9c12  elapsed=11.4s
+
+$ saltline verify --repo s3://hel1.northbay-storage.net/prod-db --snapshot snap_20261227_020002 --read-data 10%
+verify    manifest signature valid (ed25519:7f4a9c12)
+verify    4,159 / 4,159 sampled chunks passed Poly1305 MAC  0 corrupted  0 missing
+verify    snapshot snap_20261227_020002 ok  elapsed=4.2s  exit=0</code></pre>
+      </div>
+    </section>
+
+    <section data-section="capabilities" id="capabilities">
+      <h2>What Saltline handles on every run</h2>
+      <div class="features">
+        <div class="feature">
+          <h3>Client-side encryption</h3>
+          <p>Derives repository keys with Argon2id and seals every chunk with XChaCha20-Poly1305 before data leaves the server.</p>
+        </div>
+        <div class="feature">
+          <h3>Three storage targets</h3>
+          <p>Writes the same repository format to a mounted local disk, an SFTP host over OpenSSH, or any S3-compatible bucket.</p>
+        </div>
+        <div class="feature">
+          <h3>Cron and lock safety</h3>
+          <p>Installs a cron entry or systemd timer with an advisory file lock so slow nights never overlap two backup jobs.</p>
+        </div>
+        <div class="feature">
+          <h3>Deduplicated transfers</h3>
+          <p>Splits files with content-defined chunking and uploads only modified blocks with zstd compression.</p>
+        </div>
+        <div class="feature">
+          <h3>Automated restore checks</h3>
+          <p>Samples encrypted chunks from remote storage after backup and checks Poly1305 tags and Ed25519 manifest signatures.</p>
+        </div>
+      </div>
+    </section>
+
+    <section data-section="spec" id="spec">
+      <h2>Technical specification</h2>
+      <div class="tw spec-table-wrap">
+        <table class="tbl">
+          <caption>Saltline 2.4.0 runtime and repository parameters</caption>
+          <thead>
+            <tr>
+              <th scope="col">Subsystem</th>
+              <th scope="col">Implementation</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Binary and footprint</td>
+              <td>Single statically linked executable, <span class="num">6.8 MB</span> stripped, zero external runtime libraries</td>
+              <td>Linux, macOS, FreeBSD</td>
+            </tr>
+            <tr>
+              <td>Cryptography</td>
+              <td>XChaCha20-Poly1305 chunk encryption, Argon2id key derivation, Ed25519 manifest signing</td>
+              <td>Keys stay on host</td>
+            </tr>
+            <tr>
+              <td>Backends and transport</td>
+              <td>Local filesystem, SFTP over OpenSSH keys, S3-compatible v4 signing over TLS <span class="num">1.3</span></td>
+              <td>Resumable chunk uploads</td>
+            </tr>
+            <tr>
+              <td>Schedule and retention</td>
+              <td>Native cron expression or systemd timer, advisory lockfile, daily/weekly/monthly prune rules</td>
+              <td>Structured text or JSON logs</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section data-section="pricing" id="pricing">
+      <h2>Pricing</h2>
+      <div class="plans">
+        <article class="plan">
+          <h3 class="plan-name">Personal</h3>
+          <p class="plan-price"><span class="num">$0</span> <span class="plan-cadence">MIT license, free</span></p>
+          <p class="plan-summary">The full Saltline 2.4 binary for personal servers and self-hosted infrastructure.</p>
+          <ul class="plan-features">
+            <li>Local disk, SFTP, and S3-compatible storage targets</li>
+            <li>Unlimited hosts, repositories, and cron schedules</li>
+            <li>Signed binaries and reproducible source builds</li>
+          </ul>
+          <div class="plan-action">
+            <a href="#install" data-component="button" data-variant="secondary">Download Personal</a>
+          </div>
+        </article>
+        <article class="plan">
+          <h3 class="plan-name">Team support</h3>
+          <p class="plan-price"><span class="num">$40</span> <span class="plan-cadence">per month</span></p>
+          <p class="plan-summary">Direct engineering support and maintenance notices for production server fleets.</p>
+          <ul class="plan-features">
+            <li>Same MIT binary with next-business-day issue response</li>
+            <li>Security advisories and signed LTS point releases</li>
+            <li>Restore verification review and invoice billing</li>
+          </ul>
+          <div class="plan-action">
+            <button type="button" data-component="button" data-variant="secondary" data-open-dialog="support-dialog">Request support invoice</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Saltline <span class="num">2.4.0</span> · Encrypted nightly server backups under the MIT license.</p>
+    <nav aria-label="Footer">
+      <a href="#output">Output</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#spec">Spec</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+  </footer>
+
+  <dialog data-component="dialog" id="manual-dialog" aria-labelledby="manual-dialog-title">
+    <div data-slot="header">
+      <div class="dialog-title-row">
+        <h2 id="manual-dialog-title">Saltline 2.4 quick manual</h2>
+        <button type="button" data-component="icon-button" data-variant="muted" data-close-dialog aria-label="Close manual">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div data-slot="body">
+      <p class="dialog-note">Initialize a repository once, schedule nightly backups in cron, and verify chunks from any host with the keyfile.</p>
+      <pre class="code-well"><code># 1. Create an encrypted repository and host keyfile
+saltline init \
+  --repo s3://hel1.northbay-storage.net/prod-db \
+  --key-out /etc/saltline/repo.key
+
+# 2. Run an encrypted backup and apply retention
+saltline backup --config /etc/saltline/nightly.toml --prune
+
+# 3. Verify 10% of stored chunks against Poly1305 tags
+saltline verify \
+  --config /etc/saltline/nightly.toml --read-data 10%
+
+# 4. Install a nightly 02:00 UTC cron job with flock guard
+saltline schedule install --cron "0 2 * * *" \
+  --config /etc/saltline/nightly.toml</code></pre>
+      <p class="dialog-note">Exit codes: <span class="num">0</span> ok, <span class="num">2</span> lock held by active run, <span class="num">3</span> destination unreachable, <span class="num">4</span> MAC or signature mismatch.</p>
+    </div>
+    <div data-slot="footer">
+      <button type="button" data-component="button" data-variant="secondary" data-close-dialog>Close manual</button>
+    </div>
+  </dialog>
+
+  <dialog data-component="dialog" id="support-dialog" aria-labelledby="support-dialog-title">
+    <form id="support-form" method="dialog">
+      <div data-slot="header">
+        <div class="dialog-title-row">
+          <h2 id="support-dialog-title">Request a Team support invoice</h2>
+          <button type="button" data-component="icon-button" data-variant="muted" data-close-dialog aria-label="Close support dialog">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div data-slot="body">
+        <p class="dialog-note">Team support is <span class="num">$40/month</span> billed monthly or annually by invoice, covering up to <span class="num">50</span> hosts.</p>
+        <div data-component="field">
+          <label data-slot="label" for="support-email">Billing email</label>
+          <input data-component="input" id="support-email" name="email" type="email" required placeholder="ops@northbay-ops.net">
+          <p data-slot="hint">We send the invoice and support PGP fingerprint to this address.</p>
+        </div>
+        <div data-component="field">
+          <label data-slot="label" for="support-hosts">Server count</label>
+          <input data-component="input" id="support-hosts" name="hosts" type="number" min="1" max="500" value="12" required>
+        </div>
+        <p class="dialog-status" id="support-status" role="status" hidden></p>
+      </div>
+      <div data-slot="footer">
+        <button type="button" data-component="button" data-variant="secondary" data-close-dialog>Cancel</button>
+        <button type="submit" data-component="button" data-variant="secondary">Send request</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const PLATFORMS = {
+        "linux-amd64": {
+          file: "saltline-2.4.0-linux-amd64.tar.gz",
+          size: "6.8 MB",
+          sha: "9b4e7c10d2a845f3e6b1c8a9d04f2a71e5c3b8a1d4f6e9021c7b3a5f8d2e4c19",
+          cmd: "curl -fsSL https://dl.saltline.sh/v2.4.0/linux-amd64.tar.gz | tar -xz -C /usr/local/bin saltline",
+        },
+        "linux-arm64": {
+          file: "saltline-2.4.0-linux-arm64.tar.gz",
+          size: "6.5 MB",
+          sha: "4c18e9f2b703d5a16e9c40a8f1b2d73e6a9c5b4d8e1f02a37c6d9b1e4a8f2c05",
+          cmd: "curl -fsSL https://dl.saltline.sh/v2.4.0/linux-arm64.tar.gz | tar -xz -C /usr/local/bin saltline",
+        },
+        "darwin-arm64": {
+          file: "saltline-2.4.0-darwin-arm64.tar.gz",
+          size: "7.1 MB",
+          sha: "7d30a5e1f4c8b29d6a1e3c7b90f4d2a8c5e1b6f3a9d4c208e7b1f5a3c9d6e412",
+          cmd: "curl -fsSL https://dl.saltline.sh/v2.4.0/darwin-arm64.tar.gz | tar -xz -C /usr/local/bin saltline",
+        },
+        "freebsd-amd64": {
+          file: "saltline-2.4.0-freebsd-amd64.tar.gz",
+          size: "6.9 MB",
+          sha: "2a6f8d4e1c9b3075a8e2f4c1d9b6a307e5c8d1f4b2a9e6c3d7f0a1b8e4c2d963",
+          cmd: "fetch -qo - https://dl.saltline.sh/v2.4.0/freebsd-amd64.tar.gz | tar -xz -C /usr/local/bin saltline",
+        },
+      };
+
+      const SAMPLES = {
+        s3: {
+          host: "db-01.northbay-ops.net",
+          cron: "cron 0 2 * * * UTC",
+          log: [
+            "$ saltline backup --repo s3://hel1.northbay-storage.net/prod-db --source /var/lib/postgresql/dumps --source /etc/nginx",
+            "saltline 2.4.0  repo=s3://hel1.northbay-storage.net/prod-db  cipher=xchacha20-poly1305",
+            "scan      4,812 files  18.42 GiB  parent=snap_20261226_020001",
+            "chunk     384 new / 41,209 reused (99.1% deduplicated)  164.8 MiB uploaded",
+            "prune     kept 7 daily, 4 weekly, 6 monthly  removed 1 expired snapshot",
+            "manifest  snap_20261227_020002  signed=ed25519:7f4a9c12  elapsed=11.4s",
+            "",
+            "$ saltline verify --repo s3://hel1.northbay-storage.net/prod-db --snapshot snap_20261227_020002 --read-data 10%",
+            "verify    manifest signature valid (ed25519:7f4a9c12)",
+            "verify    4,159 / 4,159 sampled chunks passed Poly1305 MAC  0 corrupted  0 missing",
+            "verify    snapshot snap_20261227_020002 ok  elapsed=4.2s  exit=0",
+          ].join("\n"),
+        },
+        sftp: {
+          host: "mail-02.northbay-ops.net",
+          cron: "cron 30 2 * * * UTC",
+          log: [
+            "$ saltline backup --repo sftp://backup@vault-01.internal:2222/srv/mail --source /var/vmail --source /etc/postfix",
+            "saltline 2.4.0  repo=sftp://backup@vault-01.internal:2222/srv/mail  cipher=xchacha20-poly1305",
+            "scan      31,405 files  9.14 GiB  parent=snap_20261226_023001",
+            "chunk     212 new / 22,980 reused (99.1% deduplicated)  48.2 MiB uploaded",
+            "prune     kept 14 daily, 8 weekly  removed 1 expired snapshot",
+            "manifest  snap_20261227_023002  signed=ed25519:3c81b04e  elapsed=6.9s",
+            "",
+            "$ saltline verify --repo sftp://backup@vault-01.internal:2222/srv/mail --snapshot snap_20261227_023002 --read-data 10%",
+            "verify    manifest signature valid (ed25519:3c81b04e)",
+            "verify    2,319 / 2,319 sampled chunks passed Poly1305 MAC  0 corrupted  0 missing",
+            "verify    snapshot snap_20261227_023002 ok  elapsed=2.8s  exit=0",
+          ].join("\n"),
+        },
+        local: {
+          host: "app-04.northbay-ops.net",
+          cron: "cron 15 3 * * * UTC",
+          log: [
+            "$ saltline backup --repo /mnt/backup-zfs/app-04 --source /srv/app/data --source /etc/systemd/system",
+            "saltline 2.4.0  repo=/mnt/backup-zfs/app-04  cipher=xchacha20-poly1305",
+            "scan      12,190 files  6.78 GiB  parent=snap_20261226_031501",
+            "chunk     129 new / 15,442 reused (99.2% deduplicated)  31.6 MiB written",
+            "prune     kept 7 daily, 4 weekly  removed 0 expired snapshots",
+            "manifest  snap_20261227_031502  signed=ed25519:91e2d40b  elapsed=2.1s",
+            "",
+            "$ saltline verify --repo /mnt/backup-zfs/app-04 --snapshot snap_20261227_031502 --read-data 100%",
+            "verify    manifest signature valid (ed25519:91e2d40b)",
+            "verify    15,571 / 15,571 chunks passed Poly1305 MAC  0 corrupted  0 missing",
+            "verify    snapshot snap_20261227_031502 ok  elapsed=3.7s  exit=0",
+          ].join("\n"),
+        },
+      };
+
+      const platformSelect = document.getElementById("platform-select");
+      const pkgName = document.getElementById("pkg-name");
+      const pkgSize = document.getElementById("pkg-size");
+      const pkgSha = document.getElementById("pkg-sha");
+      const installCommand = document.getElementById("install-command");
+      const copyInstall = document.getElementById("copy-install");
+      const copyInstallLabel = document.getElementById("copy-install-label");
+
+      const targetSegmented = document.getElementById("target-segmented");
+      const sampleHost = document.getElementById("sample-host");
+      const sampleCron = document.getElementById("sample-cron");
+      const sampleOutput = document.getElementById("sample-output");
+      const copyOutput = document.getElementById("copy-output");
+      const copyOutputLabel = document.getElementById("copy-output-label");
+
+      function updatePlatform() {
+        const entry = PLATFORMS[platformSelect.value] ?? PLATFORMS["linux-amd64"];
+        pkgName.textContent = entry.file;
+        pkgSize.textContent = entry.size;
+        pkgSha.textContent = entry.sha;
+        installCommand.textContent = entry.cmd;
+      }
+
+      platformSelect.addEventListener("change", updatePlatform);
+
+      async function copyText(text, labelEl, defaultText) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "");
+          area.style.position = "fixed";
+          area.style.left = "-9999px";
+          document.body.append(area);
+          area.select();
+          document.execCommand("copy");
+          area.remove();
+        }
+        labelEl.textContent = "Copied";
+        window.setTimeout(() => {
+          labelEl.textContent = defaultText;
+        }, 1600);
+      }
+
+      copyInstall.addEventListener("click", () => {
+        copyText(installCommand.textContent ?? "", copyInstallLabel, "Copy command");
+      });
+
+      copyOutput.addEventListener("click", () => {
+        copyText(sampleOutput.textContent ?? "", copyOutputLabel, "Copy log");
+      });
+
+      targetSegmented.addEventListener("click", (event) => {
+        const btn = event.target instanceof Element ? event.target.closest("button[data-target]") : null;
+        if (!btn) return;
+        const key = btn.getAttribute("data-target");
+        const sample = key ? SAMPLES[key] : null;
+        if (!sample) return;
+        for (const other of targetSegmented.querySelectorAll("button[data-target]")) {
+          other.setAttribute("aria-pressed", String(other === btn));
+        }
+        sampleHost.textContent = sample.host;
+        sampleCron.textContent = sample.cron;
+        sampleOutput.textContent = sample.log;
+      });
+
+      document.addEventListener("click", (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) return;
+        const scroller = target.closest("[data-scroll-to]");
+        if (scroller) {
+          const dest = document.getElementById(scroller.getAttribute("data-scroll-to") ?? "");
+          dest?.scrollIntoView({ behavior: "auto", block: "start" });
+          return;
+        }
+        const opener = target.closest("[data-open-dialog]");
+        if (opener) {
+          const dialog = document.getElementById(opener.getAttribute("data-open-dialog") ?? "");
+          if (dialog && typeof dialog.showModal === "function" && !dialog.open) {
+            dialog.showModal();
+          }
+          return;
+        }
+        const closer = target.closest("[data-close-dialog]");
+        if (closer) {
+          closer.closest("dialog")?.close();
+        }
+      });
+
+      const supportForm = document.getElementById("support-form");
+      const supportStatus = document.getElementById("support-status");
+      supportForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const email = document.getElementById("support-email").value.trim();
+        const hosts = document.getElementById("support-hosts").value.trim();
+        if (!email) return;
+        supportStatus.textContent = `Drafted Team support invoice request for ${email} (${hosts} hosts).`;
+        supportStatus.hidden = false;
+      });
+    })();
+  </script>
+</body>
+</html>

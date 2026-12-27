@@ -1,0 +1,1829 @@
+<!doctype html>
+<html lang="en" data-color-scheme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kestrelhardware.com — DNS &amp; TLS</title>
+    <link rel="stylesheet" href="/systems/kumo/tokens.css" />
+    <link rel="stylesheet" href="/systems/kumo/primitives.css" />
+    <link rel="stylesheet" href="/systems/kumo/app.css" />
+    <script>
+      {
+        const saved = localStorage.getItem("kestrel-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.colorScheme = saved;
+        } else if (saved === "system") {
+          document.documentElement.dataset.colorScheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+      }
+    </script>
+    <style>
+      .topbar-main {
+        justify-content: space-between;
+        gap: var(--space-4);
+      }
+
+      .topbar-status {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        flex-shrink: 0;
+      }
+
+      .zone-mark {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-width: 0;
+      }
+
+      .zone-mark svg {
+        flex-shrink: 0;
+        color: var(--kumo-text-subtle);
+      }
+
+      .zone-picker {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        width: 100%;
+        margin-bottom: var(--space-3);
+        padding: var(--space-2) var(--space-3);
+        border: 1px solid var(--kumo-hairline);
+        border-radius: var(--radius-lg);
+        background-color: var(--kumo-base);
+        color: var(--kumo-text-default);
+        font-size: var(--text-sm);
+        line-height: var(--leading-sm);
+        font-weight: 500;
+      }
+
+      .zone-picker-sub {
+        color: var(--kumo-text-subtle);
+        font-size: var(--text-xs);
+        line-height: var(--leading-xs);
+        font-weight: 400;
+      }
+
+      .console-frame {
+        min-width: 0;
+        min-height: calc(100dvh - 48px);
+        background-color: var(--kumo-canvas);
+      }
+
+      @media (width >= 1024px) {
+        .console-frame {
+          border-right: 1px solid var(--kumo-hairline);
+        }
+      }
+
+      .console-body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-6);
+        width: 100%;
+        min-width: 0;
+        max-width: var(--page-max);
+        padding: var(--space-5) var(--space-4) var(--space-7);
+      }
+
+      @media (width >= 768px) {
+        .console-body {
+          padding: var(--space-6) var(--space-6) var(--space-8);
+        }
+      }
+
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding-bottom: var(--space-5);
+        border-bottom: 1px solid var(--kumo-hairline);
+      }
+
+      .page-title-block {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+        min-width: 0;
+      }
+
+      .page-title-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+      }
+
+      .page-title-row h1 {
+        color: var(--kumo-text-strong);
+        font-size: var(--text-xl);
+        line-height: var(--leading-xl);
+        font-weight: 600;
+      }
+
+      .page-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+      }
+
+      .console-section {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        min-width: 0;
+        scroll-margin-top: var(--space-8);
+      }
+
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-2);
+      }
+
+      .section-head h2 {
+        color: var(--kumo-text-strong);
+        font-size: var(--text-md);
+        line-height: var(--leading-md);
+        font-weight: 600;
+      }
+
+      .section-summary {
+        color: var(--kumo-text-subtle);
+        font-size: var(--text-sm);
+        line-height: var(--leading-sm);
+      }
+
+      .records-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+      }
+
+      .records-search {
+        flex: 1 1 240px;
+        min-width: 200px;
+      }
+
+      .records-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+      }
+
+      .seg-scroll {
+        max-width: 100%;
+        overflow-x: auto;
+      }
+
+      .tw {
+        position: relative;
+      }
+
+      .records-table {
+        min-width: 720px;
+      }
+
+      .proxy-cell [data-component="switch"] {
+        position: relative;
+      }
+
+      .record-name {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .record-host {
+        color: var(--kumo-text-strong);
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .record-domain-suffix {
+        color: var(--kumo-text-subtle);
+        font-weight: 400;
+      }
+
+      .record-comment {
+        color: var(--kumo-text-subtle);
+        font-size: var(--text-xs);
+        line-height: var(--leading-xs);
+      }
+
+      .record-content {
+        display: block;
+        max-width: 340px;
+        overflow: hidden;
+        color: var(--kumo-text-default);
+        font-size: var(--text-sm);
+        line-height: var(--leading-sm);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .proxy-cell {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        white-space: nowrap;
+      }
+
+      .proxy-label {
+        font-size: var(--text-sm);
+        line-height: var(--leading-sm);
+      }
+
+      .proxy-label[data-proxied="true"] {
+        color: var(--kumo-text-default);
+        font-weight: 500;
+      }
+
+      .proxy-label[data-proxied="false"] {
+        color: var(--kumo-text-subtle);
+      }
+
+      .row-actions {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--space-1);
+      }
+
+      .table-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-2);
+        padding: var(--space-6) var(--space-4);
+      }
+
+      .table-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4);
+        border-top: 1px solid var(--kumo-hairline);
+        background-color: var(--kumo-elevated);
+        color: var(--kumo-text-subtle);
+        font-size: var(--text-xs);
+        line-height: var(--leading-xs);
+      }
+
+      .ns-list {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+      }
+
+      .settings-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
+        align-items: start;
+      }
+
+      @media (width >= 1024px) {
+        .settings-grid {
+          grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        }
+      }
+
+      .layer-head-row {
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      [data-component="layer-card"] > [data-slot="primary"].settings-card-body {
+        gap: 0;
+        padding: 0;
+      }
+
+      [data-component="layer-card"] > [data-slot="primary"].settings-card-body [data-component="row"] {
+        padding: var(--space-4);
+        gap: var(--space-4);
+      }
+
+      @media (width < 520px) {
+        [data-component="layer-card"] > [data-slot="primary"].settings-card-body [data-component="row"] {
+          flex-wrap: wrap;
+        }
+      }
+
+      [data-component="layer-card"] > [data-slot="primary"].settings-card-body .row-control {
+        flex-shrink: 0;
+      }
+
+      .tls-banner-wrap {
+        padding: 0 var(--space-4) var(--space-4);
+      }
+
+      .dnssec-body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        min-width: 0;
+      }
+
+      .dnssec-body [data-component="clipboard-text"] {
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .dnssec-body [data-component="clipboard-text"] > [data-slot="text"] {
+        min-width: 0;
+      }
+
+      .dnssec-meta {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-3);
+        padding: var(--space-3);
+        border: 1px solid var(--kumo-hairline);
+        border-radius: var(--radius-md);
+        background-color: var(--kumo-elevated);
+      }
+
+      @media (width < 520px) {
+        .dnssec-meta {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .meta-pair {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .meta-pair dt {
+        color: var(--kumo-text-subtle);
+        font-size: var(--text-xs);
+        line-height: var(--leading-xs);
+      }
+
+      .meta-pair dd {
+        color: var(--kumo-text-strong);
+        font-size: var(--text-sm);
+        line-height: var(--leading-sm);
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .dnssec-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+      }
+
+      .dialog-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+      }
+
+      .form-row-two {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: var(--space-3);
+      }
+
+      @media (width < 520px) {
+        .form-row-two {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .dialog-switch-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: var(--space-3);
+        border: 1px solid var(--kumo-hairline);
+        border-radius: var(--radius-lg);
+        background-color: var(--kumo-elevated);
+      }
+
+      .dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--space-2);
+        padding-top: var(--space-2);
+        border-top: 1px solid var(--kumo-hairline);
+      }
+
+      .full-select {
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="phone-bar">
+        <button type="button" aria-label="Open menu" data-component="icon-button" id="drawer-open">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"></path>
+          </svg>
+        </button>
+        <span class="wordmark">kestrelhardware.com</span>
+        <button type="button" aria-label="Select theme, current theme is light" data-component="icon-button" popovertarget="theme-menu">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <aside class="drawer" aria-label="Zone navigation">
+        <div class="drawer-head">
+          <span class="wordmark">Kestrel Hardware</span>
+          <button type="button" aria-label="Close menu" data-component="icon-button" id="drawer-close">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+              <path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="sidebar-scroll">
+          <div class="zone-picker">
+            <div>
+              <div>kestrelhardware.com</div>
+              <div class="zone-picker-sub">Primary zone</div>
+            </div>
+            <span data-component="tag"><span aria-hidden="true" data-component="status-dot" data-variant="success"></span>Active</span>
+          </div>
+          <ul class="nav">
+            <li><a href="#dns-records" aria-current="page" data-nav-link>DNS records</a></li>
+            <li><a href="#tls-edge" data-nav-link>TLS &amp; HTTPS</a></li>
+            <li><a href="#dnssec" data-nav-link>DNSSEC</a></li>
+          </ul>
+          <hr />
+          <div class="nav-section">
+            <button type="button" aria-expanded="true">
+              <span>Edge network</span>
+              <svg width="12" height="12" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path>
+              </svg>
+            </button>
+            <ul class="nav">
+              <li><a href="#dns-records" data-nav-link>Nameservers</a></li>
+              <li><a href="#tls-edge" data-nav-link>Edge certificates</a></li>
+              <li><a href="#tls-edge" data-nav-link>Origin rules</a></li>
+              <li><a href="#dnssec" data-nav-link>DS records</a></li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+      <div class="drawer-scrim"></div>
+
+      <div class="rail">
+        <div class="rail-head">
+          <button type="button" aria-label="Toggle sidebar" data-component="icon-button" id="sidebar-toggle">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+              <path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,56H80V200H40ZM216,200H96V56H216V200Z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="rail-title">
+        <span class="zone-mark">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm87.63,96H175.8c-1.41-28.46-10.27-55.47-25.12-77.05A88.29,88.29,0,0,1,215.63,120ZM128,215.89c-18.73-20.27-30.04-49.59-31.77-79.89h63.54C158,166.3,146.73,195.62,128,215.89ZM96.23,120c1.73-30.3,13.04-59.62,31.77-79.89,18.73,20.27,30.04,49.59,31.77,79.89Zm9.09-77.05C90.47,64.53,81.61,91.54,80.2,120H40.37A88.29,88.29,0,0,1,105.32,42.95ZM40.37,136H80.2c1.41,28.46,10.27,55.47,25.12,77.05A88.29,88.29,0,0,1,40.37,136Zm110.31,77.05c14.85-21.58,23.71-48.59,25.12-77.05h39.83A88.29,88.29,0,0,1,150.68,213.05Z"></path>
+          </svg>
+          <span>Kestrel Hardware</span>
+        </span>
+      </div>
+
+      <aside class="sidebar" aria-label="Zone navigation">
+        <div class="sidebar-head"></div>
+        <div class="sidebar-scroll">
+          <div class="zone-picker">
+            <div>
+              <div>kestrelhardware.com</div>
+              <div class="zone-picker-sub">Primary zone</div>
+            </div>
+            <span data-component="tag"><span aria-hidden="true" data-component="status-dot" data-variant="success"></span>Active</span>
+          </div>
+          <ul class="nav">
+            <li><a href="#dns-records" aria-current="page" data-nav-link>DNS records</a></li>
+            <li><a href="#tls-edge" data-nav-link>TLS &amp; HTTPS</a></li>
+            <li><a href="#dnssec" data-nav-link>DNSSEC</a></li>
+          </ul>
+          <hr />
+          <div class="nav-section">
+            <button type="button" aria-expanded="true">
+              <span>Edge network</span>
+              <svg width="12" height="12" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path>
+              </svg>
+            </button>
+            <ul class="nav">
+              <li><a href="#dns-records" data-nav-link>Nameservers</a></li>
+              <li><a href="#tls-edge" data-nav-link>Edge certificates</a></li>
+              <li><a href="#tls-edge" data-nav-link>Origin rules</a></li>
+              <li><a href="#dnssec" data-nav-link>DS records</a></li>
+            </ul>
+          </div>
+          <div class="nav-section">
+            <button type="button" aria-expanded="true">
+              <span>Audit &amp; zone</span>
+              <svg width="12" height="12" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path>
+              </svg>
+            </button>
+            <ul class="nav">
+              <li><a href="#dns-records" data-nav-link>Zone file export</a></li>
+              <li><a href="#dnssec" data-nav-link>Key rotation</a></li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <div id="main-content" class="page">
+        <header class="topbar">
+          <div class="topbar-main">
+            <nav data-component="breadcrumbs" data-size="sm" aria-label="Breadcrumbs">
+              <a href="#dns-records">Kestrel Hardware</a>
+              <span data-slot="separator" aria-hidden="true">/</span>
+              <a href="#dns-records">kestrelhardware.com</a>
+              <span data-slot="separator" aria-hidden="true">/</span>
+              <span aria-current="page">DNS &amp; TLS</span>
+            </nav>
+            <div class="topbar-status">
+              <span data-component="tag" data-variant="outline">Full setup</span>
+            </div>
+          </div>
+          <div class="topbar-end">
+            <button type="button" aria-label="Select theme, current theme is light" data-component="icon-button" popovertarget="theme-menu">
+              <svg width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                <path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <main>
+          <div class="console-frame">
+            <div class="console-body">
+              <div class="page-header">
+                <div class="page-title-block">
+                  <div class="page-title-row">
+                    <h1>kestrelhardware.com</h1>
+                  </div>
+                  <p data-component="text" data-variant="secondary">
+                    Manage DNS records, edge proxy routing, and transport encryption for the primary zone.
+                  </p>
+                </div>
+                <div class="page-actions">
+                  <button type="button" data-component="button" data-variant="secondary" id="export-zone-btn">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                      <path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"></path>
+                    </svg>
+                    Export zone
+                  </button>
+                  <button type="button" data-component="button" data-variant="primary" id="add-record-btn">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                      <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path>
+                    </svg>
+                    Add record
+                  </button>
+                </div>
+              </div>
+
+              <section class="console-section" id="dns-records" aria-labelledby="dns-heading">
+                <div class="section-head">
+                  <h2 id="dns-heading">DNS records</h2>
+                  <p class="section-summary num" id="records-summary">11 records · 6 proxied · 5 DNS only</p>
+                </div>
+
+                <div class="records-controls">
+                  <label data-component="search" class="records-search">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                      <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path>
+                    </svg>
+                    <input type="search" id="record-search" aria-label="Search DNS records" placeholder="Search name, content, or comment..." autocomplete="off" />
+                  </label>
+
+                  <div class="records-filters">
+                    <div class="seg-scroll">
+                      <div data-component="segmented" id="type-filter" role="group" aria-label="Filter by record type">
+                        <button type="button" data-type="ALL" aria-pressed="true">All</button>
+                        <button type="button" data-type="A" aria-pressed="false">A</button>
+                        <button type="button" data-type="AAAA" aria-pressed="false">AAAA</button>
+                        <button type="button" data-type="CNAME" aria-pressed="false">CNAME</button>
+                        <button type="button" data-type="MX" aria-pressed="false">MX</button>
+                        <button type="button" data-type="TXT" aria-pressed="false">TXT</button>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      role="combobox"
+                      aria-label="Filter by proxy status"
+                      data-component="select"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                      id="proxy-filter-btn"
+                      popovertarget="proxy-filter-list"
+                    >
+                      <span data-slot="select-value">All traffic</span>
+                      <span aria-hidden="true" data-slot="select-chevron"></span>
+                    </button>
+                  </div>
+                </div>
+
+                <div data-component="card">
+                  <div class="tw">
+                    <table data-component="table" class="records-table" aria-label="DNS records for kestrelhardware.com">
+                      <thead data-size="compact">
+                        <tr>
+                          <th scope="col">Type</th>
+                          <th scope="col">Name</th>
+                          <th scope="col">Content</th>
+                          <th scope="col">Proxy status</th>
+                          <th scope="col">TTL</th>
+                          <th scope="col" class="end">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody id="records-tbody"></tbody>
+                    </table>
+                  </div>
+                  <div class="table-empty" id="records-empty" hidden>
+                    <p data-component="text" data-weight="medium">No matching DNS records</p>
+                    <p data-component="text" data-size="sm" data-variant="secondary">Adjust your search query or clear the active type and proxy filters.</p>
+                    <button type="button" data-component="button" data-variant="secondary" data-size="sm" id="reset-filters-btn">Reset filters</button>
+                  </div>
+                  <div class="table-foot">
+                    <div class="ns-list">
+                      <span>Authoritative nameservers:</span>
+                      <code>ns1.kestrel-edge.net</code>
+                      <code>ns2.kestrel-edge.net</code>
+                    </div>
+                    <span class="num" id="records-shown-count">Showing 11 of 11 records</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="console-section" id="tls-edge" aria-labelledby="tls-heading">
+                <div class="section-head">
+                  <h2 id="tls-heading">TLS &amp; edge settings</h2>
+                  <p class="section-summary">Universal edge certificate valid until <time datetime="2027-12-14">Dec 14, 2027</time></p>
+                </div>
+
+                <div class="settings-grid">
+                  <div data-component="layer-card">
+                    <div data-slot="secondary" class="layer-head-row">
+                      <span>Edge TLS &amp; HTTPS</span>
+                      <span data-component="tag">
+                        <span aria-hidden="true" data-component="status-dot" data-variant="success"></span>
+                        Full (strict)
+                      </span>
+                    </div>
+                    <div data-slot="primary" class="settings-card-body">
+                      <div data-component="row">
+                        <div class="what">
+                          <strong>Minimum TLS version</strong>
+                          <span>Reject HTTPS handshakes that negotiate a TLS protocol version older than this setting.</span>
+                        </div>
+                        <div class="row-control">
+                          <button
+                            type="button"
+                            role="combobox"
+                            aria-label="Minimum TLS version"
+                            data-component="select"
+                            aria-haspopup="listbox"
+                            aria-expanded="false"
+                            id="min-tls-btn"
+                            popovertarget="min-tls-list"
+                          >
+                            <span data-slot="select-value">TLS 1.2 (Recommended)</span>
+                            <span aria-hidden="true" data-slot="select-chevron"></span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="tls-banner-wrap" id="tls-warning-wrap" hidden>
+                        <div data-component="banner" data-variant="warning" data-size="sm">
+                          <svg fill="currentColor" viewBox="0 0 256 256" data-slot="icon" aria-hidden="true">
+                            <path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z"></path>
+                          </svg>
+                          <div data-slot="content">
+                            <p data-slot="description" id="tls-warning-text">TLS 1.0 and 1.1 are deprecated by RFC 8996 and fail modern compliance checks.</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div data-component="row">
+                        <div class="what">
+                          <strong>Automatic HTTPS rewrites</strong>
+                          <span>Rewrite insecure http:// asset URLs in HTML responses to https:// to eliminate mixed content.</span>
+                        </div>
+                        <div class="row-control">
+                          <label data-component="switch">
+                            <input type="checkbox" role="switch" id="auto-https-switch" checked aria-label="Automatic HTTPS rewrites" />
+                            <span data-slot="switch-control"><span data-slot="switch-thumb"></span></span>
+                          </label>
+                        </div>
+                      </div>
+
+                      <div data-component="row">
+                        <div class="what">
+                          <strong>Always Use HTTPS</strong>
+                          <span>Redirect all plaintext HTTP requests to HTTPS with a permanent 301 edge redirect.</span>
+                        </div>
+                        <div class="row-control">
+                          <label data-component="switch">
+                            <input type="checkbox" role="switch" id="always-https-switch" checked aria-label="Always Use HTTPS" />
+                            <span data-slot="switch-control"><span data-slot="switch-thumb"></span></span>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div data-component="layer-card" id="dnssec">
+                    <div data-slot="secondary" class="layer-head-row">
+                      <span>DNSSEC</span>
+                      <span data-component="tag" id="dnssec-status-tag">
+                        <span aria-hidden="true" data-component="status-dot" data-variant="success" id="dnssec-status-dot"></span>
+                        <span id="dnssec-status-text">Active</span>
+                      </span>
+                    </div>
+                    <div data-slot="primary" class="dnssec-body">
+                      <p data-component="text" data-size="sm" data-variant="secondary" id="dnssec-summary">
+                        Zone responses for kestrelhardware.com are signed with ECDSA P-256 and verified by upstream resolvers via the published DS record.
+                      </p>
+
+                      <dl class="dnssec-meta" id="dnssec-meta">
+                        <div class="meta-pair">
+                          <dt>Key tag</dt>
+                          <dd class="num">2371</dd>
+                        </div>
+                        <div class="meta-pair">
+                          <dt>Algorithm</dt>
+                          <dd class="num">13 (ECDSAP256)</dd>
+                        </div>
+                        <div class="meta-pair">
+                          <dt>Digest type</dt>
+                          <dd class="num">2 (SHA-256)</dd>
+                        </div>
+                      </dl>
+
+                      <div data-component="field" id="dnssec-ds-field">
+                        <span data-slot="label">DS record digest</span>
+                        <div data-component="clipboard-text" data-size="sm">
+                          <span data-slot="text" id="ds-record-text">kestrelhardware.com. 3600 IN DS 2371 13 2 9F4C2A7E18B304D1C6E52F8A90D7B4E21C6F8A3B5E9D04127A6C3F8E1B2D4A90</span>
+                          <button type="button" aria-label="Copy DS record" data-slot="copy" id="copy-ds-btn">
+                            <span>
+                              <svg width="14" height="14" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                                <path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"></path>
+                              </svg>
+                            </span>
+                            <span>
+                              <svg width="14" height="14" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                                <path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"></path>
+                              </svg>
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="dnssec-actions">
+                        <span data-component="text" data-size="xs" data-variant="secondary" id="dnssec-updated">Verified at registrar · key rotated <time datetime="2026-10-03">Oct 3, 2026</time></span>
+                        <button type="button" data-component="button" data-variant="secondary" data-size="sm" id="dnssec-toggle-btn">Disable DNSSEC</button>
+                      </div>
+
+                      <details data-component="collapsible">
+                        <summary>Registrar verification details</summary>
+                        <div data-slot="content">
+                          <p data-component="text" data-size="sm" data-variant="secondary">
+                            Before disabling DNSSEC here, remove the matching DS record at your domain registrar and wait for the parent zone TTL to expire to prevent resolution failures.
+                          </p>
+                        </div>
+                      </details>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Theme menu popover -->
+    <div id="theme-menu" popover data-component="menu" role="menu" aria-label="Theme" tabindex="-1">
+      <div data-slot="menu-group-label" aria-hidden="true">Theme</div>
+      <div data-component="menu-item" role="menuitemradio" tabindex="-1" aria-checked="true" data-value="light">
+        <svg aria-hidden="true" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+          <path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"></path>
+        </svg>
+        Light
+        <span data-slot="menu-item-indicator" data-checked aria-hidden="true"></span>
+      </div>
+      <div data-component="menu-item" role="menuitemradio" tabindex="-1" aria-checked="false" data-value="dark">
+        <svg aria-hidden="true" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+          <path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"></path>
+        </svg>
+        Dark
+        <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+      </div>
+      <div data-component="menu-item" role="menuitemradio" tabindex="-1" aria-checked="false" data-value="system">
+        <svg aria-hidden="true" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+          <path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24h72v16H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V200h72a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40ZM48,56H208a8,8,0,0,1,8,8v80H40V64A8,8,0,0,1,48,56ZM208,184H48a8,8,0,0,1-8-8V160H216v16A8,8,0,0,1,208,184Z"></path>
+        </svg>
+        System
+        <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <!-- Proxy filter listbox -->
+    <div id="proxy-filter-list" popover="auto" data-component="menu" data-slot="select-content" tabindex="-1" role="listbox" aria-label="Proxy status filter">
+      <div data-slot="select-listbox" role="presentation">
+        <div data-component="menu-item" role="option" aria-selected="true" data-value="all">
+          <div data-slot="menu-item-content">All traffic</div>
+          <span data-slot="menu-item-indicator" data-checked aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false" data-value="proxied">
+          <div data-slot="menu-item-content">Proxied only</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false" data-value="dns-only">
+          <div data-slot="menu-item-content">DNS only</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Minimum TLS version listbox -->
+    <div id="min-tls-list" popover="auto" data-component="menu" data-slot="select-content" tabindex="-1" role="listbox" aria-label="Minimum TLS version">
+      <div data-slot="select-listbox" role="presentation">
+        <div data-component="menu-item" role="option" aria-selected="false" data-value="1.0">
+          <div data-slot="menu-item-content">TLS 1.0</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false" data-value="1.1">
+          <div data-slot="menu-item-content">TLS 1.1</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="true" data-value="1.2">
+          <div data-slot="menu-item-content">TLS 1.2 (Recommended)</div>
+          <span data-slot="menu-item-indicator" data-checked aria-hidden="true"></span>
+        </div>
+        <div data-component="menu-item" role="option" aria-selected="false" data-value="1.3">
+          <div data-slot="menu-item-content">TLS 1.3</div>
+          <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Record dialog (LayerDialog) -->
+    <dialog id="record-dialog" data-component="dialog" data-variant="layer" aria-labelledby="record-dialog-title" aria-describedby="record-dialog-desc">
+      <div data-slot="surface">
+        <div data-slot="header">
+          <div>
+            <h2 id="record-dialog-title" data-slot="title">Add DNS record</h2>
+            <p id="record-dialog-desc" data-slot="description">Updates propagate to kestrelhardware.com edge nodes immediately.</p>
+          </div>
+          <button type="button" data-component="icon-button" data-size="sm" aria-label="Close dialog" data-close>
+            <svg aria-hidden="true" width="15" height="15" fill="currentColor" viewBox="0 0 256 256">
+              <path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path>
+            </svg>
+          </button>
+        </div>
+        <div data-slot="body">
+          <form id="record-form" class="dialog-form" novalidate>
+            <div class="form-row-two">
+              <div data-component="field">
+                <span data-slot="label" id="form-type-label">Record type</span>
+                <button
+                  type="button"
+                  role="combobox"
+                  aria-labelledby="form-type-label"
+                  data-component="select"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  class="full-select"
+                  id="form-type-btn"
+                  popovertarget="form-type-list"
+                >
+                  <span data-slot="select-value">A</span>
+                  <span aria-hidden="true" data-slot="select-chevron"></span>
+                </button>
+              </div>
+              <div data-component="field">
+                <span data-slot="label" id="form-ttl-label">TTL</span>
+                <button
+                  type="button"
+                  role="combobox"
+                  aria-labelledby="form-ttl-label"
+                  data-component="select"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  class="full-select"
+                  id="form-ttl-btn"
+                  popovertarget="form-ttl-list"
+                >
+                  <span data-slot="select-value">Auto</span>
+                  <span aria-hidden="true" data-slot="select-chevron"></span>
+                </button>
+              </div>
+            </div>
+
+            <div data-component="field" id="field-name">
+              <label data-slot="label" for="form-name">Name</label>
+              <label data-component="input-group">
+                <input id="form-name" name="name" placeholder="@ or subdomain" autocomplete="off" />
+                <span data-slot="suffix"><span>.kestrelhardware.com</span></span>
+              </label>
+              <span data-slot="hint">Use @ for the zone apex kestrelhardware.com.</span>
+              <span data-slot="error" id="error-name" hidden></span>
+            </div>
+
+            <div data-component="field" id="field-priority" hidden>
+              <label data-slot="label" for="form-priority">Priority</label>
+              <input id="form-priority" name="priority" type="number" min="0" max="65535" value="10" data-component="input" />
+              <span data-slot="error" id="error-priority" hidden></span>
+            </div>
+
+            <div data-component="field" id="field-content">
+              <label data-slot="label" for="form-content" id="form-content-label">IPv4 address</label>
+              <input id="form-content" name="content" placeholder="198.51.100.55" data-component="input" autocomplete="off" />
+              <span data-slot="error" id="error-content" hidden></span>
+            </div>
+
+            <div class="dialog-switch-row">
+              <div class="what">
+                <strong>Proxy through edge</strong>
+                <span id="form-proxy-hint">Hide origin IP and enforce edge TLS settings.</span>
+              </div>
+              <label data-component="switch" id="form-proxy-wrap">
+                <input type="checkbox" role="switch" id="form-proxied" checked aria-label="Proxy through edge" />
+                <span data-slot="switch-control"><span data-slot="switch-thumb"></span></span>
+              </label>
+            </div>
+
+            <div data-component="field">
+              <label data-slot="label" for="form-comment">Comment <span>(optional)</span></label>
+              <input id="form-comment" name="comment" placeholder="Purpose or owning service" data-component="input" autocomplete="off" />
+            </div>
+
+            <div class="dialog-actions">
+              <button type="button" data-component="button" data-variant="secondary" data-close>Cancel</button>
+              <button type="submit" data-component="button" data-variant="primary" id="form-submit-btn">Save record</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Record form select listboxes (inside modal dialog so they stay interactive) -->
+      <div id="form-type-list" popover="auto" data-component="menu" data-slot="select-content" tabindex="-1" role="listbox" aria-label="Record type">
+        <div data-slot="select-listbox" role="presentation">
+          <div data-component="menu-item" role="option" aria-selected="true" data-value="A">
+            <div data-slot="menu-item-content">A</div>
+            <span data-slot="menu-item-indicator" data-checked aria-hidden="true"></span>
+          </div>
+          <div data-component="menu-item" role="option" aria-selected="false" data-value="AAAA">
+            <div data-slot="menu-item-content">AAAA</div>
+            <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+          </div>
+          <div data-component="menu-item" role="option" aria-selected="false" data-value="CNAME">
+            <div data-slot="menu-item-content">CNAME</div>
+            <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+          </div>
+          <div data-component="menu-item" role="option" aria-selected="false" data-value="MX">
+            <div data-slot="menu-item-content">MX</div>
+            <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+          </div>
+          <div data-component="menu-item" role="option" aria-selected="false" data-value="TXT">
+            <div data-slot="menu-item-content">TXT</div>
+            <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="form-ttl-list" popover="auto" data-component="menu" data-slot="select-content" tabindex="-1" role="listbox" aria-label="Record TTL">
+        <div data-slot="select-listbox" role="presentation">
+          <div data-component="menu-item" role="option" aria-selected="true" data-value="Auto">
+            <div data-slot="menu-item-content">Auto</div>
+            <span data-slot="menu-item-indicator" data-checked aria-hidden="true"></span>
+          </div>
+          <div data-component="menu-item" role="option" aria-selected="false" data-value="60 s">
+            <div data-slot="menu-item-content">60 s</div>
+            <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+          </div>
+          <div data-component="menu-item" role="option" aria-selected="false" data-value="300 s">
+            <div data-slot="menu-item-content">300 s</div>
+            <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+          </div>
+          <div data-component="menu-item" role="option" aria-selected="false" data-value="3600 s">
+            <div data-slot="menu-item-content">3600 s</div>
+            <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+          </div>
+          <div data-component="menu-item" role="option" aria-selected="false" data-value="86400 s">
+            <div data-slot="menu-item-content">86400 s</div>
+            <span data-slot="menu-item-indicator" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Delete confirmation dialog -->
+    <dialog id="delete-dialog" data-component="dialog" aria-labelledby="delete-title" aria-describedby="delete-text">
+      <div data-slot="header">
+        <h2 id="delete-title">Delete DNS record</h2>
+        <button type="button" data-component="icon-button" data-variant="secondary" aria-label="Close dialog" data-close>
+          <svg aria-hidden="true" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+            <path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path>
+          </svg>
+        </button>
+      </div>
+      <p id="delete-text" data-slot="body">Removing this record stops DNS resolution for the host across all edge locations.</p>
+      <div data-slot="footer">
+        <button type="button" data-component="button" data-close>Cancel</button>
+        <button type="button" data-component="button" data-variant="danger" id="confirm-delete-btn">Delete record</button>
+      </div>
+    </dialog>
+
+    <!-- Toast viewport -->
+    <div id="toasts" data-slot="toast-viewport" data-stacked aria-live="polite" aria-label="Notifications"></div>
+    <template id="toast-template">
+      <div data-component="toast" role="status">
+        <div data-slot="content">
+          <div data-slot="title"></div>
+          <div data-slot="description"></div>
+        </div>
+        <button type="button" data-component="icon-button" aria-label="Dismiss notification">
+          <svg width="14" height="14" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path>
+          </svg>
+        </button>
+      </div>
+    </template>
+
+    <script>
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+      const ZONE = "kestrelhardware.com";
+      const PROXYABLE_TYPES = new Set(["A", "AAAA", "CNAME"]);
+      const TYPE_BADGE_VARIANT = {
+        A: "info",
+        AAAA: "info",
+        CNAME: "outline",
+        MX: "warning",
+        TXT: "secondary",
+      };
+      const TYPE_FIELD_META = {
+        A: { label: "IPv4 address", placeholder: "198.51.100.55" },
+        AAAA: { label: "IPv6 address", placeholder: "2001:db8:4a10::55" },
+        CNAME: { label: "Target hostname", placeholder: "origin.kestrelhardware.com" },
+        MX: { label: "Mail server", placeholder: "mx1.migadu.com" },
+        TXT: { label: "Record content", placeholder: "v=spf1 include:spf.migadu.com -all" },
+      };
+
+      const state = {
+        records: [
+          { id: 1, type: "A", name: "@", content: "198.51.100.42", proxied: true, ttl: "Auto", comment: "Primary storefront origin" },
+          { id: 2, type: "AAAA", name: "@", content: "2001:db8:4a10::42", proxied: true, ttl: "Auto", comment: "IPv6 storefront origin" },
+          { id: 3, type: "A", name: "api", content: "198.51.100.88", proxied: true, ttl: "Auto", comment: "Device telemetry and licensing API" },
+          { id: 4, type: "AAAA", name: "api", content: "2001:db8:4a10::88", proxied: true, ttl: "Auto", comment: "IPv6 telemetry endpoint" },
+          { id: 5, type: "CNAME", name: "www", content: "kestrelhardware.com", proxied: true, ttl: "Auto", comment: "Apex canonical redirect" },
+          { id: 6, type: "CNAME", name: "docs", content: "kestrel-docs.pages.dev", proxied: true, ttl: "Auto", comment: "Hardware reference manuals" },
+          { id: 7, type: "CNAME", name: "firmware", content: "releases-origin.kestrelhardware.com", proxied: false, ttl: "300 s", comment: "Signed firmware binary mirror" },
+          { id: 8, type: "MX", name: "@", priority: 10, content: "mx1.migadu.com", proxied: false, ttl: "3600 s", comment: "Primary mail exchanger" },
+          { id: 9, type: "MX", name: "@", priority: 20, content: "mx2.migadu.com", proxied: false, ttl: "3600 s", comment: "Secondary mail exchanger" },
+          { id: 10, type: "TXT", name: "@", content: "v=spf1 include:spf.migadu.com -all", proxied: false, ttl: "3600 s", comment: "SPF sender authorization" },
+          { id: 11, type: "TXT", name: "_dmarc", content: "v=DMARC1; p=quarantine; rua=mailto:dmarc@kestrelhardware.com", proxied: false, ttl: "3600 s", comment: "DMARC aggregate reports" },
+        ],
+        nextId: 12,
+        search: "",
+        typeFilter: "ALL",
+        proxyFilter: "all",
+        minTls: "1.2",
+        autoHttpsRewrites: true,
+        alwaysUseHttps: true,
+        dnssecActive: true,
+        editingId: null,
+        deletingId: null,
+        formType: "A",
+        formTtl: "Auto",
+      };
+
+      /* ── Theme switcher ── */
+
+      const systemDark = matchMedia("(prefers-color-scheme: dark)");
+      const themeButtons = $$("[popovertarget=theme-menu]");
+
+      function syncThemeUi(theme) {
+        for (const item of $$("#theme-menu [role=menuitemradio]")) {
+          const checked = item.dataset.value === theme;
+          item.setAttribute("aria-checked", String(checked));
+          $("[data-slot=menu-item-indicator]", item).toggleAttribute("data-checked", checked);
+          if (checked) {
+            for (const button of themeButtons) {
+              const icon = $("svg", item).cloneNode(true);
+              icon.setAttribute("width", "20");
+              icon.setAttribute("height", "20");
+              button.replaceChildren(icon);
+              button.setAttribute("aria-label", `Select theme, current theme is ${theme}`);
+            }
+          }
+        }
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.dataset.colorScheme = theme === "system" ? (systemDark.matches ? "dark" : "light") : theme;
+        syncThemeUi(theme);
+      }
+
+      const initialTheme = localStorage.getItem("kestrel-theme") ?? (document.documentElement.dataset.colorScheme || "light");
+      syncThemeUi(initialTheme);
+      systemDark.addEventListener("change", () => {
+        if (localStorage.getItem("kestrel-theme") === "system") applyTheme("system");
+      });
+
+      /* ── Shell sidebar & mobile drawer ── */
+
+      const shell = $(".shell");
+      $("#sidebar-toggle").addEventListener("click", () => {
+        const closed = shell.dataset.sidebar !== "closed";
+        shell.dataset.sidebar = closed ? "closed" : "open";
+        $(".sidebar").inert = closed;
+      });
+      const setDrawer = (open) => (shell.dataset.drawer = open ? "open" : "closed");
+      $("#drawer-open").addEventListener("click", () => setDrawer(true));
+      $("#drawer-close").addEventListener("click", () => setDrawer(false));
+      $(".drawer-scrim").addEventListener("click", () => setDrawer(false));
+
+      for (const button of $$(".nav-section > button")) {
+        button.addEventListener("click", () => {
+          button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true"));
+        });
+      }
+
+      for (const link of $$("[data-nav-link]")) {
+        link.addEventListener("click", () => {
+          const target = link.getAttribute("href");
+          for (const other of $$("[data-nav-link]")) {
+            if (other.getAttribute("href") === target && other.closest(".sidebar-scroll > .nav")) {
+              other.setAttribute("aria-current", "page");
+            } else if (other.closest(".sidebar-scroll > .nav")) {
+              other.removeAttribute("aria-current");
+            }
+          }
+          setDrawer(false);
+        });
+      }
+
+      /* ── Popover positioning and Kumo menu/select bindings ── */
+
+      function place(popup, anchor, { side = "bottom", align = "start", gap = 4 } = {}) {
+        const edge = 8;
+        const snap = (value) => Math.round(value * devicePixelRatio) / devicePixelRatio;
+        const a = anchor.getBoundingClientRect();
+        popup.style.setProperty("--anchor-width", `${a.width}px`);
+        popup.style.removeProperty("--available-height");
+        const { width: cssWidth, height: cssHeight } = getComputedStyle(popup);
+        const width = parseFloat(cssWidth) || a.width;
+        const height = parseFloat(cssHeight) || 160;
+        const room = { top: a.top - gap - edge, bottom: innerHeight - a.bottom - gap - edge };
+        const other = side === "bottom" ? "top" : "bottom";
+        const actual = height > room[side] && room[other] > room[side] ? other : side;
+        popup.style.setProperty("--available-height", `${Math.max(120, room[actual])}px`);
+        const start = { start: a.left, center: a.left + (a.width - width) / 2, end: a.right - width }[align];
+        const left = snap(clamp(start, edge, Math.max(edge, innerWidth - width - edge)));
+        const top = actual === "bottom" ? a.bottom + gap : a.top - gap - Math.min(height, room.top);
+        popup.style.translate = `${left}px ${snap(top)}px`;
+        const center = a.left + a.width / 2 - left;
+        popup.style.setProperty("--transform-origin", `${center}px ${actual === "bottom" ? -gap : height + gap}px`);
+      }
+
+      const placed = new Map();
+      function track(popup, findAnchor, options) {
+        popup.addEventListener("toggle", (event) => {
+          const anchor = findAnchor();
+          if (!anchor) return;
+          if (event.newState === "open") {
+            placed.set(popup, () => place(popup, anchor, options));
+            place(popup, anchor, options);
+          } else {
+            placed.delete(popup);
+          }
+          if (anchor.hasAttribute("aria-expanded")) {
+            anchor.setAttribute("aria-expanded", String(event.newState === "open"));
+          }
+        });
+      }
+
+      const replaceAll = () => placed.forEach((update) => update());
+      addEventListener("scroll", replaceAll, { capture: true, passive: true });
+      addEventListener("resize", replaceAll);
+
+      const enabledItems = (popup) => $$("[role^=menuitem], [role=option]", popup).filter((item) => !item.hidden);
+
+      function highlight(popup, item) {
+        for (const other of enabledItems(popup)) other.toggleAttribute("data-highlighted", other === item);
+        item?.scrollIntoView({ block: "nearest" });
+      }
+
+      function step(popup, key) {
+        const items = enabledItems(popup);
+        const index = items.findIndex((item) => item.hasAttribute("data-highlighted"));
+        const next = { ArrowDown: index + 1, ArrowUp: index < 0 ? items.length - 1 : index - 1, Home: 0, End: items.length - 1 }[key];
+        if (next === undefined || !items.length) return false;
+        highlight(popup, items[(next + items.length) % items.length]);
+        return true;
+      }
+
+      function setSelected(popup, item) {
+        for (const option of $$("[role=option]", popup)) {
+          option.setAttribute("aria-selected", String(option === item));
+          $("[data-slot=menu-item-indicator]", option).toggleAttribute("data-checked", option === item);
+        }
+      }
+
+      function bindMenu(popup, options, choose) {
+        const triggers = $$(`[popovertarget="${popup.id}"]`);
+        const visible = () => triggers.find((trigger) => trigger.offsetWidth) ?? triggers[0];
+        const pick = (item) => {
+          choose(item);
+          popup.hidePopover();
+          visible()?.focus();
+        };
+        track(popup, visible, options);
+        popup.addEventListener("pointermove", (event) => {
+          const item = event.target.closest("[role^=menuitem], [role=option]");
+          if (item && (event.movementX || event.movementY)) highlight(popup, item);
+        });
+        popup.addEventListener("pointerleave", () => highlight(popup, null));
+        popup.addEventListener("click", (event) => {
+          const item = event.target.closest("[role^=menuitem], [role=option]");
+          if (item) pick(item);
+        });
+        popup.addEventListener("toggle", (event) => {
+          highlight(popup, event.newState === "open" ? $("[aria-selected=true]", popup) : null);
+          if (event.newState === "open") popup.focus({ preventScroll: true });
+        });
+        for (const trigger of triggers) {
+          trigger.addEventListener("keydown", (event) => {
+            if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+            event.preventDefault();
+            popup.showPopover();
+            requestAnimationFrame(() => $("[data-highlighted]", popup) ?? step(popup, "Home"));
+          });
+        }
+        popup.addEventListener("keydown", (event) => {
+          if (step(popup, event.key)) return event.preventDefault();
+          const item = $("[data-highlighted]", popup);
+          if ((event.key === "Enter" || event.key === " ") && item) {
+            event.preventDefault();
+            pick(item);
+          } else if (event.key === "Tab") {
+            popup.hidePopover();
+          }
+        });
+      }
+
+      bindMenu($("#theme-menu"), { align: "end", gap: 8 }, (item) => {
+        localStorage.setItem("kestrel-theme", item.dataset.value);
+        applyTheme(item.dataset.value);
+      });
+
+      /* ── Toasts ── */
+
+      const toasts = $("#toasts");
+
+      function layoutToasts() {
+        const live = $$("[data-component=toast]:not([data-ending])", toasts).reverse();
+        let offset = 0;
+        live.forEach((toast, index) => {
+          const height = Number(toast.dataset.height);
+          toast.style.setProperty("--toast-index", index);
+          toast.style.setProperty("--toast-offset", `${offset}px`);
+          toast.style.setProperty("--toast-height", `${height}px`);
+          toast.toggleAttribute("data-behind", index > 0);
+          offset += height;
+          if (index === 0) toasts.style.setProperty("--toast-front-height", `${height}px`);
+          if (index === 3) dismissToast(toast);
+        });
+      }
+
+      function dismissToast(toast) {
+        if (toast.hasAttribute("data-ending")) return;
+        toast.setAttribute("data-ending", "");
+        setTimeout(() => toast.remove(), 500);
+        layoutToasts();
+      }
+
+      function showToast(title, description, variant) {
+        const toast = $("#toast-template").content.firstElementChild.cloneNode(true);
+        if (variant) toast.dataset.variant = variant;
+        $("[data-slot=title]", toast).textContent = title;
+        $("[data-slot=description]", toast).textContent = description;
+        let timer;
+        toasts.style.setProperty("--toast-front-height", "auto");
+        toasts.append(toast);
+        toast.dataset.height = String(toast.offsetHeight);
+        layoutToasts();
+        const start = () => (timer = setTimeout(() => dismissToast(toast), 4000));
+        toasts.addEventListener("pointerenter", () => clearTimeout(timer));
+        toasts.addEventListener("pointerleave", () => toast.isConnected && start());
+        $("[data-component=icon-button]", toast).addEventListener("click", () => dismissToast(toast));
+        start();
+      }
+
+      for (const [name, on] of [["pointerenter", true], ["pointerleave", false], ["focusin", true], ["focusout", false]]) {
+        toasts.addEventListener(name, () => toasts.toggleAttribute("data-expanded", on));
+      }
+
+      /* ── DNS Records rendering & interactions ── */
+
+      function formatDisplayContent(record) {
+        if (record.type === "MX" && record.priority !== undefined) {
+          return `${record.priority} ${record.content}`;
+        }
+        return record.content;
+      }
+
+      function fullHost(name) {
+        return name === "@" ? ZONE : `${name}.${ZONE}`;
+      }
+
+      function filteredRecords() {
+        const query = state.search.trim().toLowerCase();
+        return state.records.filter((record) => {
+          if (state.typeFilter !== "ALL" && record.type !== state.typeFilter) return false;
+          if (state.proxyFilter === "proxied" && !record.proxied) return false;
+          if (state.proxyFilter === "dns-only" && record.proxied) return false;
+          if (!query) return true;
+          const haystack = `${record.type} ${record.name} ${fullHost(record.name)} ${formatDisplayContent(record)} ${record.comment || ""}`.toLowerCase();
+          return haystack.includes(query);
+        });
+      }
+
+      function renderRecords() {
+        const tbody = $("#records-tbody");
+        const empty = $("#records-empty");
+        const rows = filteredRecords();
+        const total = state.records.length;
+        const proxiedCount = state.records.filter((r) => r.proxied).length;
+        const dnsOnlyCount = total - proxiedCount;
+
+        $("#records-summary").textContent = `${total} records · ${proxiedCount} proxied · ${dnsOnlyCount} DNS only`;
+        $("#records-shown-count").textContent = `Showing ${rows.length} of ${total} records`;
+
+        tbody.replaceChildren();
+        empty.hidden = rows.length > 0;
+
+        for (const record of rows) {
+          const tr = document.createElement("tr");
+
+          // Type
+          const tdType = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.dataset.component = "tag";
+          const variant = TYPE_BADGE_VARIANT[record.type];
+          if (variant && variant !== "secondary") badge.dataset.variant = variant;
+          badge.textContent = record.type;
+          tdType.append(badge);
+
+          // Name
+          const tdName = document.createElement("td");
+          const nameWrap = document.createElement("div");
+          nameWrap.className = "record-name";
+          const hostEl = document.createElement("span");
+          hostEl.className = "record-host";
+          if (record.name === "@") {
+            hostEl.textContent = ZONE;
+          } else {
+            hostEl.textContent = record.name;
+            const suffix = document.createElement("span");
+            suffix.className = "record-domain-suffix";
+            suffix.textContent = `.${ZONE}`;
+            hostEl.append(suffix);
+          }
+          nameWrap.append(hostEl);
+          if (record.comment) {
+            const commentEl = document.createElement("span");
+            commentEl.className = "record-comment";
+            commentEl.textContent = record.comment;
+            nameWrap.append(commentEl);
+          }
+          tdName.append(nameWrap);
+
+          // Content
+          const tdContent = document.createElement("td");
+          const code = document.createElement("code");
+          code.className = "record-content";
+          const displayValue = formatDisplayContent(record);
+          code.textContent = displayValue;
+          code.title = displayValue;
+          tdContent.append(code);
+
+          // Proxy status
+          const tdProxy = document.createElement("td");
+          if (PROXYABLE_TYPES.has(record.type)) {
+            const proxyCell = document.createElement("div");
+            proxyCell.className = "proxy-cell";
+            const label = document.createElement("label");
+            label.dataset.component = "switch";
+            label.dataset.size = "sm";
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.setAttribute("role", "switch");
+            input.checked = record.proxied;
+            input.setAttribute("aria-label", `Proxy ${record.type} record for ${fullHost(record.name)}`);
+            input.addEventListener("change", () => {
+              record.proxied = input.checked;
+              record.ttl = record.proxied ? "Auto" : "300 s";
+              renderRecords();
+              showToast(
+                record.proxied ? "Edge proxy enabled" : "Switched to DNS only",
+                `${record.type} ${fullHost(record.name)} is now ${record.proxied ? "proxied" : "DNS only"}.`,
+              );
+            });
+            const control = document.createElement("span");
+            control.dataset.slot = "switch-control";
+            const thumb = document.createElement("span");
+            thumb.dataset.slot = "switch-thumb";
+            control.append(thumb);
+            label.append(input, control);
+
+            const statusText = document.createElement("span");
+            statusText.className = "proxy-label";
+            statusText.dataset.proxied = String(record.proxied);
+            statusText.textContent = record.proxied ? "Proxied" : "DNS only";
+
+            proxyCell.append(label, statusText);
+            tdProxy.append(proxyCell);
+          } else {
+            const tag = document.createElement("span");
+            tag.dataset.component = "tag";
+            tag.textContent = "DNS only";
+            tdProxy.append(tag);
+          }
+
+          // TTL
+          const tdTtl = document.createElement("td");
+          tdTtl.className = "num muted";
+          tdTtl.textContent = record.ttl;
+
+          // Actions
+          const tdActions = document.createElement("td");
+          tdActions.className = "end";
+          const actionRow = document.createElement("div");
+          actionRow.className = "row-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.dataset.component = "icon-button";
+          editBtn.dataset.size = "sm";
+          editBtn.setAttribute("aria-label", `Edit ${record.type} record for ${fullHost(record.name)}`);
+          editBtn.innerHTML = `<svg width="14" height="14" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"></path></svg>`;
+          editBtn.addEventListener("click", () => openRecordDialog(record));
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.dataset.component = "icon-button";
+          deleteBtn.dataset.size = "sm";
+          deleteBtn.setAttribute("aria-label", `Delete ${record.type} record for ${fullHost(record.name)}`);
+          deleteBtn.innerHTML = `<svg width="14" height="14" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"></path></svg>`;
+          deleteBtn.addEventListener("click", () => openDeleteDialog(record));
+
+          actionRow.append(editBtn, deleteBtn);
+          tdActions.append(actionRow);
+
+          tr.append(tdType, tdName, tdContent, tdProxy, tdTtl, tdActions);
+          tbody.append(tr);
+        }
+      }
+
+      /* ── Filter controls ── */
+
+      $("#record-search").addEventListener("input", (event) => {
+        state.search = event.target.value;
+        renderRecords();
+      });
+
+      $("#type-filter").addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-type]");
+        if (!button) return;
+        state.typeFilter = button.dataset.type;
+        for (const other of $$("#type-filter button")) {
+          other.setAttribute("aria-pressed", String(other === button));
+        }
+        renderRecords();
+      });
+
+      const proxyFilterBtn = $("#proxy-filter-btn");
+      bindMenu($("#proxy-filter-list"), { align: "end" }, (item) => {
+        setSelected($("#proxy-filter-list"), item);
+        state.proxyFilter = item.dataset.value;
+        $("[data-slot=select-value]", proxyFilterBtn).textContent = item.textContent.trim();
+        renderRecords();
+      });
+
+      $("#reset-filters-btn").addEventListener("click", () => {
+        state.search = "";
+        state.typeFilter = "ALL";
+        state.proxyFilter = "all";
+        $("#record-search").value = "";
+        for (const button of $$("#type-filter button")) {
+          button.setAttribute("aria-pressed", String(button.dataset.type === "ALL"));
+        }
+        const allOption = $('#proxy-filter-list [data-value="all"]');
+        setSelected($("#proxy-filter-list"), allOption);
+        $("[data-slot=select-value]", proxyFilterBtn).textContent = "All traffic";
+        renderRecords();
+      });
+
+      /* ── Add / Edit record dialog ── */
+
+      const recordDialog = $("#record-dialog");
+      const formTypeBtn = $("#form-type-btn");
+      const formTtlBtn = $("#form-ttl-btn");
+      const formProxied = $("#form-proxied");
+
+      function updateFormTypeUi(type) {
+        state.formType = type;
+        $("[data-slot=select-value]", formTypeBtn).textContent = type;
+        const opt = $(`#form-type-list [data-value="${type}"]`);
+        if (opt) setSelected($("#form-type-list"), opt);
+
+        const meta = TYPE_FIELD_META[type];
+        $("#form-content-label").textContent = meta.label;
+        $("#form-content").placeholder = meta.placeholder;
+        $("#field-priority").hidden = type !== "MX";
+
+        const proxyable = PROXYABLE_TYPES.has(type);
+        formProxied.disabled = !proxyable;
+        if (!proxyable) {
+          formProxied.checked = false;
+          $("#form-proxy-hint").textContent = `${type} records cannot be proxied through the edge network.`;
+          if (state.formTtl === "Auto") updateFormTtlUi("3600 s");
+        } else {
+          $("#form-proxy-hint").textContent = "Hide origin IP and enforce edge TLS settings.";
+        }
+      }
+
+      function updateFormTtlUi(ttl) {
+        state.formTtl = ttl;
+        $("[data-slot=select-value]", formTtlBtn).textContent = ttl;
+        const opt = $(`#form-ttl-list [data-value="${ttl}"]`);
+        if (opt) setSelected($("#form-ttl-list"), opt);
+      }
+
+      bindMenu($("#form-type-list"), {}, (item) => updateFormTypeUi(item.dataset.value));
+      bindMenu($("#form-ttl-list"), {}, (item) => updateFormTtlUi(item.dataset.value));
+
+      formProxied.addEventListener("change", () => {
+        if (formProxied.checked) {
+          updateFormTtlUi("Auto");
+        } else if (state.formTtl === "Auto") {
+          updateFormTtlUi("300 s");
+        }
+      });
+
+      function clearFormErrors() {
+        for (const id of ["field-name", "field-priority", "field-content"]) {
+          delete $(`#${id}`).dataset.state;
+        }
+        for (const id of ["error-name", "error-priority", "error-content"]) {
+          const el = $(`#${id}`);
+          el.hidden = true;
+          el.textContent = "";
+        }
+      }
+
+      function setFieldError(fieldId, errorId, message) {
+        $(`#${fieldId}`).dataset.state = "invalid";
+        const el = $(`#${errorId}`);
+        el.textContent = message;
+        el.hidden = false;
+      }
+
+      function openRecordDialog(record = null) {
+        clearFormErrors();
+        state.editingId = record ? record.id : null;
+        $("#record-dialog-title").textContent = record ? "Edit DNS record" : "Add DNS record";
+        $("#form-submit-btn").textContent = record ? "Update record" : "Save record";
+        updateFormTypeUi(record ? record.type : "A");
+        updateFormTtlUi(record ? record.ttl : "Auto");
+        $("#form-name").value = record ? record.name : "";
+        $("#form-priority").value = record && record.priority !== undefined ? String(record.priority) : "10";
+        $("#form-content").value = record ? record.content : "";
+        $("#form-comment").value = record ? record.comment || "" : "";
+        formProxied.checked = record ? record.proxied : true;
+        if (!PROXYABLE_TYPES.has(state.formType)) formProxied.checked = false;
+        recordDialog.showModal();
+        $("#form-name").focus();
+      }
+
+      $("#add-record-btn").addEventListener("click", () => openRecordDialog(null));
+
+      $("#record-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        clearFormErrors();
+        const rawName = $("#form-name").value.trim().replace(new RegExp(`\\.${ZONE.replace(".", "\\.")}$`, "i"), "");
+        const name = rawName === ZONE ? "@" : rawName;
+        const content = $("#form-content").value.trim();
+        const comment = $("#form-comment").value.trim();
+        const priority = Number($("#form-priority").value);
+        let valid = true;
+
+        if (!name) {
+          setFieldError("field-name", "error-name", "Enter a host name or @ for the zone apex.");
+          valid = false;
+        }
+        if (!content) {
+          setFieldError("field-content", "error-content", `Enter a valid ${TYPE_FIELD_META[state.formType].label.toLowerCase()}.`);
+          valid = false;
+        } else if (state.formType === "A" && !/^(\d{1,3}\.){3}\d{1,3}$/.test(content)) {
+          setFieldError("field-content", "error-content", "Enter an IPv4 address such as 198.51.100.55.");
+          valid = false;
+        } else if (state.formType === "AAAA" && !content.includes(":")) {
+          setFieldError("field-content", "error-content", "Enter a valid IPv6 address.");
+          valid = false;
+        }
+        if (state.formType === "MX" && (!Number.isInteger(priority) || priority < 0 || priority > 65535)) {
+          setFieldError("field-priority", "error-priority", "Enter a priority between 0 and 65535.");
+          valid = false;
+        }
+        if (!valid) return;
+
+        const proxied = PROXYABLE_TYPES.has(state.formType) ? formProxied.checked : false;
+        const ttl = proxied ? "Auto" : state.formTtl;
+
+        if (state.editingId !== null) {
+          const existing = state.records.find((r) => r.id === state.editingId);
+          if (existing) {
+            existing.type = state.formType;
+            existing.name = name;
+            existing.content = content;
+            existing.proxied = proxied;
+            existing.ttl = ttl;
+            existing.comment = comment;
+            if (state.formType === "MX") existing.priority = priority;
+            else delete existing.priority;
+          }
+          showToast("DNS record updated", `${state.formType} ${fullHost(name)} saved.`);
+        } else {
+          const entry = { id: state.nextId++, type: state.formType, name, content, proxied, ttl, comment };
+          if (state.formType === "MX") entry.priority = priority;
+          state.records.unshift(entry);
+          showToast("DNS record added", `${state.formType} ${fullHost(name)} is live.`);
+        }
+
+        recordDialog.close();
+        renderRecords();
+      });
+
+      /* ── Delete confirmation dialog ── */
+
+      const deleteDialog = $("#delete-dialog");
+
+      function openDeleteDialog(record) {
+        state.deletingId = record.id;
+        $("#delete-text").textContent = `Delete the ${record.type} record for ${fullHost(record.name)} pointing to ${formatDisplayContent(record)}?`;
+        deleteDialog.showModal();
+      }
+
+      $("#confirm-delete-btn").addEventListener("click", () => {
+        const index = state.records.findIndex((r) => r.id === state.deletingId);
+        if (index !== -1) {
+          const [removed] = state.records.splice(index, 1);
+          showToast("DNS record deleted", `Removed ${removed.type} ${fullHost(removed.name)}.`);
+          renderRecords();
+        }
+        state.deletingId = null;
+        deleteDialog.close();
+      });
+
+      for (const dialog of $$("dialog")) {
+        dialog.addEventListener("click", (event) => {
+          if (event.target.closest("[data-close]")) return dialog.close();
+          const box = dialog.getBoundingClientRect();
+          const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+          if (event.target === dialog && !inside) dialog.close();
+        });
+      }
+
+      /* ── Export zone button ── */
+
+      $("#export-zone-btn").addEventListener("click", async () => {
+        const lines = [
+          `; Zone file for ${ZONE}`,
+          `$ORIGIN ${ZONE}.`,
+          ...state.records.map((r) => {
+            const ttl = r.ttl === "Auto" ? "300" : r.ttl.replace(/\s*s$/, "");
+            const val = r.type === "TXT" ? `"${r.content}"` : formatDisplayContent(r);
+            return `${r.name.padEnd(14)} ${ttl.padEnd(6)} IN ${r.type.padEnd(6)} ${val}`;
+          }),
+        ].join("\n");
+        try {
+          if (navigator.clipboard) await navigator.clipboard.writeText(lines);
+        } catch {}
+        showToast("Zone file copied", `Copied ${state.records.length} BIND records for ${ZONE}.`);
+      });
+
+      /* ── TLS & Edge settings ── */
+
+      const minTlsBtn = $("#min-tls-btn");
+      const tlsWarningWrap = $("#tls-warning-wrap");
+
+      bindMenu($("#min-tls-list"), { align: "end" }, (item) => {
+        setSelected($("#min-tls-list"), item);
+        state.minTls = item.dataset.value;
+        $("[data-slot=select-value]", minTlsBtn).textContent = item.textContent.trim();
+        const legacy = state.minTls === "1.0" || state.minTls === "1.1";
+        tlsWarningWrap.hidden = !legacy;
+        showToast("Minimum TLS updated", `Edge handshakes now require TLS ${state.minTls} or higher.`);
+      });
+
+      $("#auto-https-switch").addEventListener("change", (event) => {
+        state.autoHttpsRewrites = event.target.checked;
+        showToast(
+          state.autoHttpsRewrites ? "Automatic HTTPS rewrites enabled" : "Automatic HTTPS rewrites disabled",
+          state.autoHttpsRewrites ? "Insecure links in HTML responses will be upgraded." : "HTML responses will keep original http:// links.",
+        );
+      });
+
+      $("#always-https-switch").addEventListener("change", (event) => {
+        state.alwaysUseHttps = event.target.checked;
+        showToast(
+          state.alwaysUseHttps ? "Always Use HTTPS enabled" : "Always Use HTTPS disabled",
+          state.alwaysUseHttps ? "Plaintext HTTP requests redirect to HTTPS." : "Plaintext HTTP requests are no longer redirected.",
+        );
+      });
+
+      /* ── DNSSEC controls & DS copy ── */
+
+      function renderDnssec() {
+        const dot = $("#dnssec-status-dot");
+        const label = $("#dnssec-status-text");
+        const btn = $("#dnssec-toggle-btn");
+        const meta = $("#dnssec-meta");
+        const dsField = $("#dnssec-ds-field");
+        const updated = $("#dnssec-updated");
+
+        if (state.dnssecActive) {
+          dot.dataset.variant = "success";
+          label.textContent = "Active";
+          btn.textContent = "Disable DNSSEC";
+          meta.hidden = false;
+          dsField.hidden = false;
+          updated.textContent = "Verified at registrar · key rotated Oct 3, 2026";
+        } else {
+          delete dot.dataset.variant;
+          label.textContent = "Disabled";
+          btn.textContent = "Enable DNSSEC";
+          meta.hidden = true;
+          dsField.hidden = true;
+          updated.textContent = "DNSSEC signing is paused for this zone.";
+        }
+      }
+
+      $("#dnssec-toggle-btn").addEventListener("click", () => {
+        state.dnssecActive = !state.dnssecActive;
+        renderDnssec();
+        showToast(
+          state.dnssecActive ? "DNSSEC enabled" : "DNSSEC disabled",
+          state.dnssecActive ? "Zone signing active with key tag 2371." : "DNSSEC signing disabled for kestrelhardware.com.",
+        );
+      });
+
+      const copyDsBtn = $("#copy-ds-btn");
+      copyDsBtn.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard) await navigator.clipboard.writeText($("#ds-record-text").textContent);
+        } catch {}
+        copyDsBtn.setAttribute("data-copied", "");
+        setTimeout(() => copyDsBtn.removeAttribute("data-copied"), 1500);
+        showToast("DS record copied", "Ready to paste into your registrar DNSSEC settings.");
+      });
+
+      renderRecords();
+      renderDnssec();
+    </script>
+  </body>
+</html>
