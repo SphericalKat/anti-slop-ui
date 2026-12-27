@@ -87,6 +87,8 @@ type Snapshot = {
   texts: TextSample[];
   statCards: string[];
   avatars: { path: string; color: string }[];
+  statusDotTags: string[];
+  clippedControls: { path: string; detail: string }[];
   elevationValues: string[];
   textShadowValues: string[];
   layerValues: string[];
@@ -110,6 +112,8 @@ function evaluate(snapshot: Snapshot, mode: "app" | "landing"): DomFinding[] {
   for (const hit of snapshot.styleHits) findings.push({ where: hit.path, rule: hit.rule, match: hit.value });
   for (const path of snapshot.statCards) findings.push({ where: path, rule: "D7-stat-cards", match: "three oversized number children" });
   for (const avatar of snapshot.avatars) findings.push({ where: avatar.path, rule: "D9-letter-avatars", match: avatar.color });
+  for (const path of snapshot.statusDotTags) findings.push({ where: path, rule: "V13-status-dot-tag", match: "status-dot inside tag" });
+  for (const clipped of snapshot.clippedControls) findings.push({ where: clipped.path, rule: "D10-clipped-or-nonconcentric", match: clipped.detail });
   for (const token of snapshot.untrustedElevationTokens) findings.push({ where: "stylesheet", rule: "V4-shadows-glows", match: token });
   for (const token of snapshot.untrustedLayerTokens) findings.push({ where: "stylesheet", rule: "V1-gradients", match: token });
 
@@ -354,6 +358,8 @@ function collectSnapshot(referenceTokens: string | null): Snapshot {
       texts: [],
     statCards: [],
     avatars: [],
+    statusDotTags: [],
+    clippedControls: [],
     elevationValues: [...elevationValues],
     textShadowValues: [...textShadowValues],
     layerValues: [...layerValues],
@@ -448,6 +454,40 @@ function collectSnapshot(referenceTokens: string | null): Snapshot {
       ).length >= 3
     ) {
       snapshot.statCards.push(path);
+    }
+  }
+  for (const tag of document.querySelectorAll('[data-component="tag"]')) {
+    if (visible(tag) && tag.querySelector('[data-component="status-dot"], .dot')) {
+      snapshot.statusDotTags.push(pathOf(tag));
+    }
+  }
+  for (const control of document.querySelectorAll('[data-component="segmented"], [data-component="tabs"] [data-slot="list"]')) {
+    if (!visible(control)) continue;
+    const style = getComputedStyle(control);
+    const outerRadius = parseFloat(style.borderTopLeftRadius) || 0;
+    const rect = control.getBoundingClientRect();
+    const parent = control.parentElement;
+    if (parent && style.boxShadow !== "none" && !style.boxShadow.includes("inset")) {
+      const ps = getComputedStyle(parent);
+      const clips = /(?:hidden|auto|scroll|clip)/.test(ps.overflowX) || /(?:hidden|auto|scroll|clip)/.test(ps.overflowY);
+      if (clips) {
+        const pr = parent.getBoundingClientRect();
+        if (rect.top <= pr.top + 0.5 || rect.bottom >= pr.bottom - 0.5) {
+          snapshot.clippedControls.push({ path: pathOf(control), detail: "outer shadow clipped by scroll/overflow wrapper" });
+        }
+      }
+    }
+    const active = control.querySelector('[aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]');
+    if (active && visible(active) && outerRadius > 0) {
+      const ar = active.getBoundingClientRect();
+      const inset = Math.min(ar.top - rect.top, ar.left - rect.left);
+      const innerRadius = parseFloat(getComputedStyle(active).borderTopLeftRadius) || 0;
+      if (inset >= 1 && innerRadius > outerRadius - inset + 1.5) {
+        snapshot.clippedControls.push({
+          path: pathOf(control),
+          detail: `non-concentric radius: inner ${innerRadius}px inside outer ${outerRadius}px with ${inset.toFixed(1)}px inset`,
+        });
+      }
     }
   }
   for (const element of document.querySelectorAll("main, main h1, main h2, main h3, main h4, main p, main li, main dt, main dd, main blockquote, main figcaption")) {

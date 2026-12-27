@@ -45,6 +45,14 @@ export const RULES = {
     message: "Focus outline removed without a :focus-visible replacement",
     fix: "Keep the outline, or add :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }.",
   },
+  "V13-status-dot-tag": {
+    message: "Status dot inside a tag or pill",
+    fix: "Remove the dot from the tag. Show status only when action is needed, using plain text or a plain tag.",
+  },
+  "V14-cyber-slop": {
+    message: "Faux-terminal or cyberpunk separator in UI copy",
+    fix: "Remove decorative //, >>, or bracketed status tokens. Use plain wording and standard typography.",
+  },
   "C1-hype-copy": {
     message: "Hype word in UI copy",
     fix: "Say what the product does, with a concrete noun or a number.",
@@ -64,6 +72,10 @@ export const RULES = {
   "C6-step-numbers": {
     message: "Standalone step counter",
     fix: "Use an ordered list or a plain heading instead of a zero-padded counter.",
+  },
+  "C7-meta-leakage": {
+    message: "Design guideline or prompt wording leaked into visible UI copy",
+    fix: "Remove meta-commentary about styling or constraints. Write concrete product copy only.",
   },
   // Rendered DOM gate only (src/lint-dom.ts)
   "D1-single-h1": {
@@ -101,6 +113,10 @@ export const RULES = {
   "D9-letter-avatars": {
     message: "Chromatic letter avatar",
     fix: "Use a neutral tile with var(--tag) and var(--ink-muted), or use a real logo or photo.",
+  },
+  "D10-clipped-or-nonconcentric": {
+    message: "Control shadow clipped by scroll wrapper or non-concentric nested radii",
+    fix: "Give the control an inner border or pad the scroll wrapper, and set inner radius <= outer radius - inset.",
   },
 } as const;
 
@@ -215,6 +231,8 @@ export function findCopyIssues(text: string): CopyIssue[] {
   add("C5-placeholders", PLACEHOLDERS);
   const stepCounter = /^(?:0\d(?:\s*\/\s*0\d)?|step\s+0\d)$/i.exec(text.trim());
   if (stepCounter) issues.push({ rule: "C6-step-numbers", index: text.indexOf(stepCounter[0]), match: stepCounter[0] });
+  add("C7-meta-leakage", META_LEAKAGE);
+  add("V14-cyber-slop", CYBER_SLOP);
   add("V7-emoji", EMOJI);
   return issues;
 }
@@ -585,6 +603,13 @@ const CHECKS: Check[] = [
     },
   },
 
+  // V13: status dot nested inside a tag/pill (must stay within the same tag element)
+  {
+    rule: "V13-status-dot-tag",
+    pattern: /<([a-z][a-z0-9-]*)\b[^>]*\bdata-component\s*=\s*["']tag["'][^>]*>(?:(?!<\/\1>)[\s\S])*?\bdata-component\s*=\s*["']status-dot["'](?:(?!<\/\1>)[\s\S])*?<\/\1>/gi,
+    kinds: MARKUP,
+  },
+
   // C5 also covers attributes and URLs, not only visible copy
   { rule: "C5-placeholders", pattern: /\bexample\.(?:com|org|net)\b|\b[Ll]orem ipsum\b|\bAcme\b/g, kinds: MARKUP },
 ];
@@ -741,6 +766,12 @@ const GENERIC_CTA =
 
 const PLACEHOLDERS =
   /\b[Ll]orem ipsum\b|\bdolor sit amet\b|\bAcme\b|\bexample\.(?:com|org|net)\b|\b(?:John|Jane) Doe\b|\bYour (?:Company|Logo)\b|\bCompany Name\b/g;
+
+const META_LEAKAGE =
+  /\b(?:no gradients|solid colors only|zero slop|anti[- ]slop(?!-ui)|no glassmorphism|wcag 2\.[0-2]|wcag aa|this is a mockup|minimalist design system)\b/gi;
+
+const CYBER_SLOP =
+  /(?:^|\s)\/\/(?=\s|$)|(?<![a-z0-9:])\/\/\s+[A-Z0-9]|(?:^|\s)>>\s+\S|\[(?:ONLINE|ACTIVE|LIVE|SYS|OK|0\d)\]/g;
 
 const EMOJI = /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/gu;
 
