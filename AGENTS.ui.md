@@ -79,6 +79,10 @@ The tokens follow those attributes at runtime without a rebuild.
   Keep `--font-mono` for code.
 - Write one `<h1>` per page.
   Start-align headings and copy.
+- Keep section and card headers to the title alone unless a count or real constraint is required.
+  Do not add redundant descriptive subheadings, invented expiry dates, or audit-history captions under every heading.
+- Show status only when something is broken, paused, or requires action.
+  Do not decorate healthy defaults with "Active", "Online", "Verified", or setup-mode chips in headers, sidebars, or card titles.
 - Show real data: a table, a log, or a result.
 - Name the action and the object in copy.
   Write "Upload a statement", not "Get started".
@@ -115,6 +119,10 @@ The tokens follow those attributes at runtime without a rebuild.
 - Do not remove focus outlines.
   Keep the 2px outer ring on buttons, icon buttons, inline selects, switches, and checkboxes.
   Keep the inset 1px ring on text inputs and boxed selects.
+- Do not put a status dot inside a tag or pill.
+- Do not use decorative `//`, `>>`, or bracketed status tokens (`[ONLINE]`, `[01]`) in copy or headings.
+- Do not repeat styling rules or prompt wording inside visible page copy.
+- Do not wrap controls with outer borders or shadows in zero-padding `overflow: auto` containers, and keep nested radii concentric (`inner = outer - inset`).
 - Do not use hype words, stock calls to action, exclamation marks, or placeholder content.
 - Do not restyle kit controls with utility classes or with the `class`/`className` prop.
   That prop is for layout only.

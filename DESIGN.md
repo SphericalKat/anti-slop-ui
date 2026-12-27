@@ -560,11 +560,14 @@ Every finding prints the file, line, rule ID, and fix.
 | `V8-headline-slop` | Static | Eyebrow or kicker labels, all-caps labels, pills before a heading, uppercase text with letter spacing, and colored words inside a heading. Write a plain heading. |
 | `V11-motion-slop` | Static | Scroll reveal libraries such as AOS, GSAP, and ScrollReveal; `animate-pulse`, `animate-bounce`, and `animate-ping`; and transforms on hover. The checked switch thumb transform passes. Transition only color, background color, and the switch thumb transform. |
 | `V12-focus-kill` | Static | `outline: none`, `outline: 0`, or `outline-none` without a visible `:focus-visible` ring in the same file or class list. Keep the kit focus rings. `:focus:not(:focus-visible) { outline: none; }` is allowed. |
+| `V13-status-dot-tag` | Static, DOM | A status dot (`data-component="status-dot"` or `.dot`) nested inside a tag or pill. Remove the dot and show status only when action is needed. |
+| `V14-cyber-slop` | Static, DOM | Faux-terminal separators (`//`, `>>`) or bracketed status tokens (`[ONLINE]`, `[ACTIVE]`, `[LIVE]`, `[01]`) in visible UI copy. Use plain wording. |
 | `C1-hype-copy` | Static, DOM | Hype words such as supercharge, revolutionize, unlock, seamless, effortless, AI-powered, next-gen, game-changing, 10x, elevate, and empower. Name what the product does. |
 | `C2-stock-frames` | Static, DOM | Stock calls to action such as "Get started", "Learn more", and "Book a demo", and stock phrases such as "look no further", "say goodbye to", and "trusted by thousands". Name the action and the object. |
 | `C4-exclamations` | Static, DOM | Exclamation marks in visible copy. Use a period. |
 | `C5-placeholders` | Static, DOM | Lorem ipsum, Acme, example.com, John Doe, Jane Doe, and Your Company. Use real sample names and content. |
 | `C6-step-numbers` | Static, DOM | Standalone zero-padded counters such as "01", "02 / 03", and "Step 01". Use an `<ol>` or plain headings. |
+| `C7-meta-leakage` | Static, DOM | Design guidelines or prompt wording leaked into visible copy, such as "no gradients", "solid colors only", "zero slop", or "this is a mockup". Write concrete product copy only. |
 | `D1-single-h1` | DOM | A page without exactly one visible `<h1>`. Keep one visible page title. |
 | `D2-start-aligned` | DOM | Centered headings and paragraphs inside `<main>`. Start-align all copy. |
 | `D3-section-bands` | DOM | A landing `<main>` without one to five `<section data-section>` bands. Use one to five bands. |
@@ -574,6 +577,7 @@ Every finding prints the file, line, rule ID, and fix.
 | `D7-stat-cards` | DOM | A container with at least three visible direct element children where at least three of those children each contain a number-like element at 24px or larger. State key numbers in a sentence or in the table they summarize. |
 | `D8-type-scale` | DOM | A computed font size outside the mode scale, a font weight outside 440, 530, and 600, or letter spacing beyond 0.01em except the -0.04px control tracking. Use the type tokens. Text inside `code`, `pre`, `kbd`, and `samp` is excluded from these type checks. |
 | `D9-letter-avatars` | DOM | An element up to 48 by 48px with one or two letters and a chromatic background with alpha of at least 0.2 and a channel spread of at least 24. Use a neutral tile with `--tag` and `--ink-muted`, or a real logo or photo. |
+| `D10-clipped-or-nonconcentric` | DOM | A segmented control or tab list whose outer shadow is clipped by an `overflow` wrapper, or an inset active tab whose border radius exceeds `outerRadius - inset`. Use an inner border or padded scroll container and concentric radii. |
 
 The static gate reads markup, stylesheets, and script files for the source rules.
 The rendered gate loads the page at 1280 by 900 pixels and reads computed styles for the DOM rules.

@@ -20,7 +20,9 @@ The control styles, geometry, and states follow OpenCode, and a pixel parity har
 | `spec/` | One spec per component: anatomy, variants, sizes, states, keyboard, screen reader, and framework bindings. |
 | `tests/parity/` | The pixel parity harness, the vendored OpenCode CSS, and the framework adapters. |
 | `examples/` | Static app and landing pages built with the kit. |
-| `src/` | The token and registry generators, the linter gates, the example preview server, and `init`. |
+| `systems/` | Pixel-verified CSS copies of real open-source UIs (`kumo`, `zed`) mapped onto the shared markup. |
+| `evals/` | Agent eval runs (`evals/<run>/<case>/`) and saved human review verdicts (`reviews.json`, `reviews.jsonl`). |
+| `src/` | The token and registry generators, the linter gates, the preview server, the human review server, and `init`. |
 
 ## How the pieces relate
 
@@ -208,6 +210,7 @@ See `bindings/svelte/README.md` for the full Vite config, page attributes, the S
 | `bun src/cli.ts check:dom <url-or-file> [--mode app\|landing] [--scheme light\|dark] [--accent <name>]` | Run the rendered DOM gate. It needs Playwright and Chromium. |
 | `bun src/cli.ts init <dir> --stack css\|tailwind\|react\|vue\|svelte [--mode app\|landing] [--force]` | Copy kit files, docs, agent rules, and the linter into a project, or print the install setup for a framework stack. |
 | `bun run preview` | Serve `examples/` at `http://localhost:4173/examples/`. |
+| `bun run review` | Serve the human review UI at `http://127.0.0.1:4174` for `evals/`, `systems/`, and `examples/`. |
 
 `bun run check`, `bun run check:dom`, and `bun run init` are aliases for the same CLI commands.
 Run the gates on the kit itself:
@@ -220,11 +223,40 @@ bun src/cli.ts check:dom examples/app.html --scheme dark
 
 `check` reads markup, stylesheets, and scripts for the source rules.
 `check:dom` loads the page at 1280 by 900 pixels in Chromium and reads computed styles for the DOM rules.
-The static gate catches raw colors, gradients, glass, non-token shadows, oversized radii, emoji, headline slop, motion slop, removed focus rings, and copy rules.
-The DOM gate adds the single `h1`, start alignment, section bands, primary button count, contrast, mono decoration, stat cards, type scale, and letter avatar rules.
+The static gate catches raw colors, gradients, glass, non-token shadows, oversized radii, emoji, headline slop, motion slop, removed focus rings, status dots inside tags, cyber separators (`//`, `>>`), prompt/meta leakage, and copy rules.
+The DOM gate adds the single `h1`, start alignment, section bands, primary button count, contrast, mono decoration, stat cards, type scale, letter avatars, and clipped or non-concentric controls.
 See `DESIGN.md` for the full rule table.
 `init` with `--stack react`, `vue`, or `svelte` copies `DESIGN.md`, `AGENTS.ui.md`, and the bundled linter, and prints the install setup for that stack: the registry command and the local `file:` package setup for React, and the local `file:` package setup for Vue and Svelte.
 `--force` overwrites existing kit files and the `lint:ui` script.
+
+## Pulled systems
+
+`systems/` holds CSS copies of real open-source interfaces mapped onto the same `data-component` markup, so agents can draw from multiple real human-crafted UIs without inventing styles from scratch.
+
+| System | Path | Source | Notes |
+| --- | --- | --- | --- |
+| OpenCode (default) | `bindings/css/` | OpenCode | MIT License. Default kit with app and landing modes. |
+| Kumo | `systems/kumo/` | Cloudflare Kumo | MIT License. Cloud console primitives and layout; see `systems/kumo/README.md`. |
+| Zed | `systems/zed/` | Zed editor | GPLv3+ (One theme colors MIT). Editor window, panels, tabs, and 28px controls; see `systems/zed/README.md`. |
+
+To use an alternate system in plain HTML, load its `tokens.css`, `primitives.css`, and `app.css` in place of `bindings/css/`.
+Follow `AGENTS.ui.md` for content and restraint rules across every system.
+
+## Human review and hill-climbing
+
+Automated checks catch contrast, overflow, and known slop patterns, but human review catches taste and layout flaws.
+Start the local review tool to inspect live outputs:
+
+```sh
+bun run review
+```
+
+Open `http://127.0.0.1:4174`.
+The reviewer auto-discovers every `evals/<run>/<case>/index.html`, `systems/*/demo.html`, and `examples/*.html`.
+Use `Fit`, `1440`, and `390` viewports, toggle light and dark schemes, inspect static lint findings, tag failure modes, and click `Approve` (`a`) or `Reject` (`r`) with a short note.
+Verdicts save to `evals/reviews.json` and append to `evals/reviews.jsonl` so subsequent hill-climb passes can fix rejected patterns in the linter, primitives, or `AGENTS.ui.md`.
+
+To add a new eval case, drop `index.html` and an optional `meta.json` (`{ "title", "system", "model", "prompt" }`) into `evals/<run>/<case>/` and reload the review page.
 
 ## Parity
 
