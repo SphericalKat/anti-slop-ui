@@ -80,8 +80,13 @@ Kumo has no match for the `.drop`, `.pick`, and `.tbl caption` styles of the mai
 
 ## Linter
 
-Kumo breaks some rules of this project.
-Expect findings when you run the linter on this folder.
+Kumo breaks some token rules of the OpenCode default kit.
+When building a page with Kumo, still follow the content and restraint rules in `AGENTS.ui.md`:
+
+- Do not put status dots inside tags (`Active` with a green dot).
+- Do not add decorative chips (`Full setup`, `Active`, `Full (strict)`) to top bars, sidebars, or healthy cards.
+- Keep section and card headers to the title alone; skip filler descriptions and invented expiry/rotation captions.
+- Keep segmented controls and tabs unclipped, with concentric radii.
 
 ## License
 

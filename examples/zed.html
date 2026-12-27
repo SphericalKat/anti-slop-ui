@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-ui-mode="app" data-color-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tally · March statement</title>
+  <link rel="stylesheet" href="../systems/zed/tokens.css">
+  <link rel="stylesheet" href="../systems/zed/primitives.css">
+  <link rel="stylesheet" href="../systems/zed/app.css">
+  <script src="../bindings/css/select.js" defer></script>
+  <script src="zed.js" defer></script>
+</head>
+<body>
+  <div class="window">
+    <header class="titlebar">
+      <button type="button" data-component="button" data-variant="ghost" data-size="sm">Kestrel Hardware</button>
+      <button type="button" data-component="button" data-variant="ghost" data-size="sm" class="wide muted">Operating account ending 4471</button>
+      <button type="button" data-component="icon-button" data-variant="muted" class="push" id="scheme" aria-label="Switch color scheme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.7a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4ZM8 2v1M8 13v1M2 8h1M13 8h1M3.8 3.8l.7.7M11.5 11.5l.7.7M3.8 12.2l.7-.7M11.5 4.5l.7-.7"/></svg></button>
+    </header>
+
+    <aside class="dock left" aria-label="Statements">
+      <div class="dock-head">Statements</div>
+      <nav class="nav tree" aria-label="Statements by account">
+        <details open><summary><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.152 6.473 7.993 10.17l3.855-3.697"/></svg>Operating account</summary>
+          <a href="#april">April</a>
+          <a href="#march" aria-current="page">March<span class="push num" data-open-count>6</span></a>
+          <a href="#february">February</a>
+          <a href="#january">January</a>
+        </details>
+        <details open><summary><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.152 6.473 7.993 10.17l3.855-3.697"/></svg>Amex corporate</summary>
+          <a href="#card-march">March</a>
+          <a href="#card-february">February</a>
+        </details>
+      </nav>
+    </aside>
+
+    <main class="center" data-component="tabs">
+      <div data-slot="list" role="tablist" aria-label="Open views">
+        <button type="button" role="tab" data-slot="tab" id="tab-statement" aria-controls="statement" aria-selected="true">March statement</button>
+        <button type="button" role="tab" data-slot="tab" id="tab-rules" aria-controls="rules" aria-selected="false" tabindex="-1">Matching rules</button>
+      </div>
+
+      <section class="pane" id="statement" role="tabpanel" aria-labelledby="tab-statement">
+        <div class="toolbar">
+          <label data-component="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 13-2.586-2.586M3 7.31a4.31 4.31 0 1 1 8.62 0 4.31 4.31 0 0 1-8.62 0Z"/></svg><input type="search" id="filter" placeholder="Filter lines" aria-label="Filter lines"></label>
+          <div data-component="segmented" role="group" aria-label="Show lines">
+            <button type="button" aria-pressed="true" data-show="all">All open</button>
+            <button type="button" aria-pressed="false" data-show="review">Needs review</button>
+            <button type="button" aria-pressed="false" data-show="none">No invoice</button>
+          </div>
+          <button type="button" data-component="button" data-variant="secondary" class="push">Export</button>
+          <button type="button" data-component="button" data-variant="primary" id="approve">Approve 212</button>
+        </div>
+        <h1 class="sr-only">March statement</h1>
+        <p class="lede" id="summary">218 bank lines checked against 231 open invoices. 212 matched, 4 need review, and 2 have no invoice.</p>
+        <div class="tw">
+          <table class="tbl">
+            <caption class="sr-only">Open lines in the March statement</caption>
+            <thead><tr><th scope="col">Invoice</th><th scope="col">Vendor</th><th scope="col" class="wide">Paid</th><th scope="col" class="wide">Reason</th><th scope="col" class="end">Amount</th></tr></thead>
+            <tbody id="lines"></tbody>
+          </table>
+        </div>
+        <div class="callout" id="signin" role="status"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.84 11.6 9.037 3.199a1.2 1.2 0 0 0-2.089 0l-4.802 8.403a1.2 1.2 0 0 0 1.05 1.8h9.604a1.201 1.201 0 0 0 1.038-1.8ZM8 6v2.667M8 11.333h.007"/></svg><p><b>Amex corporate sign-in expired</b>Card lines after 8 Apr are missing until you reconnect the account ending 1009.</p><button type="button" data-component="button" data-variant="secondary" data-size="sm" id="reconnect">Reconnect</button></div>
+      </section>
+
+      <section class="pane" id="rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+        <div class="settings">
+          <h2>Matching</h2>
+          <div class="group">
+            <div class="row"><div class="what"><b>Amount tolerance</b><span>Lines within this amount go to review instead of failing.</span></div><select data-component="select" aria-label="Amount tolerance"><option>None</option><option selected>$5.00</option><option>$25.00</option></select></div>
+            <div class="row"><div class="what"><b>Date window</b><span>How far a payment date can be from the invoice due date.</span></div><select data-component="select" aria-label="Date window"><option>Same day</option><option selected>3 days</option><option>7 days</option></select></div>
+            <div class="row"><div class="what"><b>Approve exact matches</b><span>Skip review when the amount, date, and vendor name match.</span></div><label data-component="switch"><input type="checkbox" role="switch" data-slot="switch-input" aria-label="Approve exact matches" checked><span data-slot="switch-control"><span data-slot="switch-thumb"></span></span></label></div>
+            <div class="row"><div class="what"><b>Learn vendor names</b><span>Remember bank names you confirm.</span></div><label data-component="switch"><input type="checkbox" role="switch" data-slot="switch-input" aria-label="Learn vendor names"><span data-slot="switch-control"><span data-slot="switch-thumb"></span></span></label></div>
+          </div>
+          <h2>Learned names</h2>
+          <div class="group">
+            <div class="row"><div class="what"><b>Clear learned names</b><span>Forget all 38 bank names Tally learned.</span></div><button type="button" data-component="button" data-variant="danger">Clear names</button></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="dock right" aria-label="Selected line">
+      <div class="dock-head"><h2 id="d-id">INV-20491</h2><span data-component="tag" data-variant="warning" id="d-reason">Name differs</span></div>
+      <div class="detail" aria-live="polite">
+        <div class="block"><dl class="pairs"><dt>Bank</dt><dd id="d-bank"></dd><dt>Paid</dt><dd class="num" id="d-paid"></dd><dt>Amount</dt><dd class="num" id="d-amount"></dd></dl></div>
+        <div class="block" id="d-invoice"><dl class="pairs"><dt>Invoice</dt><dd id="d-vendor"></dd><dt>Due</dt><dd class="num" id="d-due"></dd><dt>Amount</dt><dd class="num" id="d-owed"></dd></dl></div>
+        <p class="muted" id="d-note"></p>
+        <label data-component="checkbox" id="d-learn"><input type="checkbox"><span data-slot="checkbox-control"><span data-slot="checkbox-indicator"></span></span>Remember this bank name</label>
+      </div>
+      <div class="dock-foot"><button type="button" data-component="button" data-variant="primary" id="accept">Accept match</button><button type="button" data-component="button" data-variant="ghost" id="pick">Pick another invoice</button></div>
+    </aside>
+
+    <footer class="statusbar"><span class="num" id="s-open"></span><span class="push wide">Tolerance $5.00, window 3 days</span></footer>
+  </div>
+</body>
+</html>

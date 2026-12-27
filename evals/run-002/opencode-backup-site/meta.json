@@ -1,0 +1,6 @@
+{
+  "title": "Saltline backup site (OpenCode, run-002)",
+  "system": "opencode",
+  "model": "Gemini Neon",
+  "prompt": "Build a small single-page product website for Saltline, an encrypted server backup CLI binary, using anti-slop-ui OpenCode landing mode."
+}

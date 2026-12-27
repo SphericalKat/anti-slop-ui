@@ -1,0 +1,6 @@
+{
+  "title": "DNS & TLS console (Kumo)",
+  "system": "kumo",
+  "model": "Gemini Neon",
+  "prompt": "Build a small DNS records and TLS settings page for kestrelhardware.com using systems/kumo."
+}

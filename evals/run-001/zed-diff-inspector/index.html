@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="en" data-ui-mode="app" data-color-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>saltline-cli · PR #418 · Verify chunk checksums before rename</title>
+  <link rel="stylesheet" href="/systems/zed/tokens.css">
+  <link rel="stylesheet" href="/systems/zed/primitives.css">
+  <link rel="stylesheet" href="/systems/zed/app.css">
+  <style>
+    .titlebar-sep {
+      color: var(--ink-faint);
+      user-select: none;
+    }
+
+    .titlebar-pr {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .titlebar-pr h1 {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: var(--weight-title);
+      color: var(--ink);
+    }
+
+    .dock-head-meta {
+      color: var(--ink-faint);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    .tree a {
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .tree-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tree-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: none;
+      margin-inline-start: auto;
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    .stat-add {
+      color: var(--state-success-fg);
+    }
+
+    .stat-del {
+      color: var(--state-danger-fg);
+    }
+
+    .tree [aria-current="page"] .stat-add,
+    .tree [aria-current="page"] .stat-del {
+      color: var(--ink);
+    }
+
+    .tree-viewed {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      flex: none;
+      color: var(--state-success-icon);
+    }
+
+    .tree-viewed[hidden] {
+      display: none;
+    }
+
+    .tab-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 14px;
+    }
+
+    .toolbar-file {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .toolbar-path {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .toolbar-delta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    .toolbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-inline-start: auto;
+    }
+
+    .diff-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      background: var(--surface);
+    }
+
+    .diff-hunk {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 12px;
+      border-top: 1px solid var(--rule-variant);
+      border-bottom: 1px solid var(--rule-variant);
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+    }
+
+    .diff-hunk:first-child {
+      border-top: 0;
+    }
+
+    .diff-hunk code {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      color: var(--ink-muted);
+      white-space: pre;
+    }
+
+    .diff-lines {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .diff-row {
+      display: grid;
+      grid-template-columns: 44px 44px 20px minmax(0, 1fr);
+      align-items: stretch;
+      min-width: max-content;
+      border: 0;
+      border-left: 2px solid transparent;
+      padding: 0;
+      background: transparent;
+      color: var(--ink);
+      text-align: start;
+      width: 100%;
+    }
+
+    .diff-row:hover {
+      background: var(--overlay-row-hover);
+    }
+
+    .diff-row[data-kind="add"] {
+      border-left-color: var(--state-success-icon);
+      background: var(--state-success-bg);
+    }
+
+    .diff-row[data-kind="del"] {
+      border-left-color: var(--state-danger-icon);
+      background: var(--state-danger-bg);
+    }
+
+    .diff-row[aria-selected="true"] {
+      outline: 1px solid var(--focus);
+      outline-offset: -1px;
+    }
+
+    .diff-ln {
+      padding: 1px 8px 1px 4px;
+      border-right: 1px solid var(--rule-variant);
+      color: var(--ink-faint);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      text-align: end;
+      user-select: none;
+    }
+
+    .diff-row[data-kind="add"] .diff-ln,
+    .diff-row[data-kind="del"] .diff-ln {
+      color: var(--ink);
+    }
+
+    .diff-sign {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .diff-sign code,
+    .diff-code {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      color: var(--ink);
+    }
+
+    .diff-code {
+      display: block;
+      padding: 1px 12px 1px 4px;
+      white-space: pre;
+    }
+
+    .diff-split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      min-width: 760px;
+    }
+
+    .diff-split-row {
+      display: contents;
+    }
+
+    .diff-split-cell {
+      display: grid;
+      grid-template-columns: 42px 18px minmax(0, 1fr);
+      border-left: 2px solid transparent;
+      border-right: 1px solid var(--rule-variant);
+      min-width: 0;
+    }
+
+    .diff-split-cell[data-kind="add"] {
+      border-left-color: var(--state-success-icon);
+      background: var(--state-success-bg);
+    }
+
+    .diff-split-cell[data-kind="del"] {
+      border-left-color: var(--state-danger-icon);
+      background: var(--state-danger-bg);
+    }
+
+    .diff-split-cell[data-kind="empty"] {
+      background: var(--surface-subtle);
+    }
+
+    .diff-split-cell .diff-code {
+      overflow-x: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inline-thread {
+      margin: 6px 12px 6px 90px;
+      padding: 8px 10px;
+      border: 1px solid var(--rule);
+      border-left: 2px solid var(--accent-text);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+    }
+
+    .inline-thread-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      color: var(--ink-muted);
+    }
+
+    .inline-thread-author {
+      color: var(--ink);
+      font-weight: var(--weight-title);
+    }
+
+    .inline-thread-body {
+      color: var(--ink);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    .inline-thread[data-resolved="true"] .inline-thread-body {
+      color: var(--ink-muted);
+    }
+
+    .dock.right {
+      overflow: hidden;
+    }
+
+    .dock.right .detail {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      gap: 10px;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+      color: var(--ink-muted);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--rule-variant);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--ink);
+      text-align: start;
+    }
+
+    .comment-card:hover {
+      background: var(--overlay-hover);
+    }
+
+    .comment-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      color: var(--ink-muted);
+    }
+
+    .comment-card-author {
+      color: var(--ink);
+      font-weight: var(--weight-title);
+    }
+
+    .comment-card-body {
+      color: var(--ink-muted);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    .review-composer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px;
+      border-top: 1px solid var(--rule);
+      background: var(--surface-subtle);
+    }
+
+    .composer-target {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      color: var(--ink-muted);
+    }
+
+    .composer-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .statusbar-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .statusbar-sep {
+      display: inline-block;
+      width: 1px;
+      height: 12px;
+      margin: 0 4px;
+      background: var(--rule);
+    }
+
+    .statusbar svg {
+      width: 12px;
+      height: 12px;
+      color: var(--icon-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <header class="titlebar">
+      <button type="button" data-component="button" data-variant="ghost" data-size="sm">saltline-cli</button>
+      <span class="titlebar-sep" aria-hidden="true">/</span>
+      <div class="titlebar-pr">
+        <h1>PR #418: Verify chunk checksums before rename</h1>
+      </div>
+      <button type="button" data-component="icon-button" data-variant="muted" class="push" id="scheme" aria-label="Switch color scheme">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.7a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4ZM8 2v1M8 13v1M2 8h1M13 8h1M3.8 3.8l.7.7M11.5 11.5l.7.7M3.8 12.2l.7-.7M11.5 4.5l.7-.7"/></svg>
+      </button>
+    </header>
+
+    <aside class="dock left" aria-label="Changed files">
+      <div class="dock-head">
+        <span>Changed files</span>
+        <span class="dock-head-meta num" id="tree-viewed-count">0/4 viewed</span>
+      </div>
+      <nav class="nav tree" id="file-tree" aria-label="Pull request file tree"></nav>
+    </aside>
+
+    <main class="center" data-component="tabs">
+      <div data-slot="list" role="tablist" id="tab-list" aria-label="Changed file tabs"></div>
+
+      <section class="pane" id="diff-pane" role="tabpanel" aria-labelledby="tab-atomic_write">
+        <div class="toolbar">
+          <div class="toolbar-file">
+            <span data-component="tag" id="toolbar-badge">M</span>
+            <span class="toolbar-path" id="toolbar-path">src/transfer/atomic_write.rs</span>
+            <span class="toolbar-delta num">
+              <span class="stat-add" id="toolbar-add">+0</span>
+              <span class="stat-del" id="toolbar-del">-0</span>
+            </span>
+          </div>
+          <div class="toolbar-actions">
+            <div data-component="segmented" role="group" aria-label="Diff layout">
+              <button type="button" aria-pressed="true" data-layout="unified">Unified</button>
+              <button type="button" aria-pressed="false" data-layout="split">Split</button>
+            </div>
+            <label data-component="checkbox" id="viewed-toggle">
+              <input type="checkbox" id="viewed-checkbox">
+              <span data-slot="checkbox-control"><span data-slot="checkbox-indicator"></span></span>
+              Viewed
+            </label>
+          </div>
+        </div>
+
+        <div class="diff-scroll" id="diff-scroll"></div>
+      </section>
+    </main>
+
+    <aside class="dock right" aria-label="Pull request review">
+      <div class="dock-head">
+        <h2>Review</h2>
+        <span data-component="tag" data-variant="info" id="review-tag">Needs review</span>
+      </div>
+
+      <div class="detail" aria-live="polite">
+        <div class="block">
+          <dl class="pairs">
+            <dt>Author</dt>
+            <dd>mira-k</dd>
+            <dt>Branch</dt>
+            <dd>fix/verify-chunk-checksum</dd>
+            <dt>Checks</dt>
+            <dd><span class="check-inline"><span data-component="status-dot" data-variant="success" aria-hidden="true"></span><span>6 passed (cargo test, clippy)</span></span></dd>
+            <dt>Changes</dt>
+            <dd class="num" id="pr-diff-totals">4 files, +0 -0</dd>
+          </dl>
+        </div>
+
+        <p class="muted">Validates staged chunk files against the manifest SHA-256 digest before renaming into the cache directory, and deletes corrupt staging files on mismatch.</p>
+
+        <div class="section-head">
+          <span>Review comments</span>
+          <span class="num" id="comment-count">2</span>
+        </div>
+
+        <div class="comment-list" id="comment-list"></div>
+      </div>
+
+      <form class="review-composer" id="review-form">
+        <div class="composer-target">
+          <span id="target-label">Comment on PR #418</span>
+          <button type="button" data-component="button" data-variant="ghost" data-size="sm" id="clear-target" hidden>Clear line</button>
+        </div>
+        <textarea data-component="textarea" id="comment-input" rows="2" placeholder="Leave a review comment, or click a diff line to anchor it" aria-label="Review comment"></textarea>
+        <div class="composer-actions">
+          <button type="button" data-component="button" data-variant="secondary" id="btn-comment">Comment</button>
+          <button type="button" data-component="button" data-variant="ghost" id="btn-changes">Request changes</button>
+          <button type="button" data-component="button" data-variant="primary" class="push" id="btn-approve">Approve</button>
+        </div>
+      </form>
+    </aside>
+
+    <footer class="statusbar">
+      <span class="statusbar-group">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="11.5" cy="5.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><path d="M4.5 5v6M11.5 7v1.5a2 2 0 0 1-2 2h-5"/></svg>
+        <span>fix/verify-chunk-checksum</span>
+      </span>
+      <span class="statusbar-sep" aria-hidden="true"></span>
+      <span class="num" id="status-totals">4 files, +0 -0</span>
+      <span class="push wide num" id="status-right">Viewed 0/4 · Needs review</span>
+    </footer>
+  </div>
+
+  <script>
+    const FILES = [
+      {
+        id: "atomic_write",
+        folder: "src/transfer",
+        name: "atomic_write.rs",
+        path: "src/transfer/atomic_write.rs",
+        status: "M",
+        hunks: [
+          {
+            header: "@@ -1,9 +1,11 @@ use std::fs;",
+            lines: [
+              { kind: "ctx", old: 1, new: 1, text: "use std::fs::{self, File};" },
+              { kind: "ctx", old: 2, new: 2, text: "use std::io::Write;" },
+              { kind: "ctx", old: 3, new: 3, text: "use std::path::{Path, PathBuf};" },
+              { kind: "add", old: null, new: 4, text: "" },
+              { kind: "add", old: null, new: 5, text: "use crate::transfer::checksum::{verify_file_digest, Digest};" },
+              { kind: "ctx", old: 4, new: 6, text: "use crate::transfer::TransferError;" },
+            ],
+          },
+          {
+            header: "@@ -31,14 +33,24 @@ pub fn commit_chunk(",
+            lines: [
+              { kind: "ctx", old: 31, new: 33, text: "pub fn commit_chunk(" },
+              { kind: "ctx", old: 32, new: 34, text: "    staging_path: &Path," },
+              { kind: "ctx", old: 33, new: 35, text: "    target_path: &Path," },
+              { kind: "add", old: null, new: 36, text: "    expected_sha256: &Digest," },
+              { kind: "ctx", old: 34, new: 37, text: ") -> Result<PathBuf, TransferError> {" },
+              { kind: "del", old: 35, new: null, text: "    fs::rename(staging_path, target_path)?;" },
+              { kind: "del", old: 36, new: null, text: "    Ok(target_path.to_path_buf())" },
+              { kind: "add", old: null, new: 38, text: "    File::open(staging_path)?.sync_all()?;" },
+              { kind: "add", old: null, new: 39, text: "" },
+              { kind: "add", old: null, new: 40, text: "    if let Err(err) = verify_file_digest(staging_path, expected_sha256) {" },
+              { kind: "add", old: null, new: 41, text: "        let _ = fs::remove_file(staging_path);" },
+              { kind: "add", old: null, new: 42, text: "        return Err(err);" },
+              { kind: "add", old: null, new: 43, text: "    }" },
+              { kind: "add", old: null, new: 44, text: "" },
+              { kind: "add", old: null, new: 45, text: "    fs::rename(staging_path, target_path)?;" },
+              { kind: "add", old: null, new: 46, text: "    sync_parent_dir(target_path)?;" },
+              { kind: "add", old: null, new: 47, text: "    Ok(target_path.to_path_buf())" },
+              { kind: "ctx", old: 37, new: 48, text: "}" },
+            ],
+          },
+          {
+            header: "@@ -52,6 +64,13 @@ fn stage_file(",
+            lines: [
+              { kind: "ctx", old: 52, new: 64, text: "    file.flush()?;" },
+              { kind: "ctx", old: 53, new: 65, text: "    Ok(part_path)" },
+              { kind: "ctx", old: 54, new: 66, text: "}" },
+              { kind: "add", old: null, new: 67, text: "" },
+              { kind: "add", old: null, new: 68, text: "fn sync_parent_dir(target_path: &Path) -> Result<(), TransferError> {" },
+              { kind: "add", old: null, new: 69, text: "    if let Some(parent) = target_path.parent() {" },
+              { kind: "add", old: null, new: 70, text: "        File::open(parent)?.sync_all()?;" },
+              { kind: "add", old: null, new: 71, text: "    }" },
+              { kind: "add", old: null, new: 72, text: "    Ok(())" },
+              { kind: "add", old: null, new: 73, text: "}" },
+            ],
+          },
+        ],
+      },
+      {
+        id: "checksum",
+        folder: "src/transfer",
+        name: "checksum.rs",
+        path: "src/transfer/checksum.rs",
+        status: "M",
+        hunks: [
+          {
+            header: "@@ -14,9 +14,26 @@ pub struct Digest([u8; 32]);",
+            lines: [
+              { kind: "ctx", old: 14, new: 14, text: "const STREAM_BUF_BYTES: usize = 64 * 1024;" },
+              { kind: "ctx", old: 15, new: 15, text: "" },
+              { kind: "del", old: 16, new: null, text: "pub fn hash_bytes(bytes: &[u8]) -> Digest {" },
+              { kind: "del", old: 17, new: null, text: "    Digest(Sha256::digest(bytes).into())" },
+              { kind: "add", old: null, new: 16, text: "pub fn verify_file_digest(path: &Path, expected: &Digest) -> Result<(), TransferError> {" },
+              { kind: "add", old: null, new: 17, text: "    let mut file = File::open(path)?;" },
+              { kind: "add", old: null, new: 18, text: "    let mut hasher = Sha256::new();" },
+              { kind: "add", old: null, new: 19, text: "    let mut buf = [0u8; STREAM_BUF_BYTES];" },
+              { kind: "add", old: null, new: 20, text: "" },
+              { kind: "add", old: null, new: 21, text: "    loop {" },
+              { kind: "add", old: null, new: 22, text: "        let read = file.read(&mut buf)?;" },
+              { kind: "add", old: null, new: 23, text: "        if read == 0 { break; }" },
+              { kind: "add", old: null, new: 24, text: "        hasher.update(&buf[..read]);" },
+              { kind: "add", old: null, new: 25, text: "    }" },
+              { kind: "add", old: null, new: 26, text: "" },
+              { kind: "add", old: null, new: 27, text: "    let actual = Digest(hasher.finalize().into());" },
+              { kind: "add", old: null, new: 28, text: "    if !actual.ct_eq(expected) {" },
+              { kind: "add", old: null, new: 29, text: "        return Err(TransferError::ChecksumMismatch {" },
+              { kind: "add", old: null, new: 30, text: "            path: path.to_path_buf()," },
+              { kind: "add", old: null, new: 31, text: "            expected: *expected," },
+              { kind: "add", old: null, new: 32, text: "            actual," },
+              { kind: "add", old: null, new: 33, text: "        });" },
+              { kind: "add", old: null, new: 34, text: "    }" },
+              { kind: "add", old: null, new: 35, text: "    Ok(())" },
+              { kind: "ctx", old: 18, new: 36, text: "}" },
+            ],
+          },
+        ],
+      },
+      {
+        id: "pull",
+        folder: "src/cli",
+        name: "pull.rs",
+        path: "src/cli/pull.rs",
+        status: "M",
+        hunks: [
+          {
+            header: "@@ -88,10 +88,16 @@ fn fetch_chunk(",
+            lines: [
+              { kind: "ctx", old: 88, new: 88, text: "    let staged = atomic_write::stage_chunk(&cache_dir, &chunk.id, &mut body)?;" },
+              { kind: "del", old: 89, new: null, text: "    atomic_write::commit_chunk(&staged, &final_path)?;" },
+              { kind: "add", old: null, new: 89, text: "    match atomic_write::commit_chunk(&staged, &final_path, &chunk.sha256) {" },
+              { kind: "add", old: null, new: 90, text: "        Ok(_) => Ok(final_path)," },
+              { kind: "add", old: null, new: 91, text: "        Err(TransferError::ChecksumMismatch { expected, actual, .. }) => {" },
+              { kind: "add", old: null, new: 92, text: "            eprintln!(\"chunk {} corrupt: expected {}, got {}\", chunk.id, expected.short(), actual.short());" },
+              { kind: "add", old: null, new: 93, text: "            std::process::exit(3);" },
+              { kind: "add", old: null, new: 94, text: "        }" },
+              { kind: "add", old: null, new: 95, text: "        Err(err) => Err(err.into())," },
+              { kind: "add", old: null, new: 96, text: "    }" },
+              { kind: "del", old: 90, new: null, text: "    Ok(final_path)" },
+              { kind: "ctx", old: 91, new: 97, text: "}" },
+            ],
+          },
+        ],
+      },
+      {
+        id: "atomic_write_test",
+        folder: "tests",
+        name: "atomic_write_test.rs",
+        path: "tests/atomic_write_test.rs",
+        status: "A",
+        hunks: [
+          {
+            header: "@@ -0,0 +1,22 @@",
+            lines: [
+              { kind: "add", old: null, new: 1, text: "use saltline_cli::transfer::{atomic_write, checksum::Digest, TransferError};" },
+              { kind: "add", old: null, new: 2, text: "use tempfile::tempdir;" },
+              { kind: "add", old: null, new: 3, text: "" },
+              { kind: "add", old: null, new: 4, text: "#[test]" },
+              { kind: "add", old: null, new: 5, text: "fn rejects_corrupt_chunk_and_cleans_part_file() {" },
+              { kind: "add", old: null, new: 6, text: "    let dir = tempdir().unwrap();" },
+              { kind: "add", old: null, new: 7, text: "    let part = dir.path().join(\"chunk-09.part\");" },
+              { kind: "add", old: null, new: 8, text: "    let target = dir.path().join(\"chunk-09.bin\");" },
+              { kind: "add", old: null, new: 9, text: "    std::fs::write(&part, b\"truncated payload\").unwrap();" },
+              { kind: "add", old: null, new: 10, text: "" },
+              { kind: "add", old: null, new: 11, text: "    let expected = Digest::from_hex(\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\").unwrap();" },
+              { kind: "add", old: null, new: 12, text: "    let result = atomic_write::commit_chunk(&part, &target, &expected);" },
+              { kind: "add", old: null, new: 13, text: "" },
+              { kind: "add", old: null, new: 14, text: "    assert!(matches!(result, Err(TransferError::ChecksumMismatch { .. })));" },
+              { kind: "add", old: null, new: 15, text: "    assert!(!part.exists(), \"corrupt staging file should be removed\");" },
+              { kind: "add", old: null, new: 16, text: "    assert!(!target.exists(), \"target file must not be created\");" },
+              { kind: "add", old: null, new: 17, text: "}" },
+              { kind: "add", old: null, new: 18, text: "" },
+              { kind: "add", old: null, new: 19, text: "#[test]" },
+              { kind: "add", old: null, new: 20, text: "fn renames_valid_chunk_atomically() {" },
+              { kind: "add", old: null, new: 21, text: "    let dir = tempdir().unwrap();" },
+              { kind: "add", old: null, new: 22, text: "    let part = dir.path().join(\"chunk-10.part\");" },
+            ],
+          },
+        ],
+      },
+    ];
+
+    function fileStats(file) {
+      let added = 0;
+      let removed = 0;
+      for (const hunk of file.hunks) {
+        for (const line of hunk.lines) {
+          if (line.kind === "add") added++;
+          if (line.kind === "del") removed++;
+        }
+      }
+      return { added, removed };
+    }
+
+    const totalStats = FILES.reduce(
+      (acc, file) => {
+        const s = fileStats(file);
+        acc.added += s.added;
+        acc.removed += s.removed;
+        return acc;
+      },
+      { added: 0, removed: 0 },
+    );
+
+    const state = {
+      activeFileId: FILES[0].id,
+      layout: "unified",
+      viewed: new Set(),
+      selectedAnchor: null,
+      reviewStatus: "open",
+      comments: [
+        {
+          id: "c1",
+          fileId: "atomic_write",
+          line: 41,
+          author: "devon-r",
+          time: "14m ago",
+          body: "Log a warning when remove_file fails on a read-only cache volume instead of dropping the error.",
+          resolved: false,
+        },
+        {
+          id: "c2",
+          fileId: "checksum",
+          line: 19,
+          author: "devon-r",
+          time: "9m ago",
+          body: "Reusing the 64 KiB streaming buffer matches the rest of the transfer path.",
+          resolved: true,
+        },
+      ],
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function activeFile() {
+      return FILES.find((f) => f.id === state.activeFileId) ?? FILES[0];
+    }
+
+    function fileById(id) {
+      return FILES.find((f) => f.id === id);
+    }
+
+    function statusMeta() {
+      if (state.reviewStatus === "approved") return { label: "Approved", variant: "success" };
+      if (state.reviewStatus === "changes") return { label: "Changes requested", variant: "warning" };
+      return { label: "Needs review", variant: "info" };
+    }
+
+    function renderTree() {
+      const container = $("file-tree");
+      const groups = new Map();
+      for (const file of FILES) {
+        if (!groups.has(file.folder)) groups.set(file.folder, []);
+        groups.get(file.folder).push(file);
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const [folder, items] of groups) {
+        const details = document.createElement("details");
+        details.open = true;
+        const summary = document.createElement("summary");
+        summary.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.152 6.473 7.993 10.17l3.855-3.697"/></svg>`;
+        summary.append(document.createTextNode(folder));
+        details.append(summary);
+
+        for (const file of items) {
+          const stats = fileStats(file);
+          const link = document.createElement("a");
+          link.href = `#${file.id}`;
+          link.dataset.fileId = file.id;
+          if (file.id === state.activeFileId) link.setAttribute("aria-current", "page");
+
+          const dot = document.createElement("span");
+          dot.setAttribute("data-component", "status-dot");
+          dot.setAttribute("data-variant", file.status === "A" ? "success" : "warning");
+          dot.setAttribute("aria-hidden", "true");
+
+          const name = document.createElement("span");
+          name.className = "tree-name";
+          name.textContent = file.name;
+
+          const stat = document.createElement("span");
+          stat.className = "tree-stat num";
+
+          const viewedIcon = document.createElement("span");
+          viewedIcon.className = "tree-viewed";
+          viewedIcon.hidden = !state.viewed.has(file.id);
+          viewedIcon.setAttribute("aria-label", "Viewed");
+          viewedIcon.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>`;
+
+          const addSpan = document.createElement("span");
+          addSpan.className = "stat-add";
+          addSpan.textContent = `+${stats.added}`;
+
+          stat.append(viewedIcon, addSpan);
+          if (stats.removed > 0) {
+            const delSpan = document.createElement("span");
+            delSpan.className = "stat-del";
+            delSpan.textContent = `-${stats.removed}`;
+            stat.append(delSpan);
+          }
+
+          link.append(dot, name, stat);
+          link.addEventListener("click", (event) => {
+            event.preventDefault();
+            selectFile(file.id);
+          });
+          details.append(link);
+        }
+        frag.append(details);
+      }
+
+      container.replaceChildren(frag);
+      $("tree-viewed-count").textContent = `${state.viewed.size}/${FILES.length} viewed`;
+    }
+
+    function renderTabs() {
+      const list = $("tab-list");
+      const frag = document.createDocumentFragment();
+      for (const file of FILES) {
+        const active = file.id === state.activeFileId;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.role = "tab";
+        btn.id = `tab-${file.id}`;
+        btn.className = "tab-item";
+        btn.setAttribute("data-slot", "tab");
+        btn.setAttribute("aria-controls", "diff-pane");
+        btn.setAttribute("aria-selected", String(active));
+        btn.tabIndex = active ? 0 : -1;
+
+        const dot = document.createElement("span");
+        dot.setAttribute("data-component", "status-dot");
+        dot.setAttribute("data-variant", file.status === "A" ? "success" : "warning");
+        dot.setAttribute("aria-hidden", "true");
+
+        btn.append(dot, document.createTextNode(file.name));
+        btn.addEventListener("click", () => selectFile(file.id));
+        btn.addEventListener("keydown", (event) => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          const idx = FILES.findIndex((f) => f.id === file.id);
+          const next = FILES[(idx + (event.key === "ArrowRight" ? 1 : -1) + FILES.length) % FILES.length];
+          selectFile(next.id);
+          $(`tab-${next.id}`)?.focus();
+        });
+        frag.append(btn);
+      }
+      list.replaceChildren(frag);
+      $("diff-pane").setAttribute("aria-labelledby", `tab-${state.activeFileId}`);
+    }
+
+    function renderToolbar() {
+      const file = activeFile();
+      const stats = fileStats(file);
+      const badge = $("toolbar-badge");
+      badge.textContent = file.status === "A" ? "Added" : "Modified";
+      badge.setAttribute("data-variant", file.status === "A" ? "success" : "warning");
+      $("toolbar-path").textContent = file.path;
+      $("toolbar-add").textContent = `+${stats.added}`;
+      $("toolbar-del").textContent = `-${stats.removed}`;
+      $("viewed-checkbox").checked = state.viewed.has(file.id);
+    }
+
+    function createInlineThread(comment) {
+      const wrap = document.createElement("div");
+      wrap.className = "inline-thread";
+      wrap.dataset.resolved = String(comment.resolved);
+
+      const head = document.createElement("div");
+      head.className = "inline-thread-head";
+
+      const author = document.createElement("span");
+      author.className = "inline-thread-author";
+      author.textContent = comment.author;
+
+      const time = document.createElement("span");
+      time.textContent = comment.time;
+
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "push";
+      toggle.setAttribute("data-component", "button");
+      toggle.setAttribute("data-variant", "ghost");
+      toggle.setAttribute("data-size", "sm");
+      toggle.textContent = comment.resolved ? "Reopen" : "Resolve";
+      toggle.addEventListener("click", () => {
+        comment.resolved = !comment.resolved;
+        renderAll();
+      });
+
+      head.append(author, time, toggle);
+
+      const body = document.createElement("div");
+      body.className = "inline-thread-body";
+      body.textContent = comment.body;
+
+      wrap.append(head, body);
+      return wrap;
+    }
+
+    function buildSplitRows(lines) {
+      const rows = [];
+      let i = 0;
+      while (i < lines.length) {
+        if (lines[i].kind === "ctx") {
+          rows.push({ left: lines[i], right: lines[i] });
+          i++;
+          continue;
+        }
+        const dels = [];
+        const adds = [];
+        while (i < lines.length && lines[i].kind === "del") {
+          dels.push(lines[i]);
+          i++;
+        }
+        while (i < lines.length && lines[i].kind === "add") {
+          adds.push(lines[i]);
+          i++;
+        }
+        const count = Math.max(dels.length, adds.length);
+        for (let j = 0; j < count; j++) {
+          rows.push({ left: dels[j] ?? null, right: adds[j] ?? null });
+        }
+      }
+      return rows;
+    }
+
+    function renderDiff() {
+      const file = activeFile();
+      const scroll = $("diff-scroll");
+      const frag = document.createDocumentFragment();
+      const fileComments = state.comments.filter((c) => c.fileId === file.id && c.line !== null);
+
+      for (const hunk of file.hunks) {
+        const hunkHead = document.createElement("div");
+        hunkHead.className = "diff-hunk";
+        const hunkCode = document.createElement("code");
+        hunkCode.textContent = hunk.header;
+        hunkHead.append(hunkCode);
+        frag.append(hunkHead);
+
+        if (state.layout === "unified") {
+          const linesBox = document.createElement("div");
+          linesBox.className = "diff-lines";
+
+          for (const line of hunk.lines) {
+            const lineNum = line.new ?? line.old;
+            const isSelected =
+              state.selectedAnchor &&
+              state.selectedAnchor.fileId === file.id &&
+              state.selectedAnchor.line === lineNum;
+
+            const row = document.createElement("button");
+            row.type = "button";
+            row.className = "diff-row";
+            row.dataset.kind = line.kind;
+            row.setAttribute("aria-selected", String(Boolean(isSelected)));
+            row.addEventListener("click", () => {
+              state.selectedAnchor = { fileId: file.id, line: lineNum };
+              renderDiff();
+              renderComposer();
+              $("comment-input").focus();
+            });
+
+            const oldLn = document.createElement("span");
+            oldLn.className = "diff-ln num";
+            oldLn.textContent = line.old === null ? "" : String(line.old);
+
+            const newLn = document.createElement("span");
+            newLn.className = "diff-ln num";
+            newLn.textContent = line.new === null ? "" : String(line.new);
+
+            const signWrap = document.createElement("span");
+            signWrap.className = "diff-sign";
+            const signCode = document.createElement("code");
+            signCode.textContent = line.kind === "add" ? "+" : line.kind === "del" ? "-" : " ";
+            signWrap.append(signCode);
+
+            const code = document.createElement("code");
+            code.className = "diff-code";
+            code.textContent = line.text || " ";
+
+            row.append(oldLn, newLn, signWrap, code);
+            linesBox.append(row);
+
+            if (line.new !== null) {
+              for (const comment of fileComments.filter((c) => c.line === line.new)) {
+                linesBox.append(createInlineThread(comment));
+              }
+            }
+          }
+          frag.append(linesBox);
+        } else {
+          const splitGrid = document.createElement("div");
+          splitGrid.className = "diff-split-grid";
+          for (const pair of buildSplitRows(hunk.lines)) {
+            const splitRow = document.createElement("div");
+            splitRow.className = "diff-split-row";
+
+            for (const [side, item] of [
+              ["left", pair.left],
+              ["right", pair.right],
+            ]) {
+              const cell = document.createElement("div");
+              cell.className = "diff-split-cell";
+              cell.dataset.kind = item ? item.kind : "empty";
+
+              const ln = document.createElement("span");
+              ln.className = "diff-ln num";
+              ln.textContent = item ? String(side === "left" ? (item.old ?? "") : (item.new ?? "")) : "";
+
+              const signWrap = document.createElement("span");
+              signWrap.className = "diff-sign";
+              const signCode = document.createElement("code");
+              signCode.textContent = item ? (item.kind === "add" ? "+" : item.kind === "del" ? "-" : " ") : " ";
+              signWrap.append(signCode);
+
+              const code = document.createElement("code");
+              code.className = "diff-code";
+              code.textContent = item ? (item.text || " ") : " ";
+
+              cell.append(ln, signWrap, code);
+              splitRow.append(cell);
+            }
+            splitGrid.append(splitRow);
+          }
+          frag.append(splitGrid);
+        }
+      }
+
+      scroll.replaceChildren(frag);
+    }
+
+    function renderComments() {
+      const list = $("comment-list");
+      $("comment-count").textContent = String(state.comments.length);
+      const frag = document.createDocumentFragment();
+
+      for (const comment of state.comments) {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "comment-card";
+        card.addEventListener("click", () => {
+          if (comment.fileId) {
+            state.activeFileId = comment.fileId;
+            state.selectedAnchor = comment.line ? { fileId: comment.fileId, line: comment.line } : null;
+            renderAll();
+          }
+        });
+
+        const meta = document.createElement("div");
+        meta.className = "comment-card-meta";
+
+        const author = document.createElement("span");
+        author.className = "comment-card-author";
+        author.textContent = comment.author;
+
+        const loc = document.createElement("span");
+        loc.className = "num";
+        const targetFile = comment.fileId ? fileById(comment.fileId) : null;
+        loc.textContent = targetFile
+          ? `${targetFile.name}${comment.line ? `:${comment.line}` : ""}`
+          : "PR #418";
+
+        meta.append(author, loc);
+
+        const body = document.createElement("div");
+        body.className = "comment-card-body";
+        body.textContent = comment.body;
+
+        card.append(meta, body);
+        frag.append(card);
+      }
+
+      list.replaceChildren(frag);
+    }
+
+    function renderComposer() {
+      const label = $("target-label");
+      const clearBtn = $("clear-target");
+      if (state.selectedAnchor) {
+        const targetFile = fileById(state.selectedAnchor.fileId);
+        label.textContent = `Line ${state.selectedAnchor.line} in ${targetFile?.name ?? ""}`;
+        clearBtn.hidden = false;
+      } else {
+        label.textContent = "Comment on PR #418";
+        clearBtn.hidden = true;
+      }
+    }
+
+    function renderStatus() {
+      const meta = statusMeta();
+      const reviewTag = $("review-tag");
+      reviewTag.textContent = meta.label;
+      reviewTag.setAttribute("data-variant", meta.variant);
+
+      const totalsText = `${FILES.length} files, +${totalStats.added} -${totalStats.removed}`;
+      $("pr-diff-totals").textContent = totalsText;
+      $("status-totals").textContent = totalsText;
+      $("status-right").textContent = `Viewed ${state.viewed.size}/${FILES.length} · ${meta.label}`;
+    }
+
+    function renderAll() {
+      renderTree();
+      renderTabs();
+      renderToolbar();
+      renderDiff();
+      renderComments();
+      renderComposer();
+      renderStatus();
+    }
+
+    function selectFile(id) {
+      state.activeFileId = id;
+      if (state.selectedAnchor && state.selectedAnchor.fileId !== id) {
+        state.selectedAnchor = null;
+      }
+      renderAll();
+    }
+
+    function postComment(optionalFallback) {
+      const input = $("comment-input");
+      const text = input.value.trim() || optionalFallback || "";
+      if (!text) {
+        input.focus();
+        return;
+      }
+      state.comments.push({
+        id: `c-${Date.now()}`,
+        fileId: state.selectedAnchor?.fileId ?? null,
+        line: state.selectedAnchor?.line ?? null,
+        author: "you",
+        time: "just now",
+        body: text,
+        resolved: false,
+      });
+      input.value = "";
+      state.selectedAnchor = null;
+      renderAll();
+    }
+
+    $("viewed-checkbox").addEventListener("change", (event) => {
+      const id = state.activeFileId;
+      if (event.target.checked) state.viewed.add(id);
+      else state.viewed.delete(id);
+      renderTree();
+      renderStatus();
+    });
+
+    document.querySelectorAll("[data-layout]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.layout = btn.dataset.layout;
+        document.querySelectorAll("[data-layout]").forEach((other) => {
+          other.setAttribute("aria-pressed", String(other === btn));
+        });
+        renderDiff();
+      });
+    });
+
+    $("clear-target").addEventListener("click", () => {
+      state.selectedAnchor = null;
+      renderDiff();
+      renderComposer();
+    });
+
+    $("btn-comment").addEventListener("click", () => postComment());
+
+    $("btn-changes").addEventListener("click", () => {
+      state.reviewStatus = "changes";
+      const note = $("comment-input").value.trim();
+      if (note) postComment();
+      else renderAll();
+    });
+
+    $("btn-approve").addEventListener("click", () => {
+      state.reviewStatus = "approved";
+      const note = $("comment-input").value.trim();
+      if (note) postComment();
+      else renderAll();
+    });
+
+    $("scheme").addEventListener("click", () => {
+      const root = document.documentElement;
+      root.dataset.colorScheme = root.dataset.colorScheme === "dark" ? "light" : "dark";
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

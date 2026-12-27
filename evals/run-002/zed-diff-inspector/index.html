@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="en" data-ui-mode="app" data-color-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>saltline-cli · PR #418 Verify chunk checksums before rename</title>
+  <link rel="stylesheet" href="/systems/zed/tokens.css">
+  <link rel="stylesheet" href="/systems/zed/primitives.css">
+  <link rel="stylesheet" href="/systems/zed/app.css">
+  <style>
+    .title-sep {
+      color: var(--ink-faint);
+      font-size: var(--text-sm);
+    }
+
+    .title-ref {
+      color: var(--ink-muted);
+      font-size: var(--text-sm);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tree a {
+      gap: 6px;
+    }
+
+    .tree-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tree-check {
+      width: 12px;
+      height: 12px;
+      color: var(--state-success-fg);
+      flex: none;
+    }
+
+    .tree .push {
+      flex: none;
+      white-space: nowrap;
+    }
+
+    .pr-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--rule-variant);
+      background: var(--surface);
+    }
+
+    .window .pr-bar h1 {
+      font-size: var(--text-base);
+      line-height: var(--leading-base);
+      font-weight: var(--weight-title);
+      color: var(--ink);
+    }
+
+    .pr-stats {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .stat-add {
+      color: var(--state-success-fg);
+    }
+
+    .stat-del {
+      color: var(--state-danger-fg);
+    }
+
+    .diff-search {
+      flex: 1 1 150px;
+      max-width: 220px;
+    }
+
+    .file-path {
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .diff-wrap {
+      flex: 1;
+      overflow: auto;
+      background: var(--surface);
+    }
+
+    .diff-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .diff-col-ln {
+      width: 44px;
+    }
+
+    .diff-col-sign {
+      width: 20px;
+    }
+
+    .diff-hunk td {
+      padding: 4px 12px;
+      border-top: 1px solid var(--rule-variant);
+      border-bottom: 1px solid var(--rule-variant);
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+    }
+
+    .diff-hunk:first-child td {
+      border-top: 0;
+    }
+
+    .diff-hunk code {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      white-space: pre;
+    }
+
+    .diff-line {
+      cursor: pointer;
+    }
+
+    .diff-line:hover td {
+      background: var(--overlay-row-hover);
+    }
+
+    .diff-line[data-kind="add"] td {
+      background: var(--state-success-bg);
+    }
+
+    .diff-line[data-kind="del"] td {
+      background: var(--state-danger-bg);
+    }
+
+    .diff-line[data-selected="true"] td {
+      background: var(--accent-selected);
+    }
+
+    .diff-ln {
+      padding: 1px 6px;
+      color: var(--ink-faint);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      text-align: end;
+      vertical-align: top;
+      user-select: none;
+      border-right: 1px solid var(--rule-variant);
+    }
+
+    .diff-line[data-kind="add"] .diff-ln {
+      color: var(--state-success-fg);
+    }
+
+    .diff-line[data-kind="del"] .diff-ln {
+      color: var(--state-danger-fg);
+    }
+
+    .diff-sign {
+      padding: 1px 0 1px 6px;
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      color: var(--ink-faint);
+      vertical-align: top;
+      user-select: none;
+    }
+
+    .diff-line[data-kind="add"] .diff-sign {
+      color: var(--state-success-fg);
+    }
+
+    .diff-line[data-kind="del"] .diff-sign {
+      color: var(--state-danger-fg);
+    }
+
+    .diff-code {
+      padding: 1px 12px 1px 4px;
+      vertical-align: top;
+      overflow-x: visible;
+    }
+
+    .diff-code code {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      color: var(--ink);
+      white-space: pre;
+    }
+
+    .diff-empty {
+      padding: 16px 12px;
+      color: var(--ink-muted);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    .diff-note-row td {
+      padding: 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      background: var(--surface-subtle);
+    }
+
+    .inline-note {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 12px;
+      white-space: normal;
+    }
+
+    .inline-note-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    .inline-note-author {
+      color: var(--ink);
+      font-weight: var(--weight-title);
+    }
+
+    .inline-note-body {
+      color: var(--ink);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    .pairs dd {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .window .section-row h3 {
+      color: var(--ink-muted);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      font-weight: var(--weight-title);
+    }
+
+    .thread-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .thread-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .thread-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    .thread-author {
+      color: var(--ink);
+      font-weight: var(--weight-title);
+    }
+
+    .thread-loc {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--accent-text);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      text-align: start;
+    }
+
+    .thread-loc:hover {
+      text-decoration: underline;
+    }
+
+    .thread-body {
+      color: var(--ink);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    .thread-item[data-resolved="true"] .thread-body {
+      color: var(--ink-muted);
+    }
+
+    .thread-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      color: var(--ink-muted);
+    }
+
+    .comment-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .verdict-note {
+      padding: 6px 12px;
+      border-top: 1px solid var(--rule-variant);
+      background: var(--surface);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      color: var(--ink);
+    }
+
+    .verdict-note[data-state="approved"] {
+      background: var(--state-success-bg);
+      color: var(--state-success-fg);
+    }
+
+    .verdict-note[data-state="changes"] {
+      background: var(--state-warning-bg);
+      color: var(--state-warning-fg);
+    }
+
+    .dock-foot {
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .status-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .status-branch {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .statusbar svg {
+      width: 14px;
+      height: 14px;
+      color: var(--icon-muted);
+    }
+
+    .statusbar {
+      gap: 10px;
+    }
+
+    .status-sep {
+      color: var(--ink-faint);
+    }
+
+    @media (max-width: 720px) {
+      [data-component="tabs"] [data-slot="tab"] {
+        padding: 0 12px;
+      }
+
+      .diff-search {
+        flex: 1 1 100%;
+        max-width: none;
+      }
+
+      .diff-col-ln {
+        width: 34px;
+      }
+
+      .diff-tbl {
+        min-width: 560px;
+      }
+
+      .diff-wrap {
+        max-height: 55vh;
+      }
+
+      .inline-note {
+        position: sticky;
+        left: 0;
+        width: 100vw;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <header class="titlebar">
+      <button type="button" data-component="button" data-variant="ghost" data-size="sm">saltline-cli</button>
+      <span class="title-sep" aria-hidden="true">/</span>
+      <span class="title-ref num">PR #418</span>
+      <span class="title-sep wide" aria-hidden="true">·</span>
+      <span class="title-ref wide">fix/chunk-checksum-rename into main</span>
+      <button type="button" data-component="icon-button" data-variant="muted" class="push" id="scheme" aria-label="Switch color scheme">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.7a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4ZM8 2v1M8 13v1M2 8h1M13 8h1M3.8 3.8l.7.7M11.5 11.5l.7.7M3.8 12.2l.7-.7M11.5 4.5l.7-.7"/></svg>
+      </button>
+    </header>
+
+    <aside class="dock left" aria-label="Changed files">
+      <div class="dock-head"><span>Changed files</span><span class="num">4</span></div>
+      <nav class="nav tree" id="file-tree" aria-label="Pull request files">
+        <details open>
+          <summary><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.152 6.473 7.993 10.17l3.855-3.697"/></svg>src/transfer</summary>
+          <a href="#commit.rs" data-file="src/transfer/commit.rs" aria-current="page"><span class="tree-name">commit.rs</span><span class="push num" data-delta="src/transfer/commit.rs"></span></a>
+          <a href="#hash.rs" data-file="src/transfer/hash.rs"><span class="tree-name">hash.rs</span><span class="push num" data-delta="src/transfer/hash.rs"></span></a>
+        </details>
+        <details open>
+          <summary><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.152 6.473 7.993 10.17l3.855-3.697"/></svg>src/cli</summary>
+          <a href="#args.rs" data-file="src/cli/args.rs"><span class="tree-name">args.rs</span><span class="push num" data-delta="src/cli/args.rs"></span></a>
+        </details>
+        <details open>
+          <summary><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.152 6.473 7.993 10.17l3.855-3.697"/></svg>tests</summary>
+          <a href="#commit_checksum.rs" data-file="tests/commit_checksum.rs"><span class="tree-name">commit_checksum.rs</span><span class="push num" data-delta="tests/commit_checksum.rs"></span></a>
+        </details>
+      </nav>
+    </aside>
+
+    <main class="center" data-component="tabs">
+      <div data-slot="list" role="tablist" aria-label="Changed files" id="tab-list">
+        <button type="button" role="tab" data-slot="tab" id="tab-commit" data-file="src/transfer/commit.rs" aria-controls="diff-panel" aria-selected="true">commit.rs</button>
+        <button type="button" role="tab" data-slot="tab" id="tab-hash" data-file="src/transfer/hash.rs" aria-controls="diff-panel" aria-selected="false" tabindex="-1">hash.rs</button>
+        <button type="button" role="tab" data-slot="tab" id="tab-args" data-file="src/cli/args.rs" aria-controls="diff-panel" aria-selected="false" tabindex="-1">args.rs</button>
+        <button type="button" role="tab" data-slot="tab" id="tab-test" data-file="tests/commit_checksum.rs" aria-controls="diff-panel" aria-selected="false" tabindex="-1">commit_checksum.rs</button>
+      </div>
+
+      <section class="pane" id="diff-panel" role="tabpanel" aria-labelledby="tab-commit">
+        <div class="pr-bar">
+          <h1>#418 Verify chunk checksums before rename</h1>
+          <div class="pr-stats num">
+            <span id="pr-files">4 files</span>
+            <span class="stat-add" id="pr-add"></span>
+            <span class="stat-del" id="pr-del"></span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <label data-component="search" class="diff-search">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 13-2.586-2.586M3 7.31a4.31 4.31 0 1 1 8.62 0 4.31 4.31 0 0 1-8.62 0Z"/></svg>
+            <input type="search" id="diff-filter" placeholder="Filter lines" aria-label="Filter diff lines">
+          </label>
+          <div data-component="segmented" role="group" aria-label="Diff visibility">
+            <button type="button" aria-pressed="true" data-filter-mode="all">All lines</button>
+            <button type="button" aria-pressed="false" data-filter-mode="changed">Changed</button>
+          </div>
+          <span class="file-path wide" id="active-path">src/transfer/commit.rs</span>
+          <label data-component="checkbox" class="push">
+            <input type="checkbox" id="mark-viewed">
+            <span data-slot="checkbox-control"><span data-slot="checkbox-indicator"></span></span>
+            Viewed
+          </label>
+        </div>
+
+        <div class="diff-wrap">
+          <table class="diff-tbl">
+            <caption class="sr-only" id="diff-caption">Diff for src/transfer/commit.rs</caption>
+            <colgroup>
+              <col class="diff-col-ln">
+              <col class="diff-col-ln">
+              <col class="diff-col-sign">
+              <col>
+            </colgroup>
+            <tbody id="diff-body"></tbody>
+          </table>
+          <p class="diff-empty" id="diff-empty" hidden>No diff lines match this filter.</p>
+        </div>
+      </section>
+    </main>
+
+    <aside class="dock right" aria-label="Pull request review">
+      <div class="dock-head"><h2>Review</h2><span class="num" id="reviewed-count">0 / 4 viewed</span></div>
+      <div class="detail">
+        <div class="block">
+          <dl class="pairs">
+            <dt>Author</dt><dd>r.patel</dd>
+            <dt>Branch</dt><dd>fix/chunk-checksum-rename</dd>
+            <dt>Base</dt><dd>main</dd>
+            <dt>Diff</dt><dd class="num" id="detail-diff"></dd>
+          </dl>
+        </div>
+
+        <div class="section-row">
+          <h3>Review comments</h3>
+          <span class="num muted" id="open-threads">2 open</span>
+        </div>
+        <div class="thread-list" id="thread-list"></div>
+
+        <form class="comment-form" id="comment-form">
+          <div data-component="field">
+            <label data-slot="label" for="comment-body">Comment on <span id="comment-target">commit.rs</span></label>
+            <textarea data-component="textarea" id="comment-body" rows="3" placeholder="Add a review note"></textarea>
+          </div>
+          <div class="comment-actions">
+            <button type="submit" data-component="button" data-variant="secondary">Add comment</button>
+            <button type="button" data-component="button" data-variant="ghost" id="clear-line" hidden>Clear line</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="verdict-note" id="verdict-note" aria-live="polite" hidden></div>
+      <div class="dock-foot">
+        <button type="button" data-component="button" data-variant="primary" id="btn-approve">Approve PR</button>
+        <button type="button" data-component="button" data-variant="secondary" id="btn-changes">Request changes</button>
+        <button type="button" data-component="button" data-variant="ghost" id="btn-reset" class="push" hidden>Undo</button>
+      </div>
+    </aside>
+
+    <footer class="statusbar">
+      <span class="status-group">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="6.5" r="1.5"/><path d="M4.5 5v6M11.5 8c0 2.2-1.8 3-7 3"/></svg>
+        <span class="status-branch">fix/chunk-checksum-rename</span>
+      </span>
+      <span class="status-sep" aria-hidden="true">·</span>
+      <span class="num" id="status-diff"></span>
+      <span class="push wide" id="status-file">src/transfer/commit.rs</span>
+      <span class="status-sep wide" aria-hidden="true">·</span>
+      <span class="num wide" id="status-viewed">0 of 4 viewed</span>
+    </footer>
+  </div>
+
+  <script>
+    const FILES = [
+      {
+        path: "src/transfer/commit.rs",
+        name: "commit.rs",
+        tabId: "tab-commit",
+        hunks: [
+          {
+            header: "@@ -36,15 +36,27 @@ pub fn commit_staged_file(",
+            lines: [
+              { kind: "ctx", oldLn: 36, newLn: 36, text: "pub fn commit_staged_file(" },
+              { kind: "ctx", oldLn: 37, newLn: 37, text: "    staged_path: &Path," },
+              { kind: "ctx", oldLn: 38, newLn: 38, text: "    target_path: &Path," },
+              { kind: "del", oldLn: 39, newLn: null, text: "    _manifest_digest: &[u8; 32]," },
+              { kind: "add", oldLn: null, newLn: 39, text: "    manifest_digest: &[u8; 32]," },
+              { kind: "add", oldLn: null, newLn: 40, text: "    opts: &CommitOptions," },
+              { kind: "ctx", oldLn: 40, newLn: 41, text: ") -> Result<(), TransferError> {" },
+              { kind: "del", oldLn: 41, newLn: null, text: "    fs::rename(staged_path, target_path)" },
+              { kind: "del", oldLn: 42, newLn: null, text: "        .map_err(|err| TransferError::RenameFailed(err))?;" },
+              { kind: "del", oldLn: 43, newLn: null, text: "    Ok(())" },
+              { kind: "add", oldLn: null, newLn: 42, text: "    if !opts.skip_verify {" },
+              { kind: "add", oldLn: null, newLn: 43, text: "        if let Err(err) = verify_file_sha256(staged_path, manifest_digest) {" },
+              { kind: "add", oldLn: null, newLn: 44, text: "            let _ = fs::remove_file(staged_path);" },
+              { kind: "add", oldLn: null, newLn: 45, text: "            return Err(err);" },
+              { kind: "add", oldLn: null, newLn: 46, text: "        }" },
+              { kind: "add", oldLn: null, newLn: 47, text: "    }" },
+              { kind: "add", oldLn: null, newLn: 48, text: "" },
+              { kind: "add", oldLn: null, newLn: 49, text: "    sync_file_contents(staged_path)?;" },
+              { kind: "add", oldLn: null, newLn: 50, text: "    fs::rename(staged_path, target_path)" },
+              { kind: "add", oldLn: null, newLn: 51, text: "        .map_err(TransferError::RenameFailed)?;" },
+              { kind: "add", oldLn: null, newLn: 52, text: "    sync_parent_dir(target_path)?;" },
+              { kind: "add", oldLn: null, newLn: 53, text: "    Ok(())" },
+              { kind: "ctx", oldLn: 44, newLn: 54, text: "}" },
+            ],
+          },
+        ],
+      },
+      {
+        path: "src/transfer/hash.rs",
+        name: "hash.rs",
+        tabId: "tab-hash",
+        hunks: [
+          {
+            header: "@@ -14,7 +14,26 @@ pub fn hash_chunk(bytes: &[u8]) -> [u8; 32] {",
+            lines: [
+              { kind: "ctx", oldLn: 14, newLn: 14, text: "pub fn hash_chunk(bytes: &[u8]) -> [u8; 32] {" },
+              { kind: "ctx", oldLn: 15, newLn: 15, text: "    let mut hasher = Sha256::new();" },
+              { kind: "ctx", oldLn: 16, newLn: 16, text: "    hasher.update(bytes);" },
+              { kind: "ctx", oldLn: 17, newLn: 17, text: "    hasher.finalize().into()" },
+              { kind: "ctx", oldLn: 18, newLn: 18, text: "}" },
+              { kind: "add", oldLn: null, newLn: 19, text: "" },
+              { kind: "add", oldLn: null, newLn: 20, text: "pub fn verify_file_sha256(" },
+              { kind: "add", oldLn: null, newLn: 21, text: "    path: &Path," },
+              { kind: "add", oldLn: null, newLn: 22, text: "    expected: &[u8; 32]," },
+              { kind: "add", oldLn: null, newLn: 23, text: ") -> Result<(), TransferError> {" },
+              { kind: "add", oldLn: null, newLn: 24, text: "    let file = File::open(path).map_err(TransferError::Io)?;" },
+              { kind: "add", oldLn: null, newLn: 25, text: "    let mut reader = BufReader::with_capacity(65_536, file);" },
+              { kind: "add", oldLn: null, newLn: 26, text: "    let mut hasher = Sha256::new();" },
+              { kind: "add", oldLn: null, newLn: 27, text: "    io::copy(&mut reader, &mut hasher).map_err(TransferError::Io)?;" },
+              { kind: "add", oldLn: null, newLn: 28, text: "    let actual: [u8; 32] = hasher.finalize().into();" },
+              { kind: "add", oldLn: null, newLn: 29, text: "    if !digests_equal(&actual, expected) {" },
+              { kind: "add", oldLn: null, newLn: 30, text: "        return Err(TransferError::ChecksumMismatch { expected: *expected, actual });" },
+              { kind: "add", oldLn: null, newLn: 31, text: "    }" },
+              { kind: "add", oldLn: null, newLn: 32, text: "    Ok(())" },
+              { kind: "add", oldLn: null, newLn: 33, text: "}" },
+              { kind: "add", oldLn: null, newLn: 34, text: "" },
+              { kind: "add", oldLn: null, newLn: 35, text: "fn digests_equal(a: &[u8; 32], b: &[u8; 32]) -> bool {" },
+              { kind: "add", oldLn: null, newLn: 36, text: "    a.iter().zip(b.iter()).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0" },
+              { kind: "add", oldLn: null, newLn: 37, text: "}" },
+            ],
+          },
+        ],
+      },
+      {
+        path: "src/cli/args.rs",
+        name: "args.rs",
+        tabId: "tab-args",
+        hunks: [
+          {
+            header: "@@ -12,9 +12,16 @@ pub struct PullArgs {",
+            lines: [
+              { kind: "ctx", oldLn: 12, newLn: 12, text: "pub struct PullArgs {" },
+              { kind: "ctx", oldLn: 13, newLn: 13, text: "    #[arg(long)]" },
+              { kind: "ctx", oldLn: 14, newLn: 14, text: "    pub destination: PathBuf," },
+              { kind: "del", oldLn: 15, newLn: null, text: "    #[arg(long, default_value_t = 4)]" },
+              { kind: "add", oldLn: null, newLn: 15, text: "    #[arg(long, default_value_t = 8)]" },
+              { kind: "ctx", oldLn: 16, newLn: 16, text: "    pub concurrency: usize," },
+              { kind: "add", oldLn: null, newLn: 17, text: "    #[arg(long, default_value_t = false)]" },
+              { kind: "add", oldLn: null, newLn: 18, text: "    pub skip_verify: bool," },
+              { kind: "ctx", oldLn: 17, newLn: 19, text: "}" },
+              { kind: "add", oldLn: null, newLn: 20, text: "" },
+              { kind: "add", oldLn: null, newLn: 21, text: "impl PullArgs {" },
+              { kind: "add", oldLn: null, newLn: 22, text: "    pub fn commit_options(&self) -> CommitOptions {" },
+              { kind: "add", oldLn: null, newLn: 23, text: "        CommitOptions { skip_verify: self.skip_verify }" },
+              { kind: "add", oldLn: null, newLn: 24, text: "    }" },
+              { kind: "add", oldLn: null, newLn: 25, text: "}" },
+            ],
+          },
+        ],
+      },
+      {
+        path: "tests/commit_checksum.rs",
+        name: "commit_checksum.rs",
+        tabId: "tab-test",
+        hunks: [
+          {
+            header: "@@ -0,0 +1,22 @@",
+            lines: [
+              { kind: "add", oldLn: null, newLn: 1, text: "use saltline::transfer::{commit_staged_file, hash_chunk, CommitOptions, TransferError};" },
+              { kind: "add", oldLn: null, newLn: 2, text: "use std::fs;" },
+              { kind: "add", oldLn: null, newLn: 3, text: "use tempfile::tempdir;" },
+              { kind: "add", oldLn: null, newLn: 4, text: "" },
+              { kind: "add", oldLn: null, newLn: 5, text: "#[test]" },
+              { kind: "add", oldLn: null, newLn: 6, text: "fn keeps_target_when_staged_chunk_is_corrupt() {" },
+              { kind: "add", oldLn: null, newLn: 7, text: "    let dir = tempdir().unwrap();" },
+              { kind: "add", oldLn: null, newLn: 8, text: "    let staged = dir.path().join(\"chunk.part\");" },
+              { kind: "add", oldLn: null, newLn: 9, text: "    let target = dir.path().join(\"chunk.bin\");" },
+              { kind: "add", oldLn: null, newLn: 10, text: "    fs::write(&target, b\"previous-good\").unwrap();" },
+              { kind: "add", oldLn: null, newLn: 11, text: "    fs::write(&staged, b\"corrupted-payload\").unwrap();" },
+              { kind: "add", oldLn: null, newLn: 12, text: "" },
+              { kind: "add", oldLn: null, newLn: 13, text: "    let expected = hash_chunk(b\"expected-payload\");" },
+              { kind: "add", oldLn: null, newLn: 14, text: "    let opts = CommitOptions { skip_verify: false };" },
+              { kind: "add", oldLn: null, newLn: 15, text: "    let err = commit_staged_file(&staged, &target, &expected, &opts).unwrap_err();" },
+              { kind: "add", oldLn: null, newLn: 16, text: "" },
+              { kind: "add", oldLn: null, newLn: 17, text: "    assert!(matches!(err, TransferError::ChecksumMismatch { .. }));" },
+              { kind: "add", oldLn: null, newLn: 18, text: "    assert!(!staged.exists());" },
+              { kind: "add", oldLn: null, newLn: 19, text: "    assert_eq!(fs::read(&target).unwrap(), b\"previous-good\");" },
+              { kind: "add", oldLn: null, newLn: 20, text: "}" },
+            ],
+          },
+        ],
+      },
+    ];
+
+    const state = {
+      activePath: FILES[0].path,
+      filterMode: "all",
+      selectedLine: null,
+      viewed: new Set(),
+      verdict: null,
+      threads: [
+        {
+          id: 1,
+          file: "src/transfer/commit.rs",
+          line: 44,
+          author: "m.chen",
+          body: "Log a warning if remove_file returns an error so orphan .part files show up in diagnostics.",
+          resolved: false,
+        },
+        {
+          id: 2,
+          file: "src/cli/args.rs",
+          line: 15,
+          author: "d.okafor",
+          body: "Raising default concurrency from 4 to 8 feels unrelated to checksum verification. Split that into its own commit.",
+          resolved: false,
+        },
+      ],
+      nextThreadId: 3,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function fileCounts(file) {
+      let add = 0;
+      let del = 0;
+      for (const hunk of file.hunks) {
+        for (const line of hunk.lines) {
+          if (line.kind === "add") add++;
+          else if (line.kind === "del") del++;
+        }
+      }
+      return { add, del };
+    }
+
+    function totalCounts() {
+      let add = 0;
+      let del = 0;
+      for (const file of FILES) {
+        const c = fileCounts(file);
+        add += c.add;
+        del += c.del;
+      }
+      return { add, del };
+    }
+
+    function activeFile() {
+      return FILES.find((f) => f.path === state.activePath) ?? FILES[0];
+    }
+
+    function renderSummary() {
+      const totals = totalCounts();
+      $("pr-add").textContent = `+${totals.add}`;
+      $("pr-del").textContent = `-${totals.del}`;
+      $("detail-diff").textContent = `+${totals.add} -${totals.del} in ${FILES.length} files`;
+      $("status-diff").textContent = `${FILES.length} files, +${totals.add} -${totals.del}`;
+
+      for (const file of FILES) {
+        const c = fileCounts(file);
+        const deltaEl = document.querySelector(`[data-delta="${file.path}"]`);
+        if (deltaEl) {
+          deltaEl.textContent = c.del > 0 ? `+${c.add} -${c.del}` : `+${c.add}`;
+        }
+      }
+    }
+
+    function renderNavigation() {
+      const file = activeFile();
+      for (const link of document.querySelectorAll("#file-tree a[data-file]")) {
+        const path = link.dataset.file;
+        if (path === file.path) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+
+      for (const tab of document.querySelectorAll("#tab-list [role='tab']")) {
+        const isActive = tab.dataset.file === file.path;
+        tab.setAttribute("aria-selected", String(isActive));
+        tab.tabIndex = isActive ? 0 : -1;
+      }
+
+      $("diff-panel").setAttribute("aria-labelledby", file.tabId);
+      $("active-path").textContent = file.path;
+      $("diff-caption").textContent = `Diff for ${file.path}`;
+      $("status-file").textContent = file.path;
+      $("mark-viewed").checked = state.viewed.has(file.path);
+
+      const viewedCount = state.viewed.size;
+      $("reviewed-count").textContent = `${viewedCount} / ${FILES.length} viewed`;
+      $("status-viewed").textContent = `${viewedCount} of ${FILES.length} viewed`;
+
+      const targetLabel = state.selectedLine
+        ? `${file.name}:${state.selectedLine}`
+        : file.name;
+      $("comment-target").textContent = targetLabel;
+      $("clear-line").hidden = state.selectedLine === null;
+    }
+
+    function renderDiff() {
+      const file = activeFile();
+      const query = $("diff-filter").value.trim().toLowerCase();
+      const tbody = $("diff-body");
+      tbody.replaceChildren();
+      let renderedLines = 0;
+
+      for (const hunk of file.hunks) {
+        const matchingLines = hunk.lines.filter((line) => {
+          if (state.filterMode === "changed" && line.kind === "ctx") return false;
+          if (query && !line.text.toLowerCase().includes(query)) return false;
+          return true;
+        });
+
+        if (matchingLines.length === 0) continue;
+
+        const hunkRow = document.createElement("tr");
+        hunkRow.className = "diff-hunk";
+        const hunkCell = document.createElement("td");
+        hunkCell.colSpan = 4;
+        const hunkCode = document.createElement("code");
+        hunkCode.textContent = hunk.header;
+        hunkCell.append(hunkCode);
+        hunkRow.append(hunkCell);
+        tbody.append(hunkRow);
+
+        for (const line of matchingLines) {
+          renderedLines++;
+          const lineNumber = line.newLn ?? line.oldLn;
+          const tr = document.createElement("tr");
+          tr.className = "diff-line";
+          tr.dataset.kind = line.kind;
+          if (lineNumber !== null) tr.dataset.line = String(lineNumber);
+          if (state.selectedLine !== null && lineNumber === state.selectedLine) {
+            tr.dataset.selected = "true";
+          }
+
+          const oldCell = document.createElement("td");
+          oldCell.className = "diff-ln num";
+          oldCell.textContent = line.oldLn === null ? "" : String(line.oldLn);
+
+          const newCell = document.createElement("td");
+          newCell.className = "diff-ln num";
+          newCell.textContent = line.newLn === null ? "" : String(line.newLn);
+
+          const signCell = document.createElement("td");
+          signCell.className = "diff-sign";
+          signCell.textContent = line.kind === "add" ? "+" : line.kind === "del" ? "-" : " ";
+
+          const codeCell = document.createElement("td");
+          codeCell.className = "diff-code";
+          const codeEl = document.createElement("code");
+          codeEl.textContent = line.text || " ";
+          codeCell.append(codeEl);
+
+          tr.append(oldCell, newCell, signCell, codeCell);
+          tbody.append(tr);
+
+          if (line.newLn !== null) {
+            const attached = state.threads.filter(
+              (thread) => thread.file === file.path && thread.line === line.newLn && !thread.resolved
+            );
+            for (const thread of attached) {
+              const noteRow = document.createElement("tr");
+              noteRow.className = "diff-note-row";
+              const noteCell = document.createElement("td");
+              noteCell.colSpan = 4;
+
+              const box = document.createElement("div");
+              box.className = "inline-note";
+
+              const head = document.createElement("div");
+              head.className = "inline-note-head";
+
+              const author = document.createElement("span");
+              author.className = "inline-note-author";
+              author.textContent = `${thread.author} on line ${thread.line}`;
+
+              const resolveBtn = document.createElement("button");
+              resolveBtn.type = "button";
+              resolveBtn.dataset.component = "button";
+              resolveBtn.dataset.variant = "ghost";
+              resolveBtn.dataset.size = "sm";
+              resolveBtn.dataset.toggleThread = String(thread.id);
+              resolveBtn.textContent = "Resolve";
+
+              head.append(author, resolveBtn);
+
+              const body = document.createElement("p");
+              body.className = "inline-note-body";
+              body.textContent = thread.body;
+
+              box.append(head, body);
+              noteCell.append(box);
+              noteRow.append(noteCell);
+              tbody.append(noteRow);
+            }
+          }
+        }
+      }
+
+      $("diff-empty").hidden = renderedLines > 0;
+    }
+
+    function renderThreads() {
+      const openCount = state.threads.filter((t) => !t.resolved).length;
+      $("open-threads").textContent = `${openCount} open`;
+
+      const list = $("thread-list");
+      list.replaceChildren();
+
+      for (const thread of state.threads) {
+        const card = document.createElement("div");
+        card.className = "block thread-item";
+        card.dataset.resolved = String(thread.resolved);
+
+        const top = document.createElement("div");
+        top.className = "thread-top";
+
+        const author = document.createElement("span");
+        author.className = "thread-author";
+        author.textContent = thread.author;
+
+        const fileObj = FILES.find((f) => f.path === thread.file);
+        const locBtn = document.createElement("button");
+        locBtn.type = "button";
+        locBtn.className = "thread-loc num";
+        locBtn.dataset.jumpFile = thread.file;
+        if (thread.line !== null) locBtn.dataset.jumpLine = String(thread.line);
+        locBtn.textContent = thread.line !== null
+          ? `${fileObj ? fileObj.name : thread.file}:${thread.line}`
+          : (fileObj ? fileObj.name : thread.file);
+
+        top.append(author, locBtn);
+
+        const body = document.createElement("p");
+        body.className = "thread-body";
+        body.textContent = thread.body;
+
+        const foot = document.createElement("div");
+        foot.className = "thread-foot";
+
+        const statusText = document.createElement("span");
+        statusText.textContent = thread.resolved ? "Resolved" : "Unresolved";
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.dataset.component = "button";
+        toggleBtn.dataset.variant = "ghost";
+        toggleBtn.dataset.size = "sm";
+        toggleBtn.dataset.toggleThread = String(thread.id);
+        toggleBtn.textContent = thread.resolved ? "Reopen" : "Resolve";
+
+        foot.append(statusText, toggleBtn);
+        card.append(top, body, foot);
+        list.append(card);
+      }
+    }
+
+    function renderVerdict() {
+      const note = $("verdict-note");
+      const resetBtn = $("btn-reset");
+      if (!state.verdict) {
+        note.hidden = true;
+        resetBtn.hidden = true;
+        return;
+      }
+      note.hidden = false;
+      resetBtn.hidden = false;
+      note.dataset.state = state.verdict;
+      note.textContent = state.verdict === "approved"
+        ? "Approved PR #418 for merge into main."
+        : "Requested changes on PR #418.";
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderNavigation();
+      renderDiff();
+      renderThreads();
+      renderVerdict();
+    }
+
+    function selectFile(path, line = null) {
+      state.activePath = path;
+      state.selectedLine = line;
+      renderNavigation();
+      renderDiff();
+    }
+
+    $("file-tree").addEventListener("click", (event) => {
+      const link = event.target.closest("a[data-file]");
+      if (!link) return;
+      event.preventDefault();
+      selectFile(link.dataset.file);
+    });
+
+    const tabs = [...document.querySelectorAll("#tab-list [role='tab']")];
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => selectFile(tab.dataset.file));
+      tab.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        const delta = event.key === "ArrowRight" ? 1 : -1;
+        const next = tabs[(index + delta + tabs.length) % tabs.length];
+        next.focus();
+        selectFile(next.dataset.file);
+      });
+    });
+
+    $("diff-filter").addEventListener("input", renderDiff);
+
+    document.querySelectorAll("[data-filter-mode]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.filterMode = button.dataset.filterMode;
+        document.querySelectorAll("[data-filter-mode]").forEach((other) => {
+          other.setAttribute("aria-pressed", String(other === button));
+        });
+        renderDiff();
+      });
+    });
+
+    $("mark-viewed").addEventListener("change", (event) => {
+      const file = activeFile();
+      if (event.target.checked) state.viewed.add(file.path);
+      else state.viewed.delete(file.path);
+      renderNavigation();
+    });
+
+    $("diff-body").addEventListener("click", (event) => {
+      const toggle = event.target.closest("[data-toggle-thread]");
+      if (toggle) {
+        const id = Number(toggle.dataset.toggleThread);
+        const thread = state.threads.find((t) => t.id === id);
+        if (thread) {
+          thread.resolved = !thread.resolved;
+          renderDiff();
+          renderThreads();
+        }
+        return;
+      }
+
+      const row = event.target.closest("tr.diff-line");
+      if (!row || !row.dataset.line) return;
+      const lineNum = Number(row.dataset.line);
+      state.selectedLine = state.selectedLine === lineNum ? null : lineNum;
+      renderNavigation();
+      renderDiff();
+    });
+
+    $("thread-list").addEventListener("click", (event) => {
+      const jump = event.target.closest("[data-jump-file]");
+      if (jump) {
+        const line = jump.dataset.jumpLine ? Number(jump.dataset.jumpLine) : null;
+        selectFile(jump.dataset.jumpFile, line);
+        return;
+      }
+      const toggle = event.target.closest("[data-toggle-thread]");
+      if (toggle) {
+        const id = Number(toggle.dataset.toggleThread);
+        const thread = state.threads.find((t) => t.id === id);
+        if (thread) {
+          thread.resolved = !thread.resolved;
+          renderDiff();
+          renderThreads();
+        }
+      }
+    });
+
+    $("clear-line").addEventListener("click", () => {
+      state.selectedLine = null;
+      renderNavigation();
+      renderDiff();
+    });
+
+    $("comment-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = $("comment-body");
+      const text = input.value.trim();
+      if (!text) return;
+      state.threads.push({
+        id: state.nextThreadId++,
+        file: state.activePath,
+        line: state.selectedLine,
+        author: "you",
+        body: text,
+        resolved: false,
+      });
+      input.value = "";
+      renderDiff();
+      renderThreads();
+    });
+
+    $("btn-approve").addEventListener("click", () => {
+      state.verdict = "approved";
+      renderVerdict();
+    });
+
+    $("btn-changes").addEventListener("click", () => {
+      state.verdict = "changes";
+      renderVerdict();
+    });
+
+    $("btn-reset").addEventListener("click", () => {
+      state.verdict = null;
+      renderVerdict();
+    });
+
+    $("scheme").addEventListener("click", () => {
+      const root = document.documentElement;
+      root.dataset.colorScheme = root.dataset.colorScheme === "dark" ? "light" : "dark";
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

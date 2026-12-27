@@ -1,0 +1,6 @@
+{
+  "title": "Tally invoice queue (OpenCode, run-002)",
+  "system": "opencode",
+  "model": "Gemini Neon",
+  "prompt": "Build a small invoice reconciliation and matching rules console for Tally using anti-slop-ui OpenCode app mode."
+}
