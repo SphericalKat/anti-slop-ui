@@ -1310,10 +1310,11 @@ a[data-component="button"] {
   align-items: stretch;
   width: fit-content;
   height: 36px;
+  padding: 2px;
+  border: 1px solid color-mix(in oklab, var(--kumo-hairline) 70%, transparent);
   border-radius: 8px;
   background-color: var(--kumo-recessed);
   font-weight: 500;
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--kumo-hairline) 70%, transparent);
 }
 
 [data-component="tabs"] [data-slot="list"] {
@@ -1328,7 +1329,7 @@ a[data-component="button"] {
   align-items: center;
   height: auto;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 5px;
   outline: 2px solid transparent;
   outline-offset: 2px;
   background-color: transparent;
@@ -1340,13 +1341,13 @@ a[data-component="button"] {
 }
 
 :is([data-component="tabs"][data-size="sm"] [data-slot="list"], [data-component="segmented"][data-size="sm"]) {
-  height: 26px;
+  height: 28px;
   border-radius: 6px;
 }
 
 :is([data-component="tabs"][data-size="sm"] [data-slot="tab"], [data-component="segmented"][data-size="sm"] button) {
   padding-inline: 8px;
-  border-radius: 6px;
+  border-radius: 3px;
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
 }
@@ -1376,16 +1377,16 @@ a[data-component="button"] {
   z-index: 1;
   width: anchor-size(width);
   height: anchor-size(height);
-  border-radius: 8px;
+  border-radius: 5px;
   background-color: var(--kumo-base);
-  box-shadow: 0 0 0 1px var(--kumo-line), var(--kumo-shadow-sm);
+  box-shadow: 0 0 0 1px var(--kumo-line);
   content: "";
   transition: all 200ms var(--ease-default);
 }
 
 :is([data-component="tabs"], [data-component="segmented"])[data-size="sm"]::before,
 [data-component="tabs"][data-size="sm"] [data-slot="list"]::before {
-  border-radius: 6px;
+  border-radius: 3px;
 }
 
 [data-component="tabs"][data-variant="underline"] [data-slot="list"] {
