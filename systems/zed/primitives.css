@@ -1,0 +1,984 @@
+/*
+ * anti-slop-ui primitives, Zed system
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Adapted from Zed crates/ui and crates/ui_input, commit 424843ec.
+ * Styles the same data-component markup as bindings/css/primitives.css.
+ * Load systems/zed/tokens.css before this file.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: var(--weight-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+svg {
+  display: block;
+  flex: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:where(button, a, select, summary, tr, [role="button"], [role="tab"], [tabindex]):focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: -1px;
+}
+
+.num,
+time,
+data {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.faint {
+  color: var(--ink-faint);
+}
+
+b,
+strong {
+  font-weight: var(--weight-label);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+ * Button (button_like.rs).
+ * primary = Tinted(Accent), secondary = Outlined, ghost = Subtle, danger = Tinted(Error).
+ */
+[data-component="button"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 4px;
+  height: var(--control-md);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: var(--weight-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: none;
+}
+
+[data-component="button"][data-size="sm"] {
+  height: var(--control-sm);
+  padding: 0 4px;
+}
+
+[data-component="button"][data-size="lg"] {
+  height: var(--control-lg);
+}
+
+[data-component="button"][data-variant="primary"] {
+  background-color: var(--accent);
+}
+
+[data-component="button"][data-variant="danger"] {
+  background-color: var(--state-danger-bg);
+}
+
+[data-component="button"][data-variant="secondary"],
+[data-component="button"]:not([data-variant]) {
+  border: 1px solid var(--rule-variant);
+  background-color: var(--control-fill);
+}
+
+[data-component="button"]:is(:hover, :focus-visible, [data-state="hover"]):not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--overlay-hover);
+}
+
+[data-component="button"][data-variant="primary"]:is(:hover, :focus-visible, [data-state="hover"]):not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--accent-hover);
+}
+
+[data-component="button"][data-variant="danger"]:is(:hover, :focus-visible, [data-state="hover"]):not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--state-danger-bg-hover);
+}
+
+[data-component="button"]:is(:active, [data-state="pressed"]):not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--overlay-pressed);
+}
+
+[data-component="button"][data-variant="primary"]:is(:active, [data-state="pressed"]):not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--accent);
+}
+
+[data-component="button"][data-variant="danger"]:is(:active, [data-state="pressed"]):not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--state-danger-bg);
+}
+
+[data-component="button"]:is([data-variant="secondary"], :not([data-variant])):focus-visible {
+  border-color: var(--focus);
+  outline-color: transparent;
+  background-color: var(--control-fill);
+}
+
+[data-component="button"]:is(:disabled, [aria-disabled="true"], [data-state="disabled"]) {
+  color: var(--ink-disabled);
+  cursor: not-allowed;
+}
+
+[data-component="button"] svg {
+  width: 14px;
+  height: 14px;
+  color: var(--icon-muted);
+}
+
+/* IconButton (icon_button.rs): wide shape, 4px side padding. */
+[data-component="icon-button"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 22px;
+  height: var(--control-sm);
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--icon-base);
+  user-select: none;
+}
+
+[data-component="icon-button"][data-size="sm"] {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 2px;
+}
+
+[data-component="icon-button"][data-size="lg"] {
+  min-width: 28px;
+  height: var(--control-md);
+}
+
+[data-component="icon-button"][data-variant="secondary"] {
+  border: 1px solid var(--rule-variant);
+  background-color: var(--control-fill);
+}
+
+[data-component="icon-button"][data-variant="muted"] {
+  color: var(--icon-muted);
+}
+
+[data-component="icon-button"]:is(:hover, :focus-visible, [data-state="hover"]):not(:disabled) {
+  background-color: var(--overlay-hover);
+}
+
+[data-component="icon-button"]:is(:active, [data-state="pressed"]):not(:disabled) {
+  background-color: var(--overlay-pressed);
+}
+
+[data-component="icon-button"]:is(:disabled, [aria-disabled="true"], [data-state="disabled"]) {
+  color: var(--ink-disabled);
+  cursor: not-allowed;
+}
+
+[data-component="icon-button"] svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* InputField (ui_input/src/input_field.rs) */
+[data-component="input"],
+[data-component="textarea"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: var(--control-lg);
+  padding: 0 8px;
+  border: 1px solid var(--rule-variant);
+  border-radius: var(--radius-md);
+  outline-color: transparent;
+  background: var(--well);
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+
+[data-component="input"][data-size="sm"] {
+  height: var(--control-md);
+}
+
+[data-component="textarea"] {
+  height: auto;
+  min-height: 64px;
+  padding-block: 6px;
+  resize: vertical;
+}
+
+[data-component="input"]::placeholder,
+[data-component="textarea"]::placeholder,
+[data-component="search"] input::placeholder,
+.search input::placeholder {
+  color: var(--ink-placeholder);
+  opacity: 1;
+}
+
+[data-component="input"]:focus,
+[data-component="textarea"]:focus {
+  border-color: var(--focus);
+}
+
+[data-component="input"][aria-invalid="true"],
+[data-component="textarea"][aria-invalid="true"],
+[data-component="field"][data-state="invalid"] [data-component="input"],
+[data-component="field"][data-state="invalid"] [data-component="select"] {
+  border-color: var(--state-danger-icon);
+}
+
+[data-component="input"]:disabled,
+[data-component="textarea"]:disabled {
+  color: var(--ink-disabled);
+  cursor: not-allowed;
+}
+
+/* DropdownMenu trigger (dropdown_menu.rs): an Outlined, Medium button with up-down chevrons. */
+[data-component="select"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: var(--control-md);
+  padding: 0 8px;
+  border: 1px solid var(--rule-variant);
+  border-radius: var(--radius-sm);
+  background-color: var(--control-fill);
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  text-align: start;
+  user-select: none;
+}
+
+[data-component="select"][data-appearance="small"] {
+  height: var(--control-sm);
+  padding: 0 4px;
+}
+
+[data-component="select"]:is(:hover, [data-expanded], [data-state="open"]):not(:disabled, [data-disabled]) {
+  background-color: var(--overlay-hover);
+}
+
+/* An open dropdown tints its label (Color::Selected). */
+[data-component="select"]:is([data-expanded], [data-state="open"]) {
+  color: var(--accent-text);
+}
+
+[data-component="select"]:active:not(:disabled, [data-disabled]) {
+  background-color: var(--overlay-pressed);
+}
+
+[data-component="select"]:focus-visible {
+  border-color: var(--focus);
+  outline-color: transparent;
+}
+
+[data-component="select"]:is([data-invalid], [aria-invalid="true"]) {
+  border-color: var(--state-danger-icon);
+}
+
+[data-component="select"]:is(:disabled, [data-disabled]) {
+  color: var(--ink-disabled);
+  cursor: not-allowed;
+}
+
+[data-slot="select-value"],
+[data-slot="select-value-text"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot="select-chevron"] {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background-color: var(--icon-muted);
+  mask: var(--icon-shape-chevrons) center / contain no-repeat;
+  pointer-events: none;
+}
+
+[data-slot="select-chevron"] svg {
+  display: none;
+}
+
+/* Field: Label above the control, error in Small below it. */
+[data-component="field"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+[data-component="field"] [data-slot="label"] {
+  color: var(--ink);
+}
+
+[data-component="field"] :is([data-slot="hint"], [data-slot="error"]) {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+[data-component="field"] [data-slot="hint"] {
+  color: var(--ink-muted);
+}
+
+[data-component="field"] [data-slot="error"] {
+  color: var(--state-danger-fg);
+}
+
+/* Switch (toggle.rs): a 32px by 20px pill, 12px thumb, 2px focus ring held 1px away. */
+[data-component="switch"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: 0;
+  cursor: pointer;
+}
+
+:is([data-component="switch"], [data-component="checkbox"]) input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  border: 0;
+}
+
+[data-slot="switch-control"] {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: 32px;
+  height: 20px;
+  margin: 3px;
+  padding: 0 2px;
+  border: 1px solid var(--switch-border);
+  border-radius: 10px;
+  background-color: var(--switch-track);
+}
+
+[data-slot="switch-thumb"] {
+  width: 12px;
+  height: 12px;
+  border-radius: 6px;
+  background-color: var(--switch-thumb);
+  opacity: 0.5;
+}
+
+[data-component="switch"]:hover [data-slot="switch-control"] {
+  background-color: var(--switch-track-hover);
+}
+
+[data-component="switch"]:is(:has(input:checked), [data-checked], [data-state="checked"]) [data-slot="switch-control"] {
+  justify-content: flex-end;
+  border-color: var(--switch-border-on);
+  background-color: var(--switch-track-on);
+}
+
+[data-component="switch"]:is(:has(input:checked), [data-checked], [data-state="checked"]) [data-slot="switch-thumb"] {
+  opacity: 1;
+}
+
+[data-component="switch"]:is(:has(input:checked), [data-checked], [data-state="checked"]):hover [data-slot="switch-control"] {
+  background-color: var(--switch-track-on-hover);
+}
+
+[data-component="switch"] input:focus-visible + [data-slot="switch-control"],
+[data-component="switch"]:focus-visible [data-slot="switch-control"] {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+[data-component="switch"]:is([data-disabled], :has(input:disabled)) {
+  cursor: not-allowed;
+}
+
+[data-component="switch"]:is([data-disabled], :has(input:disabled)) [data-slot="switch-thumb"] {
+  opacity: 0.2;
+}
+
+/* Checkbox (toggle.rs): a 16px box in a 20px hit area. The check is the accent, the box stays empty. */
+[data-component="checkbox"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  outline: 0;
+  cursor: pointer;
+}
+
+[data-slot="checkbox-control"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xs);
+  background: transparent;
+}
+
+[data-slot="checkbox-indicator"] {
+  width: 14px;
+  height: 14px;
+  background-color: var(--checkbox-icon);
+  mask: var(--icon-shape-check) center / contain no-repeat;
+  visibility: hidden;
+}
+
+[data-slot="checkbox-indicator"] svg {
+  display: none;
+}
+
+[data-component="checkbox"]:is(:has(input:checked), [data-checked], [data-state="checked"]) [data-slot="checkbox-indicator"] {
+  visibility: visible;
+}
+
+[data-component="checkbox"]:hover:not(:has(input:disabled), [data-disabled]) [data-slot="checkbox-control"] {
+  border-color: var(--rule-hover);
+}
+
+[data-component="checkbox"] input:focus-visible + [data-slot="checkbox-control"],
+[data-component="checkbox"]:focus-visible [data-slot="checkbox-control"] {
+  border-color: var(--focus);
+  outline: 1px solid var(--focus);
+}
+
+[data-component="checkbox"]:is([data-disabled], :has(input:disabled)) {
+  color: var(--ink-disabled);
+  cursor: not-allowed;
+}
+
+[data-component="checkbox"]:is([data-disabled], :has(input:disabled)) [data-slot="checkbox-control"] {
+  border-color: var(--rule-variant);
+  background: var(--overlay-disabled);
+}
+
+[data-component="checkbox"]:is([data-disabled], :has(input:disabled)) [data-slot="checkbox-indicator"] {
+  background-color: var(--ink-disabled);
+}
+
+/* ToggleButtonGroup, outlined (toggle_button.rs) */
+.seg,
+[data-component="segmented"] {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--rule-group);
+  border-radius: var(--radius-md);
+}
+
+:is(.seg, [data-component="segmented"]) button {
+  height: var(--control-sm);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+:is(.seg, [data-component="segmented"]) button + button {
+  border-left: 1px solid var(--rule-group);
+}
+
+:is(.seg, [data-component="segmented"]) button:hover {
+  background-color: var(--overlay-hover);
+}
+
+:is(.seg, [data-component="segmented"]) button:is([aria-pressed="true"], [aria-checked="true"], [data-state="on"]) {
+  background-color: var(--accent-selected);
+  color: var(--accent-text);
+}
+
+/* TabBar and Tab (tab_bar.rs, tab.rs): the open tab joins the surface below it. */
+[data-component="tabs"] [data-slot="list"] {
+  display: flex;
+  height: var(--tab-height);
+  overflow-x: auto;
+  background: var(--surface-subtle);
+  scrollbar-width: none;
+}
+
+[data-component="tabs"] [data-slot="list"]::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid var(--rule);
+}
+
+[data-component="tabs"] [data-slot="tab"] {
+  flex: none;
+  height: var(--tab-height);
+  padding: 0 22px 0 20px;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+}
+
+[data-component="tabs"] [data-slot="tab"]:is([aria-selected="true"], [data-state="active"]) {
+  border-bottom-color: transparent;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* TreeViewItem (tree_view_item.rs): 28px rows, selected at half strength with a faint border. */
+[data-component="nav-list"],
+.nav {
+  display: flex;
+  flex-direction: column;
+}
+
+:is([data-component="nav-list"], .nav) a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+}
+
+:is([data-component="nav-list"], .nav) a:hover {
+  background-color: var(--overlay-hover);
+  text-decoration: none;
+}
+
+:is([data-component="nav-list"], .nav) a:is([aria-current="page"], [aria-current="true"]) {
+  border-color: var(--rule-selected);
+  background-color: var(--overlay-selected);
+  color: var(--ink);
+}
+
+/* Settings rows (settings_ui.rs): title, Small description, control at the end, faded dividers. */
+[data-component="group"],
+.group {
+  background: transparent;
+}
+
+[data-component="row"],
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 16px 0;
+}
+
+:is([data-component="row"], .row) + :is([data-component="row"], .row) {
+  border-top: 1px solid var(--rule-variant);
+}
+
+:is(.compact, [data-size="compact"]) > :is([data-component="row"], .row) {
+  padding-block: 4px;
+}
+
+.what {
+  min-width: 0;
+  flex: 1;
+}
+
+.what b,
+.what strong {
+  display: block;
+}
+
+.what > span {
+  display: block;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+/* Settings search (settings_ui.rs) */
+.search,
+[data-component="search"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-md);
+  padding: 0 2px 0 6px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--well);
+  color: var(--icon-muted);
+}
+
+:is(.search, [data-component="search"]) svg {
+  width: 16px;
+  height: 16px;
+}
+
+:is(.search, [data-component="search"]) input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline-color: transparent;
+  background: transparent;
+  color: var(--ink);
+}
+
+:is(.search, [data-component="search"]):focus-within {
+  border-color: var(--focus);
+}
+
+/* Chip (chip.rs): 4px side padding, 1px border. Tinted chips keep the neutral text color. */
+[data-component="tag"],
+.tag {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  padding: 0 4px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--tag);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+:is([data-component="tag"], .tag)[data-variant="info"] { border-color: var(--state-info-border); background: var(--state-info-bg); }
+:is([data-component="tag"], .tag)[data-variant="success"] { border-color: var(--state-success-border); background: var(--state-success-bg); }
+:is([data-component="tag"], .tag)[data-variant="warning"] { border-color: var(--state-warning-border); background: var(--state-warning-bg); }
+:is([data-component="tag"], .tag)[data-variant="danger"] { border-color: var(--state-danger-border); background: var(--state-danger-bg); }
+
+/* Indicator::dot (indicator.rs) */
+[data-component="status-dot"],
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--icon-muted);
+}
+
+:is([data-component="status-dot"], .dot)[data-variant="info"] { background: var(--state-info-icon); }
+:is([data-component="status-dot"], .dot)[data-variant="success"] { background: var(--state-success-icon); }
+:is([data-component="status-dot"], .dot)[data-variant="warning"] { background: var(--state-warning-icon); }
+:is([data-component="status-dot"], .dot)[data-variant="danger"] { background: var(--state-danger-icon); }
+
+/* ContextMenu and Popover: elevation_2 (styled_ext.rs, context_menu.rs) */
+[data-component="menu"],
+[data-component="popover"],
+.pop {
+  min-width: 200px;
+  padding: 4px;
+  border: 1px solid var(--rule-variant);
+  border-radius: var(--radius-lg);
+  background: var(--surface-menu);
+  color: var(--ink);
+  box-shadow: var(--elevation-floating);
+}
+
+/* The script sets an inline minimum width from the trigger. Zed never goes below 200px. */
+[data-slot="select-content"] {
+  z-index: 50;
+  width: max-content;
+}
+
+[data-slot="select-listbox"] {
+  min-width: 190px;
+  max-height: inherit;
+  overflow: auto;
+}
+
+[data-component="menu-item"],
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: var(--leading-base);
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+}
+
+:is([data-component="menu-item"], .opt):is(:hover, [data-highlighted]) {
+  background: var(--overlay-pressed);
+}
+
+.opt[aria-selected="true"] {
+  background: var(--overlay-pressed);
+}
+
+[data-component="menu-item"][data-disabled] {
+  color: var(--ink-disabled);
+  pointer-events: none;
+}
+
+[data-slot="menu-item-content"] {
+  flex: 1;
+  min-width: 0;
+}
+
+[data-slot="menu-item-indicator"] {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background-color: var(--checkbox-icon);
+  mask: var(--icon-shape-check) center / contain no-repeat;
+}
+
+[data-slot="menu-item-indicator"] svg {
+  display: none;
+}
+
+[data-slot="menu-item-indicator"]:not([data-checked], [data-state="checked"]) {
+  visibility: hidden;
+}
+
+[data-component="menu-group-label"],
+[data-slot="menu-group-label"] {
+  padding: 0 6px;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-base);
+}
+
+/* Modal (modal.rs): elevation_3, footer divided by border_variant. */
+[data-component="dialog"] {
+  width: min(34rem, calc(100vw - var(--space-6)));
+  max-width: 100%;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--rule-variant);
+  border-radius: var(--radius-dialog);
+  background: var(--surface-menu);
+  color: var(--ink);
+  box-shadow: var(--elevation-overlay);
+}
+
+[data-component="dialog"]::backdrop {
+  background: var(--scrim);
+}
+
+[data-slot="dialog-overlay"] {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--scrim);
+}
+
+[data-component="dialog"]:not(dialog) {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  height: fit-content;
+}
+
+[data-component="dialog"] [data-slot="header"] {
+  padding: 8px 12px 4px;
+  color: var(--ink-muted);
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+}
+
+[data-component="dialog"] [data-slot="body"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px 8px;
+}
+
+[data-component="dialog"] [data-slot="footer"] {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 8px;
+  border-top: 1px solid var(--rule-variant);
+}
+
+[data-component="toast"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 24rem;
+  padding: 8px 12px;
+  border: 1px solid var(--rule-variant);
+  border-radius: var(--radius-lg);
+  background: var(--surface-menu);
+  color: var(--ink);
+  box-shadow: var(--elevation-floating);
+}
+
+[data-slot="toast-viewport"] {
+  position: fixed;
+  inset: auto 0 0 auto;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4);
+  list-style: none;
+}
+
+/* Table (data_table.rs): 4px by 2px cells, border rows, 60% hover. */
+.tw {
+  overflow-x: auto;
+}
+
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tbl caption {
+  padding: 0 4px;
+  color: var(--ink-muted);
+  text-align: start;
+}
+
+.tbl :is(th, td) {
+  padding: 2px 4px;
+  font-weight: var(--weight-body);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.tbl th {
+  padding-block: 6px;
+  border-bottom: 1px solid var(--rule-variant);
+  color: var(--ink-muted);
+}
+
+.tbl tbody tr + tr > td {
+  border-top: 1px solid var(--rule);
+}
+
+.tbl tbody tr:hover {
+  background: var(--overlay-row-hover);
+}
+
+.tbl tbody tr[aria-selected="true"],
+.tbl tbody tr[aria-selected="true"] .muted {
+  background: var(--overlay-pressed);
+  color: var(--ink);
+}
+
+.tbl :is(th, td).end {
+  text-align: end;
+}
+
+/* Callout (callout.rs): full width, one border edge, tinted by severity. */
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border-top: 1px solid var(--rule);
+  background: var(--state-warning-bg);
+}
+
+.callout > svg {
+  width: 14px;
+  height: 19px;
+  color: var(--state-warning-icon);
+}
+
+.callout p {
+  flex: 1;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.callout p b {
+  display: block;
+  color: var(--ink);
+}
+
+.callout[data-variant="danger"] {
+  background: var(--state-danger-bg);
+}
+
+.callout[data-variant="danger"] > svg {
+  color: var(--state-danger-icon);
+}

@@ -1,0 +1,233 @@
+/*
+ * anti-slop-ui tokens, Zed system
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Adapted from Zed (https://github.com/zed-industries/zed), commit 424843ec,
+ * crates/ui, crates/ui_input, crates/theme (Copyright Zed Industries, Inc.),
+ * and assets/themes/one/one.json (One Light and One Dark; see LICENSE-ONE-THEME).
+ *
+ * This file defines the same roles as bindings/css/tokens.css. Load it instead of that file.
+ * Values are Zed's own unless a comment says "contrast".
+ * "contrast" marks text colors moved in lightness only, to reach 4.5:1.
+ */
+
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 700;
+  src: url("../../bindings/css/fonts/ibm-plex-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 700;
+  src: url("../../bindings/css/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ── One Light ────────────────────────────────────────────────────────────── */
+
+:root,
+[data-color-scheme="light"] {
+  color-scheme: light;
+
+  --bg: #dcdcdd;
+  --surface: #fafafa;
+  --surface-menu: #ebebec;
+  --surface-subtle: #ebebec;
+  --well: #fafafa;
+  --tag: #ebebec;
+  --control-fill: #ebebec;
+  --accent-contrast: #242529;
+
+  --ink: #242529;
+  --ink-muted: #58585a;
+  --ink-faint: #5e6064; /* contrast; Zed text.placeholder is #7e8086 */
+  --ink-placeholder: #7e8086;
+  --ink-disabled: #7e8086;
+  --icon-base: #242529;
+  --icon-muted: #58585a;
+  --checkbox-icon: #5c78e2;
+
+  --rule: #c9c9ca;
+  --rule-variant: #dfdfe0;
+  --rule-hover: #c9c9cab3;
+  --rule-group: #c9c9ca99;
+  --rule-indent: #c9c9ca80;
+  --rule-selected: #c9c9ca66;
+
+  --overlay-hover: #dfdfe0;
+  --overlay-pressed: #cacaca;
+  --overlay-selected: #cacaca80;
+  --overlay-row-hover: #dfdfe099;
+  --overlay-disabled: #ebebec99;
+
+  --accent: #e2e2fa;
+  --accent-hover: #ccccf6;
+  --accent-text: #3154da; /* contrast; Zed text.accent is #5c78e2 */
+  --accent-selected: #e2e2fa;
+  --focus: #7d82e8;
+
+  --switch-track: #ebebec;
+  --switch-track-hover: #dcdcdd;
+  --switch-track-on: #5c78e266;
+  --switch-track-on-hover: #4f64b666;
+  --switch-border: #c9c9ca;
+  --switch-border-on: #5c78e233;
+  --switch-thumb: #242529;
+
+  --state-info-fg: #3154da; /* contrast; Zed info is #5c78e2 */
+  --state-info-bg: #e2e2fa;
+  --state-info-border: #cbcdf6;
+  --state-info-icon: #5c78e2;
+  --state-success-fg: #48703f; /* contrast; Zed success is #669f59 */
+  --state-success-bg: #dfeadb;
+  --state-success-border: #c8dcc1;
+  --state-success-icon: #669f59;
+  --state-warning-fg: #7c6713; /* contrast; Zed warning is #a48819 */
+  --state-warning-bg: #faf2e6;
+  --state-warning-border: #f4e7d1;
+  --state-warning-icon: #a48819;
+  --state-danger-fg: #b23d2d; /* contrast; Zed error is #d36151 */
+  --state-danger-bg: #fbdfd9;
+  --state-danger-bg-hover: #f9ccc2;
+  --state-danger-border: #f6c6bd;
+  --state-danger-icon: #d36151;
+
+  --elevation-floating: 0px 2px 3px 0px #0000001f, 0px 1px 0px 0px #00000008;
+  --elevation-overlay: 0px 2px 3px 0px #0000000f, 0px 3px 6px 0px #0000000f, 0px 6px 12px 0px #0000000a, 0px 1px 0px 0px #0000000a;
+
+  --scrim: #00000066;
+}
+
+/* ── One Dark ─────────────────────────────────────────────────────────────── */
+
+[data-color-scheme="dark"] {
+  color-scheme: dark;
+
+  --bg: #3b414d;
+  --surface: #282c33;
+  --surface-menu: #2f343e;
+  --surface-subtle: #2f343e;
+  --well: #282c33;
+  --tag: #2e343e;
+  --control-fill: #2e343e;
+  --accent-contrast: #dce0e5;
+
+  --ink: #dce0e5;
+  --ink-muted: #a9afbc;
+  --ink-faint: #a9afbc; /* contrast; Zed text.placeholder is #878a98, so this uses text.muted */
+  --ink-placeholder: #878a98;
+  --ink-disabled: #878a98;
+  --icon-base: #dce0e5;
+  --icon-muted: #a9afbc;
+  --checkbox-icon: #74ade8;
+
+  --rule: #464b57;
+  --rule-variant: #363c46;
+  --rule-hover: #464b57b3;
+  --rule-group: #464b5799;
+  --rule-indent: #464b5780;
+  --rule-selected: #464b5766;
+
+  --overlay-hover: #363c46;
+  --overlay-pressed: #454a56;
+  --overlay-selected: #454a5680;
+  --overlay-row-hover: #363c4699;
+  --overlay-disabled: #2e343e99;
+
+  --accent: #74ade81a;
+  --accent-hover: #2379d31a;
+  --accent-text: #74ade8;
+  --accent-selected: #74ade81a;
+  --focus: #47679e;
+
+  --switch-track: #2e343e;
+  --switch-track-hover: #373d46;
+  --switch-track-on: #74ade866;
+  --switch-track-on-hover: #85b5e866;
+  --switch-border: #464b57;
+  --switch-border-on: #74ade833;
+  --switch-thumb: #dce0e5;
+
+  --state-info-fg: #74ade8;
+  --state-info-bg: #74ade81a;
+  --state-info-border: #293b5b;
+  --state-info-icon: #74ade8;
+  --state-success-fg: #a1c181;
+  --state-success-bg: #a1c1811a;
+  --state-success-border: #38482f;
+  --state-success-icon: #a1c181;
+  --state-warning-fg: #dec184;
+  --state-warning-bg: #dec1841a;
+  --state-warning-border: #5d4c2f;
+  --state-warning-icon: #dec184;
+  --state-danger-fg: #de9da0; /* contrast; Zed error is #d07277 */
+  --state-danger-bg: #d072771a;
+  --state-danger-bg-hover: #a5373d1a;
+  --state-danger-border: #4c2b2c;
+  --state-danger-icon: #d07277;
+
+  --elevation-floating: 0px 2px 3px 0px #0000001f, 0px 1px 0px 0px #0000000f;
+  --elevation-overlay: 0px 2px 3px 0px #0000001f, 0px 3px 6px 0px #00000014, 0px 6px 12px 0px #0000000a, 0px 1px 0px 0px #0000001f;
+
+  --scrim: #00000099;
+}
+
+/* ── Scales (crates/ui/src/styles, default density) ───────────────────────── */
+
+:root {
+  --radius-0: 0;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-dialog: 8px;
+
+  /* ButtonSize: Default, Medium, Large */
+  --control-sm: 22px;
+  --control-md: 28px;
+  --control-lg: 32px;
+  --tab-height: 32px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* TextSize: Small 12, Default 14, Large 16. Line height is gpui's 1.618, rounded. */
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-sm: 12px;
+  --leading-sm: 19px;
+  --text-base: 14px;
+  --leading-base: 23px;
+  --text-md: 16px;
+  --leading-md: 26px;
+  --text-lg: 20px;
+  --leading-lg: 26px;
+  --text-xl: 23px;
+  --leading-xl: 26px;
+  --weight-body: 400;
+  --weight-label: 400;
+  --weight-title: 600;
+  --tracking-control: 0;
+
+  --measure: 68ch;
+  --content-max: 720px;
+  --page-max: 1120px;
+  --sidebar: 240px;
+
+  /* Icon shapes from assets/icons: chevron_up_down, check */
+  --icon-shape-chevrons: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.667 10 8 13.333 11.333 10M4.667 6 8 2.667 11.333 6'/%3E%3C/svg%3E");
+  --icon-shape-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.625 8.981 7.034 10.771 11.344 4.76'/%3E%3C/svg%3E");
+}
